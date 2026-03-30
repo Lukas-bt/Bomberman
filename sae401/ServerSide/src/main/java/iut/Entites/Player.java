@@ -36,6 +36,24 @@ public class Player{
         this.destroyWalls = destroyWalls;
     }
 
+    public Player(int id, String name, int posX, int posY, Map map) {
+        this.id = id;
+        this.name = name;
+        this.posX = posX;
+        this.posY = posY;
+        state = PlayerState.STOPPED;
+        bombTimer = 2.0;
+        maxHealth = 3;
+        health = 3;
+        stockBombe = 1;
+        stockBombeMax = 1;
+        direction = "S";
+        this.map = map;
+        this.speed = 10;
+        this.bombRadius = 1;
+        destroyWalls = false;
+    }
+
     public void deplacer(String direction){
         this.direction = direction;
         if (checkBlocInFront()) {
