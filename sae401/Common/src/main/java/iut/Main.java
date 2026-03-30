@@ -1,7 +1,9 @@
-package iut;
+package projet;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello world!");
+        PerfectMapFactory factory = new PerfectMapFactory();
+        Map map = factory.createAndGenerateMap(10, 10);
+        map.display();
     }
 }
