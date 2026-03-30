@@ -5,4 +5,5 @@ module iut.clientside {
 
     opens iut.clientside to javafx.fxml;
     exports iut.clientside;
+    requires javafx.media;
 }
