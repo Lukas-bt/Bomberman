@@ -34,7 +34,7 @@ public class ClientHandler extends Thread {
 
             }
         } catch (IOException | ClassNotFoundException e) {
-            // TODO: Remplacer par Logger.getInstance().log("Client déconnecté ou erreur de flux.");
+            Logger.getInstance().log("Client déconnecté ou erreur de flux.");
         } finally {
             disconnect();
         }
@@ -49,7 +49,7 @@ public class ClientHandler extends Thread {
             out.writeObject(message);
             out.flush();
         } catch (IOException e) {
-            // TODO: Logger.getInstance().logError("Erreur lors de l'envoi au client", e);
+            Logger.getInstance().logError("Erreur lors de l'envoi au client", e);
         }
     }
 
@@ -66,7 +66,7 @@ public class ClientHandler extends Thread {
                 socket.close();
             }
         } catch (IOException e) {
-            // TODO: Logger.getInstance().logError("Erreur lors de la fermeture de la socket", e);
+            Logger.getInstance().logError("Erreur lors de la fermeture de la socket", e);
         }
     }
 }
