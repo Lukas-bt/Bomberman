@@ -23,10 +23,18 @@ public class BombermanMap extends Map {
     }
 
     @Override
-    public void generateLabyrinth() {
+    public void generateLabyrinthByRandomPathMerging() {
         generateByRandomPathMerging();
         addBreakableWalls();
         clearSpawnZones();
+    }
+    
+    @Override
+    public void generateLabyrinthByAldousBroder() {
+        // "Aldous-Broder" est le nom anglais de la methode d'exploration exhaustive.
+    	generateByAldousBroder();
+    	addBreakableWalls();
+		clearSpawnZones();
     }
 
     private void addBreakableWalls() {

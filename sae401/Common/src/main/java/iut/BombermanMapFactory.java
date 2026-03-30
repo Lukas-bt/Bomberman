@@ -5,18 +5,22 @@ package projet;
  */
 public class BombermanMapFactory implements Factory {
 
+    @Override
     public Map createMap(int length, int width) {
         return new BombermanMap(length, width);
     }
 
-    public Map createAndGenerateMap(int length, int width) {
+    public Map createAndGenerateMapByRandomPathMerging(int length, int width) {
         Map map = createMap(length, width);
-        map.generateLabyrinth();
+        map.generateLabyrinthByRandomPathMerging();
         return map;
     }
 
-    @Override
-    public Map createMap() {
-        throw new UnsupportedOperationException("Utilisez createMap(int length, int width)");
-    }
+	@Override
+	public Map createAndGenerateMapByAldousBroder(int length, int width) {
+        // "Aldous-Broder" est le nom anglais de la methode d'exploration exhaustive.
+		Map map = createMap(length,width);
+        map.generateLabyrinthByAldousBroder();
+		return map;
+	}
 }

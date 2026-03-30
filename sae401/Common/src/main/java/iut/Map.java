@@ -1,12 +1,15 @@
 package projet;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.Random;
 
 abstract class Map {
     public abstract void initiateMap(int length, int width);
-    public abstract void generateLabyrinth();
+    public abstract void generateLabyrinthByRandomPathMerging();
+    public abstract void generateLabyrinthByAldousBroder();
 
     protected final Random random = new Random();
     protected ArrayList<ArrayList<Cell>> map;
@@ -80,6 +83,65 @@ abstract class Map {
             setPassage(y1, x1);
             setPassage(y2, x2);
             setPassage((y1 + y2) / 2, (x1 + x2) / 2);
+        }
+    }
+
+    protected void generateByAldousBroder() {
+        // "Aldous-Broder" est le nom anglais de la methode d'exploration exhaustive.
+        resetToAllWalls();
+
+        int logicalHeight = getLogicalHeight();
+        int logicalWidth = getLogicalWidth();
+
+        boolean[][] visited = new boolean[logicalHeight][logicalWidth];
+        Deque<int[]> stack = new ArrayDeque<>();
+
+        int startLy = random.nextInt(logicalHeight);
+        int startLx = random.nextInt(logicalWidth);
+
+        visited[startLy][startLx] = true;
+        setPassage(toGridCoord(startLy), toGridCoord(startLx));
+        stack.push(new int[]{startLy, startLx});
+
+        while (!stack.isEmpty()) {
+            int[] current = stack.peek();
+            int ly = current[0];
+            int lx = current[1];
+
+            ArrayList<int[]> unvisitedNeighbors = new ArrayList<>();
+
+            if (ly > 0 && !visited[ly - 1][lx]) {
+                unvisitedNeighbors.add(new int[]{ly - 1, lx});
+            }
+            if (ly + 1 < logicalHeight && !visited[ly + 1][lx]) {
+                unvisitedNeighbors.add(new int[]{ly + 1, lx});
+            }
+            if (lx > 0 && !visited[ly][lx - 1]) {
+                unvisitedNeighbors.add(new int[]{ly, lx - 1});
+            }
+            if (lx + 1 < logicalWidth && !visited[ly][lx + 1]) {
+                unvisitedNeighbors.add(new int[]{ly, lx + 1});
+            }
+
+            if (!unvisitedNeighbors.isEmpty()) {
+                int[] next = unvisitedNeighbors.get(random.nextInt(unvisitedNeighbors.size()));
+                int nLy = next[0];
+                int nLx = next[1];
+
+                int currentY = toGridCoord(ly);
+                int currentX = toGridCoord(lx);
+                int nextY = toGridCoord(nLy);
+                int nextX = toGridCoord(nLx);
+
+                setPassage(currentY, currentX);
+                setPassage((currentY + nextY) / 2, (currentX + nextX) / 2);
+                setPassage(nextY, nextX);
+
+                visited[nLy][nLx] = true;
+                stack.push(new int[]{nLy, nLx});
+            } else {
+                stack.pop();
+            }
         }
     }
 

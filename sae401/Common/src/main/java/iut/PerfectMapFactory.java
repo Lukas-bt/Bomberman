@@ -15,6 +15,7 @@ public class PerfectMapFactory implements Factory {
      * @param width  la largeur du labyrinthe
      * @return une nouvelle PerfectMap initialisée
      */
+    @Override
     public Map createMap(int length, int width) {
         Map map = createPerfectMapInstance(length, width);
         return map;
@@ -27,10 +28,19 @@ public class PerfectMapFactory implements Factory {
      * @param width  la largeur du labyrinthe
      * @return une PerfectMap initialisée et générée
      */
-    public Map createAndGenerateMap(int length, int width) {
+    @Override
+    public Map createAndGenerateMapByRandomPathMerging(int length, int width) {
         Map map = createPerfectMapInstance(length, width);
-        map.generateLabyrinth();
+        map.generateLabyrinthByRandomPathMerging();
         return map;
+    }
+    
+    @Override
+    public Map createAndGenerateMapByAldousBroder(int length,int width) {
+		// "Aldous-Broder" est le nom anglais de la methode d'exploration exhaustive.
+    	Map map = createPerfectMapInstance(length,width);
+        map.generateLabyrinthByAldousBroder();
+    	return map;
     }
 
     /**
@@ -47,10 +57,5 @@ public class PerfectMapFactory implements Factory {
         return map;
     }
 
-    @Override
-    public Map createMap() {
-        // Cette méthode n'est pas utilisée pour PerfectMap
-        // car elle requiert les dimensions
-        throw new UnsupportedOperationException("Utilisez createMap(int length, int width)");
-    }
+	
 }

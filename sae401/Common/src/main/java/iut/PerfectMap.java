@@ -34,8 +34,15 @@ public class PerfectMap extends Map {
     /**
      * Génération du labyrinthe parfait par fusion aléatoire de chemins.
      */
-    public void generateLabyrinth() {
+    public void generateLabyrinthByRandomPathMerging() {
         generateByRandomPathMerging();
         clearSpawnZones();
     }
+
+	@Override
+	public void generateLabyrinthByAldousBroder() {
+        // "Aldous-Broder" est le nom anglais de la methode d'exploration exhaustive.
+		generateByAldousBroder();
+		clearSpawnZones();
+	}
 }
