@@ -1,6 +1,25 @@
 package iut.Entites;
 
-public class Player{
+/**
+ * Énumération des niveaux de difficulté pour les bots.
+ */
+enum BotDifficulty {
+    EASY(2, 2, 0.5),      // Vision réduite, réaction lente, peu de stratégie
+    MEDIUM(3, 3, 0.7),    // Vision normale, réaction normale, bonne stratégie
+    HARD(5, 4, 0.9);      // Vision large, réaction rapide, stratégie avancée
+
+    public final int visionRadius;
+    public final int dangerRadius;
+    public final double aggressiveness; // 0.0 à 1.0
+
+    BotDifficulty(int dangerRadius, int visionRadius, double aggressiveness) {
+        this.dangerRadius = dangerRadius;
+        this.visionRadius = visionRadius;
+        this.aggressiveness = aggressiveness;
+    }
+}
+
+public class Player {
 	private String name;
     private int posX;
     private int posY;
@@ -16,7 +35,11 @@ public class Player{
     private int speed;
     private int bombRadius;
 
-    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius) {
+    private boolean isBot;
+    private BotDifficulty botDifficulty;
+    private Strategy strategy;
+
+    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy) {
         this.name = name;
         this.posX = posX;
         this.posY = posY;
@@ -30,6 +53,17 @@ public class Player{
         this.map = map;
         this.speed = speed;
         this.bombRadius = bombRadius;
+        this.isBot = isBot;
+        this.botDifficulty = BotDifficulty.MEDIUM; // Difficulté par défaut
+        this.strategy = strategy;
+    }
+
+    /**
+     * Constructeur avec difficulté spécifiée pour les bots.
+     */
+    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy, BotDifficulty difficulty) {
+        this(name, posX, posY, state, bombTimer, maxHealth, stockBombeMax, map, speed, bombRadius, isBot, strategy);
+        this.botDifficulty = difficulty;
     }
 
     public void deplacer(String direction){
@@ -142,5 +176,25 @@ public class Player{
     }
     public void setDirection(String direction) {
         this.direction = direction;
+    }
+
+    public BotDifficulty getBotDifficulty() {
+        return botDifficulty;
+    }
+
+    public void setBotDifficulty(BotDifficulty botDifficulty) {
+        this.botDifficulty = botDifficulty;
+    }
+
+    public boolean isBot() {
+        return isBot;
+    }
+
+    public Strategy getStrategy() {
+        return strategy;
+    }
+
+    public void setStrategy(Strategy strategy) {
+        this.strategy = strategy;
     }
 }
