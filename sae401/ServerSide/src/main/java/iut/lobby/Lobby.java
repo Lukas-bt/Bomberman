@@ -33,14 +33,14 @@ public class Lobby {
         players.add(player);
         readyStatus.put(player, false); // Par défaut, le joueur n'est pas prêt
 
-        System.out.println(player.getPlayerName() + " a rejoint le lobby " + this.name);
+        System.out.println(player.getNickname() + " a rejoint le lobby " + this.name);
         return true;
     }
 
     public synchronized void leave(ClientHandler player) {
         players.remove(player);
         readyStatus.remove(player);
-        System.out.println(player.getPlayerName() + " a quitté le lobby " + this.name);
+        System.out.println(player.getNickname() + " a quitté le lobby " + this.name);
 
         // Si on perd un joueur pendant le compte à rebours, on annule
         if (currentState == State.COUNTDOWN) {
@@ -52,7 +52,7 @@ public class Lobby {
         if (!players.contains(player)) return;
 
         readyStatus.put(player, isReady);
-        System.out.println(player.getPlayerName() + " est maintenant " + (isReady ? "Prêt" : "Pas prêt"));
+        System.out.println(player.getNickname() + " est maintenant " + (isReady ? "Prêt" : "Pas prêt"));
 
         checkLobbyStart();
     }
@@ -91,7 +91,7 @@ public class Lobby {
     public void broadcastMessage(ClientHandler sender, String messageContent) {
         // Formatage basique pour ressembler à la figure du sujet
         String formattedMessage = "[" + java.time.LocalTime.now().withNano(0) + "] "
-                + sender.getPlayerName() + " : " + messageContent;
+                + sender.getNickname() + " : " + messageContent;
 
         // Règle d'or : On synchronise la liste pendant l'itération pour éviter les crashs
         synchronized (players) {
@@ -100,7 +100,7 @@ public class Lobby {
             }
         }
 
-        System.out.println("Chat [" + this.name + "] " + sender.getPlayerName() + " : " + messageContent);
+        System.out.println("Chat [" + this.name + "] " + sender.getNickname() + " : " + messageContent);
     }
 
     public String getName() { return name; }

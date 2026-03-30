@@ -7,7 +7,7 @@
 
 <BorderPane fx:controller="iut.clientside.controller.JeuController"
             style="-fx-background-color: #2b2b2b;"
-            xmlns="http://javafx.com/javafx/21"
+            xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1">
 
     <top>

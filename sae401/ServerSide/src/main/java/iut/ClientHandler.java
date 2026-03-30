@@ -4,11 +4,15 @@ import iut.Server;
 import iut.dispatcher.MessageDispatcher;
 import iut.logger.Logger;
 import iut.messages.*;
+import iut.lobby.Lobby;
+import iut.lobby.LobbyManager;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ClientHandler extends Thread {
 
@@ -36,6 +40,9 @@ public class ClientHandler extends Thread {
             // Initialisation des flux de données binaires sortants et entrants
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
+
+            // Send initial lobby list
+            sendLobbyList();
 
             Object receivedMessage;
 
@@ -67,6 +74,21 @@ public class ClientHandler extends Thread {
         } catch (IOException e) {
             Logger.getInstance().error(nickname,"Erreur lors de l'envoi au client");
         }
+    }
+
+    private void sendLobbyList() {
+        List<String> lobbyIds = new ArrayList<>();
+        List<String> lobbyNames = new ArrayList<>();
+        List<Integer> maxPlayers = new ArrayList<>();
+        List<Integer> currentPlayers = new ArrayList<>();
+        for (Lobby lobby : LobbyManager.getInstance().getLobbies()) {
+            lobbyIds.add(lobby.getName());
+            lobbyNames.add(lobby.getName());
+            maxPlayers.add(lobby.getMaxPlayers());
+            currentPlayers.add(lobby.getPlayerCount());
+        }
+        LobbyListMessage msg = new LobbyListMessage(lobbyIds, lobbyNames, maxPlayers, currentPlayers);
+        send(msg);
     }
 
     // ========================

@@ -51,4 +51,8 @@ public class LobbyManager {
             return newLobby;
         }
     }
+
+    public List<Lobby> getLobbies() {
+        return new ArrayList<>(lobbies);
+    }
 }
