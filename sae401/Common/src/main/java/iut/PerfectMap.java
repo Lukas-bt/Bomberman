@@ -1,17 +1,19 @@
-package worldGeneration;
+package projet;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Random;
 
 /**
- * Classe représentant un labyrinthe parfait généré avec l'algorithme d'union-find.
- * Hérite de la classe Map et génère un labyrinthe sans cycles.
+ * Classe représentant un labyrinthe parfait sous forme de grille mur/passage.
+ * Chaque case de la grille est directement un mur ou un passage.
  */
 public class PerfectMap extends Map {
 
+    private final Random random;
     private ArrayList<ArrayList<Cell>> map;
-    private int cellCount; // Nombre total de cellules à unifier
-    private int unionCount; // Nombre d'unions effectuées
+    private int mazeHeight;
+    private int mazeWidth;
 
     /**
      * Constructeur package-private pour créer une PerfectMap.
@@ -22,157 +24,147 @@ public class PerfectMap extends Map {
      */
     PerfectMap(int length, int width) {
         super();
+        this.random = new Random();
         this.map = new ArrayList<>();
-        this.cellCount = length * width;
-        this.unionCount = 0;
         initiateMap(length, width);
     }
 
     /**
-     * Initialise la carte avec les dimensions spécifiées.
-     * Remplit la carte de cellules avec des IDs uniques (0 à n*m-1).
-     * Calcule le nombre total d'unions nécessaires pour fusionner tous les groupes.
+     * Initialise une grille entièrement murée.
+     * Les dimensions réelles sont converties en (2*h+1) x (2*w+1)
+     * pour alterner cellules logiques et murs.
      *
-     * @param length la hauteur du labyrinthe
-     * @param width  la largeur du labyrinthe
-     * @return this pour la chaînabilité des méthodes
+     * @param length nombre de cellules logiques en hauteur
+     * @param width  nombre de cellules logiques en largeur
      */
     public void initiateMap(int length, int width) {
+        if (length <= 0 || width <= 0) {
+            throw new IllegalArgumentException("Les dimensions doivent être strictement positives.");
+        }
+
+        this.mazeHeight = 2 * length + 1;
+        this.mazeWidth = 2 * width + 1;
+        this.map.clear();
+
         int id = 0;
-        this.cellCount = length * width;
-        this.unionCount = 0;
-        
-        for (int i = 0; i < length; i++) {
+
+        for (int i = 0; i < mazeHeight; i++) {
             ArrayList<Cell> row = new ArrayList<>();
-            for (int j = 0; j < width; j++) {
-                row.add(new Cell(id++, Content.BREAKABLE_WALL));
+            for (int j = 0; j < mazeWidth; j++) {
+                row.add(new Cell(id++, Content.WALL));
             }
             this.map.add(row);
         }
     }
 
     /**
-     * Génère le labyrinthe en gravant des passages entre les cellules.
-     * Le labyrinthe est parfait quand tous les IDs sont unifiés à 0.
-     * Nécessite exactement (cellCount - 1) unions pour unifier tous les groupes.
+     * Génération du labyrinthe parfait par fusion aléatoire de chemins.
      */
     public void generateLabyrinth() {
-        Random random = new Random();
-        
-        // Continue jusqu'à ce que toutes les cellules soient dans le même groupe
-        while (unionCount < cellCount - 1) {
-            int y = random.nextInt(map.size());
-            int x = random.nextInt(map.get(0).size());
-            if (carvePassage(y, x, Direction.randomDirection())) {
-                unionCount++;
-            }
-        }
+        generateByRandomPathMerging();
     }
 
-    /**
-     * Grave un passage entre deux cellules adjacentes.
-     * Supprime les murs entre la cellule actuelle et sa voisine,
-     * puis synchronise les IDs des deux cellules.
-     * Ne crée un passage que si la cellule voisine est valide (à l'intérieur du labyrinthe).
-     *
-     * @param y   la position en y de la cellule courante
-     * @param x   la position en x de la cellule courante
-     * @param dir la direction vers la cellule voisine
-     * @return true si une union a été effectuée (IDs différents), false sinon
-     */
-    private boolean carvePassage(int y, int x, Direction dir) {
-        int[] delta = getDirectionDelta(dir);
-        int ny = y + delta[0];
-        int nx = x + delta[1];
+    private void generateByRandomPathMerging() {
+        resetToAllWalls();
 
-        // Vérifier que la cellule voisine est bien dans les limites de la carte
-        if (!isValidCell(ny, nx)) {
-            return false; // Cellule hors limites, pas d'action
+        int logicalHeight = (mazeHeight - 1) / 2;
+        int logicalWidth = (mazeWidth - 1) / 2;
+        int logicalCount = logicalHeight * logicalWidth;
+
+        int[] parent = new int[logicalCount];
+        int[] rank = new int[logicalCount];
+
+        for (int i = 0; i < logicalCount; i++) {
+            parent[i] = i;
         }
 
-        Cell current = map.get(y).get(x);
-        Cell neighbor = map.get(ny).get(nx);
-
-        // Vérifier si les deux cellules sont dans des groupes différents
-        if (current.getId() == neighbor.getId()) {
-            return false; // Déjà dans le même groupe, pas d'union
-        }
-
-        // Effectuer l'union : fusionner les deux groupes
-        current.setWalls(dir, false);
-        neighbor.setWalls(getOppositeDirection(dir), false);
-
-        int smallerId = Math.min(current.getId(), neighbor.getId());
-        updateGroupId(smallerId, Math.max(current.getId(), neighbor.getId()));
-
-        return true; // Union effectuée
-    }
-
-    /**
-     * Vérifie si une cellule est valide (à l'intérieur du labyrinthe).
-     *
-     * @param y la position en y
-     * @param x la position en x
-     * @return true si la cellule est à l'intérieur des limites, false sinon
-     */
-    private boolean isValidCell(int y, int x) {
-        return y >= 0 && y < map.size() && x >= 0 && x < map.get(0).size();
-    }
-
-    /**
-     * Met à jour tous les IDs d'un groupe à une nouvelle valeur.
-     * Cette méthode garantit que tous les cellules du même groupe ont le même ID.
-     *
-     * @param newId   le nouvel ID du groupe
-     * @param oldId   l'ancien ID du groupe à remplacer
-     */
-    private void updateGroupId(int newId, int oldId) {
-        for (ArrayList<Cell> row : map) {
-            for (Cell cell : row) {
-                if (cell.getId() == oldId) {
-                    cell.setId(newId);
+        ArrayList<int[]> edges = new ArrayList<>();
+        for (int ly = 0; ly < logicalHeight; ly++) {
+            for (int lx = 0; lx < logicalWidth; lx++) {
+                if (ly + 1 < logicalHeight) {
+                    edges.add(new int[]{ly, lx, ly + 1, lx});
+                }
+                if (lx + 1 < logicalWidth) {
+                    edges.add(new int[]{ly, lx, ly, lx + 1});
                 }
             }
         }
+
+        Collections.shuffle(edges, random);
+
+        for (int[] edge : edges) {
+            int a = logicalIndex(edge[0], edge[1], logicalWidth);
+            int b = logicalIndex(edge[2], edge[3], logicalWidth);
+
+            if (find(parent, a) == find(parent, b)) {
+                continue;
+            }
+
+            union(parent, rank, a, b);
+
+            int y1 = toGridCoord(edge[0]);
+            int x1 = toGridCoord(edge[1]);
+            int y2 = toGridCoord(edge[2]);
+            int x2 = toGridCoord(edge[3]);
+
+            setPassage(y1, x1);
+            setPassage(y2, x2);
+            setPassage((y1 + y2) / 2, (x1 + x2) / 2);
+        }
+    }
+
+    private int find(int[] parent, int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent, parent[x]);
+        }
+        return parent[x];
+    }
+
+    private void union(int[] parent, int[] rank, int a, int b) {
+        int rootA = find(parent, a);
+        int rootB = find(parent, b);
+
+        if (rootA == rootB) {
+            return;
+        }
+
+        if (rank[rootA] < rank[rootB]) {
+            parent[rootA] = rootB;
+        } else if (rank[rootA] > rank[rootB]) {
+            parent[rootB] = rootA;
+        } else {
+            parent[rootB] = rootA;
+            rank[rootA]++;
+        }
+    }
+
+    private int logicalIndex(int y, int x, int logicalWidth) {
+        return y * logicalWidth + x;
+    }
+
+    private int toGridCoord(int logicalCoord) {
+        return 2 * logicalCoord + 1;
+    }
+
+    private void resetToAllWalls() {
+        for (ArrayList<Cell> row : map) {
+            for (Cell cell : row) {
+                cell.setContent(Content.WALL);
+            }
+        }
+    }
+
+    private void setPassage(int y, int x) {
+        map.get(y).get(x).setContent(Content.EMPTY);
+    }
+
+    private boolean isLogicalCell(int y, int x) {
+        return y > 0 && y < mazeHeight - 1 && x > 0 && x < mazeWidth - 1 && (y % 2 == 1) && (x % 2 == 1);
     }
 
     /**
-     * Retourne les coordonnées de déplacement pour une direction donnée.
-     *
-     * @param dir la direction
-     * @return un tableau [dy, dx] représentant le déplacement
-     */
-    private int[] getDirectionDelta(Direction dir) {
-        return switch (dir) {
-            case NORTH -> new int[]{-1, 0};
-            case SOUTH -> new int[]{1, 0};
-            case EAST -> new int[]{0, 1};
-            case WEST -> new int[]{0, -1};
-        };
-    }
-
-    /**
-     * Retourne la direction opposée à celle donnée.
-     *
-     * @param dir la direction
-     * @return la direction opposée
-     */
-    private Direction getOppositeDirection(Direction dir) {
-        return switch (dir) {
-            case NORTH -> Direction.SOUTH;
-            case SOUTH -> Direction.NORTH;
-            case EAST -> Direction.WEST;
-            case WEST -> Direction.EAST;
-        };
-    }
-
-    /**
-     * Affiche le labyrinthe dans la console en utilisant des caractères ASCII.
-     * Format :
-     * - '+' pour les coins
-     * - '-' pour les murs horizontaux
-     * - '|' pour les murs verticaux
-     * - ' ' pour les passages
+     * Affiche le labyrinthe dans la console :
+     * '#' = mur, espace = passage.
      */
     public void display() {
         if (map == null || map.isEmpty()) {
@@ -180,58 +172,23 @@ public class PerfectMap extends Map {
             return;
         }
 
-        int rows = map.size();
-        int cols = map.get(0).size();
-
-        // Afficher le labyrinthe
-        for (int y = 0; y < rows; y++) {
-            // Ligne supérieure (murs nord et coins)
-            for (int x = 0; x < cols; x++) {
-                System.out.print("+");
-                Cell cell = map.get(y).get(x);
-                if (hasWall(cell, Direction.NORTH)) {
-                    System.out.print("---");
-                } else {
-                    System.out.print("   ");
-                }
+        for (ArrayList<Cell> row : map) {
+            StringBuilder line = new StringBuilder();
+            for (Cell cell : row) {
+                line.append(cell.getContent() == Content.WALL ? '#' : '.');
             }
-            System.out.println("+");
-
-            // Ligne des cellules (murs est/ouest)
-            for (int x = 0; x < cols; x++) {
-                Cell cell = map.get(y).get(x);
-                if (hasWall(cell, Direction.WEST)) {
-                    System.out.print("|");
-                } else {
-                    System.out.print(" ");
-                }
-                System.out.print("   ");
-            }
-            System.out.println("|");
+            System.out.println(line);
         }
-
-        // Dernière ligne (murs sud)
-        for (int x = 0; x < cols; x++) {
-            System.out.print("+---");
-        }
-        System.out.println("+");
-    }
-
-    /**
-     * Vérifie si une cellule a un mur dans la direction spécifiée.
-     *
-     * @param cell la cellule
-     * @param dir  la direction
-     * @return true si la cellule a un mur dans cette direction
-     */
-    private boolean hasWall(Cell cell, Direction dir) {
-        return cell.hasWall(dir);
     }
 
     public Cell getCellByPixel(double pixelX, double pixelY) {
-        Cell cell = this.map.get(0).get(0);
-        int x = (int)(pixelX / cell.length);
-        int y = (int)(pixelY / cell.width);
+        Cell firstCell = this.map.get(0).get(0);
+        int x = (int) (pixelX / firstCell.length);
+        int y = (int) (pixelY / firstCell.width);
+
+        if (y < 0 || y >= map.size() || x < 0 || x >= map.get(0).size()) {
+            throw new IndexOutOfBoundsException("Coordonnées pixel hors du labyrinthe");
+        }
 
         return map.get(y).get(x);
     }

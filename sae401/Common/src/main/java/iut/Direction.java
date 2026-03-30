@@ -1,4 +1,4 @@
-package worldGeneration;
+package projet;
 
 import java.util.Random;
 

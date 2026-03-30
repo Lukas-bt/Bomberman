@@ -1,4 +1,4 @@
-package worldGeneration;
+package projet;
 
 public enum Content {
     EMPTY,
