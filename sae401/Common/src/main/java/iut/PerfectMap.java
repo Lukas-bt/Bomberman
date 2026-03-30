@@ -228,4 +228,12 @@ public class PerfectMap extends Map {
     private boolean hasWall(Cell cell, Direction dir) {
         return cell.hasWall(dir);
     }
+
+    public Cell getCellByPixel(Map map, double pixelX, double pixelY) {
+        Cell cell = map.get(0).get(0)
+        int x = (int)(pixelX / cell.length);
+        int y = (int)(pixelY / cell.width);
+
+        return map.get(y).get(x);
+    }
 }
