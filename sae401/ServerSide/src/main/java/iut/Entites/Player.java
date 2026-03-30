@@ -1,6 +1,7 @@
 package iut.Entites;
 
 public class Player{
+    private int id;
 	private String name;
     private int posX;
     private int posY;
@@ -15,8 +16,10 @@ public class Player{
     private Map map;
     private int speed;
     private int bombRadius;
+    private boolean destroyWalls;
 
-    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius) {
+    public Player(int id, String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean destroyWalls) {
+        this.id = id;
         this.name = name;
         this.posX = posX;
         this.posY = posY;
@@ -30,14 +33,15 @@ public class Player{
         this.map = map;
         this.speed = speed;
         this.bombRadius = bombRadius;
+        this.destroyWalls = destroyWalls;
     }
 
     public void deplacer(String direction){
         this.direction = direction;
         if (checkBlocInFront()) {
             if (direction.equals("S")) this.posY = posY - speed;
-            else if (direction.equals("W")) this.posY = posY + speed;
-            else if (direction.equals("E")) this.posY = posY - speed;
+            else if (direction.equals("W")) this.posX = posX + speed;
+            else if (direction.equals("E")) this.posX = posX - speed;
             else if (direction.equals("N")) this.posY = posY + speed;
         }
     }
@@ -66,6 +70,7 @@ public class Player{
         if (powerup == PowerUp.SPEED) speed = (int) (speed * 1.1);
         if (powerup == PowerUp.BOMB_TIMER) bombTimer *= 0.9;
         if (powerup == PowerUp.BOMB_RADIUS) bombRadius++;
+        if (powerup == PowerUp.DESTROY_WALL) destroyWalls = true;
     }
 
     public int getPosX() {
@@ -142,5 +147,9 @@ public class Player{
     }
     public void setDirection(String direction) {
         this.direction = direction;
+    }
+
+    public Map getMap() {
+        return map;
     }
 }
