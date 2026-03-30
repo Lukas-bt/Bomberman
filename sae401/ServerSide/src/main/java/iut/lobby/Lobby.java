@@ -1,5 +1,7 @@
 package iut.lobby;
 
+import iut.ClientHandler;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -10,12 +12,11 @@ public class Lobby {
     private final String name;
     private final int maxPlayers;
 
-    private enum State{PENDING, COUNTDOWN, RUNNING}
+    public enum State { PENDING, COUNTDOWN, RUNNING }
 
     private State currentState = State.PENDING;
 
     private final List<ClientHandler> players = Collections.synchronizedList(new ArrayList<>());
-
     private final Map<ClientHandler, Boolean> readyStatus = new ConcurrentHashMap<>();
 
     public Lobby(String name, int maxPlayers) {
@@ -32,14 +33,14 @@ public class Lobby {
         players.add(player);
         readyStatus.put(player, false); // Par défaut, le joueur n'est pas prêt
 
-        System.out.println(player.getName() + " a rejoint le lobby " + this.name);
+        System.out.println(player.getPlayerName() + " a rejoint le lobby " + this.name);
         return true;
     }
 
     public synchronized void leave(ClientHandler player) {
         players.remove(player);
         readyStatus.remove(player);
-        System.out.println(player.getName() + " a quitté le lobby " + this.name);
+        System.out.println(player.getPlayerName() + " a quitté le lobby " + this.name);
 
         // Si on perd un joueur pendant le compte à rebours, on annule
         if (currentState == State.COUNTDOWN) {
@@ -51,7 +52,7 @@ public class Lobby {
         if (!players.contains(player)) return;
 
         readyStatus.put(player, isReady);
-        System.out.println(player.getName() + " est maintenant " + (isReady ? "Prêt" : "Pas prêt"));
+        System.out.println(player.getPlayerName() + " est maintenant " + (isReady ? "Prêt" : "Pas prêt"));
 
         checkLobbyStart();
     }
@@ -79,12 +80,27 @@ public class Lobby {
     private void startCountdown() {
         currentState = State.COUNTDOWN;
         System.out.println("Tous les joueurs sont prêts ! Lancement du compte à rebours...");
-        // TODO: Implémenter le vrai compte à rebours et prévenir les clients [cite: 184]
+        // TODO: Implémenter le vrai compte à rebours et prévenir les clients
     }
 
     private void cancelCountdown() {
         currentState = State.PENDING;
         System.out.println("Un joueur n'est plus prêt, compte à rebours annulé.");
+    }
+
+    public void broadcastMessage(ClientHandler sender, String messageContent) {
+        // Formatage basique pour ressembler à la figure du sujet
+        String formattedMessage = "[" + java.time.LocalTime.now().withNano(0) + "] "
+                + sender.getPlayerName() + " : " + messageContent;
+
+        // Règle d'or : On synchronise la liste pendant l'itération pour éviter les crashs
+        synchronized (players) {
+            for (ClientHandler player : players) {
+                player.send(formattedMessage);
+            }
+        }
+
+        System.out.println("Chat [" + this.name + "] " + sender.getPlayerName() + " : " + messageContent);
     }
 
     public String getName() { return name; }
