@@ -5,12 +5,12 @@
 <?import javafx.scene.media.MediaView?>
 <?import javafx.scene.control.Button?>
 
-<StackPane fx:id="racinePane" alignment="CENTER" xmlns:fx="http://javafx.com/fxml" fx:controller="iut.clientside.HelloController">
+<StackPane fx:id="racinePane" alignment="CENTER" xmlns:fx="http://javafx.com/fxml" fx:controller="iut.clientside.controller.HelloController">
     <MediaView fx:id="mediaViewFond" />
 
     <VBox StackPane.alignment="CENTER_LEFT" alignment="CENTER_LEFT" maxWidth="250" spacing="20" style="-fx-padding: 0 0 0 80;">
         <Button text="Jouer" style="-fx-font-size: 24px; -fx-min-width: 200px;"/>
-        <Button text="Options" style="-fx-font-size: 24px; -fx-min-width: 200px;"/>
+        <Button text="Options" onAction="#openSettings" style="-fx-font-size: 24px; -fx-min-width: 200px;"/>
 
         <Button text="Quitter" onAction="#quitterJeu" style="-fx-font-size: 24px; -fx-min-width: 200px;"/>
     </VBox>

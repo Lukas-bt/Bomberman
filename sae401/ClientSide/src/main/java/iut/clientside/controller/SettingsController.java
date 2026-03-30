@@ -2,10 +2,13 @@ package iut.clientside.controller;
 
 import iut.clientside.model.PlayerConfig;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.control.*;
 import javafx.scene.image.*;
 import javafx.scene.layout.FlowPane;
 import javafx.stage.Stage;
+
+import java.net.URL;
 
 public class SettingsController {
 
