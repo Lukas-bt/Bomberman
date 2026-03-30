@@ -4,10 +4,12 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import iut.logger.Logger;
 
 public class ClientHandler extends Thread {
 
     private Socket socket;
+    private String nickname = "test";
     private ObjectInputStream in;
     private ObjectOutputStream out;
 
@@ -30,11 +32,11 @@ public class ClientHandler extends Thread {
             // Le rôle est d'attendre et lire les messages jusqu'à la fermeture
             while ((receivedMessage = in.readObject()) != null) {
 
-                // Tâche à faire dès que l'on reçoit un message
+                // TODO: Tâche à faire dès que l'on reçoit un message
 
             }
         } catch (IOException | ClassNotFoundException e) {
-            Logger.getInstance().log("Client déconnecté ou erreur de flux.");
+            Logger.getInstance().info(nickname,"Client déconnecté ou erreur de flux.");
         } finally {
             disconnect();
         }
@@ -49,7 +51,7 @@ public class ClientHandler extends Thread {
             out.writeObject(message);
             out.flush();
         } catch (IOException e) {
-            Logger.getInstance().logError("Erreur lors de l'envoi au client", e);
+            Logger.getInstance().error(nickname,"Erreur lors de l'envoi au client");
         }
     }
 
@@ -66,7 +68,7 @@ public class ClientHandler extends Thread {
                 socket.close();
             }
         } catch (IOException e) {
-            Logger.getInstance().logError("Erreur lors de la fermeture de la socket", e);
+            Logger.getInstance().error(nickname,"Erreur lors de la fermeture de la socket");
         }
     }
 }
