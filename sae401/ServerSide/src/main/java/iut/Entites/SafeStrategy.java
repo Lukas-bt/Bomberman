@@ -192,7 +192,7 @@ public class SafeStrategy implements Strategy {
     // ============================================================
 
     /**
-     * Vérifie s'il y a un joueur hostile nearby.
+     * Vérifie s'il y a un joueur hostile proche.
      */
     private boolean isThreatNearby(Player player, Game game, BotDifficulty difficulty) {
         Integer[] playerCoord = game.getMap().getCoordonateByPixel(player.getPosX(), player.getPosY());
