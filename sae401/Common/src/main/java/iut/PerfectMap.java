@@ -1,4 +1,4 @@
-package projet;
+package worldGeneration;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -37,7 +37,7 @@ public class PerfectMap extends Map {
      * @param width  la largeur du labyrinthe
      * @return this pour la chaînabilité des méthodes
      */
-    public Map initiateMap(int length, int width) {
+    public void initiateMap(int length, int width) {
         int id = 0;
         this.cellCount = length * width;
         this.unionCount = 0;
@@ -49,7 +49,6 @@ public class PerfectMap extends Map {
             }
             this.map.add(row);
         }
-        return this;
     }
 
     /**
@@ -229,8 +228,8 @@ public class PerfectMap extends Map {
         return cell.hasWall(dir);
     }
 
-    public Cell getCellByPixel(Map map, double pixelX, double pixelY) {
-        Cell cell = map.get(0).get(0)
+    public Cell getCellByPixel(double pixelX, double pixelY) {
+        Cell cell = this.map.get(0).get(0);
         int x = (int)(pixelX / cell.length);
         int y = (int)(pixelY / cell.width);
 

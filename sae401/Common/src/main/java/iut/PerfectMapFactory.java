@@ -1,4 +1,4 @@
-package projet;
+package worldGeneration;
 
 import java.util.ArrayList;
 
@@ -18,7 +18,7 @@ public class PerfectMapFactory implements Factory {
      * @return une nouvelle PerfectMap initialisée
      */
     public Map createMap(int length, int width) {
-        PerfectMap map = createPerfectMapInstance(length, width);
+        Map map = createPerfectMapInstance(length, width);
         return map;
     }
 
@@ -30,7 +30,7 @@ public class PerfectMapFactory implements Factory {
      * @return une PerfectMap initialisée et générée
      */
     public Map createAndGenerateMap(int length, int width) {
-        PerfectMap map = createPerfectMapInstance(length, width);
+        Map map = createPerfectMapInstance(length, width);
         map.generateLabyrinth();
         return map;
     }

@@ -1,9 +1,9 @@
-package iut;
+package worldGeneration;
 
 public class Main {
     public static void main(String[] args) {
-        Factory factory = new PerfectMapFactory();
-        Map map = factory.createAndGenerateMap(5, 5);
+        PerfectMapFactory factory = new PerfectMapFactory();
+        Map map = factory.createAndGenerateMap(10, 10);
         map.display();
     }
 }

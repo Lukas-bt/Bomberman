@@ -1,3 +1,5 @@
+package worldGeneration;
+
 public enum Content {
     EMPTY,
     WALL,

@@ -1,3 +1,7 @@
+package worldGeneration;
+
+import java.util.Random;
+
 public enum Direction {
     EAST, WEST, SOUTH, NORTH;
     

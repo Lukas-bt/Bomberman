@@ -1,4 +1,4 @@
-package projet;
+package worldGeneration;
 
 /**
  * Classe représentant une cellule du labyrinthe.
