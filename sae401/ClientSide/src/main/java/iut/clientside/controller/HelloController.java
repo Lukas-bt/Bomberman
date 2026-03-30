@@ -1,76 +1,102 @@
 package iut.clientside.controller;
 
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.layout.StackPane; // N'oublie pas cet import !
+import javafx.scene.layout.StackPane;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.net.URL;
 
 public class HelloController {
 
-    @FXML
-    private StackPane racinePane;
-
-    @FXML
-    private MediaView mediaViewFond;
+    @FXML private StackPane racinePane;
+    @FXML private MediaView mediaViewFond;
 
     @FXML
     public void initialize() {
-        URL videoUrl = getClass().getResource("/iut/clientside/media/MainPage.mp4");
-
-        if (videoUrl != null) {
-            Media media = new Media(videoUrl.toString());
+        URL mediaUrl = getClass().getResource("/iut/clientside/media/MainPage.mp4");
+        if (mediaUrl != null) {
+            Media media = new Media(mediaUrl.toExternalForm());
             MediaPlayer mediaPlayer = new MediaPlayer(media);
             mediaViewFond.setMediaPlayer(mediaPlayer);
 
+            // Correction du Zoom : on force la vidéo à s'adapter
+            mediaViewFond.setPreserveRatio(true);
             mediaViewFond.fitWidthProperty().bind(racinePane.widthProperty());
             mediaViewFond.fitHeightProperty().bind(racinePane.heightProperty());
 
-
-            mediaViewFond.setPreserveRatio(false);
-
             mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
             mediaPlayer.play();
-        } else {
-            System.err.println("Erreur : La vidéo fond.mp4 est introuvable au chemin indiqué.");
         }
     }
 
     @FXML
-    protected void quitterJeu() {
-        Platform.exit();
-
-        System.exit(0);
-    }
-
-    @FXML
-    protected void openSettings() {
+    private void lancerJeuSolo() {
+        System.out.println("CLIC : Bouton Solo détecté"); // Pour vérifier si le clic passe
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/settings/Settings.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("Paramètres");
-            stage.setScene(new Scene(root));
-
-            stage.initModality(Modality.APPLICATION_MODAL);
-
-            stage.showAndWait();
-
-        } catch (IOException e) {
-            System.err.println("Erreur : Impossible de charger le menu des paramètres !");
+            stoperVideo();
+            URL fxmlUrl = getClass().getResource("/iut/clientside/jeuView.fxml");
+            if (fxmlUrl == null) {
+                System.err.println("ERREUR : /iut/clientside/jeuView.fxml introuvable !");
+                return;
+            }
+            changerScene("/iut/clientside/jeuView.fxml");
+        } catch (Exception e) {
             e.printStackTrace();
-        } catch (IllegalStateException e) {
-            System.err.println("Le fichier Settings.fxml n'existe pas encore à ce chemin.");
         }
     }
+
+    @FXML
+    private void lancerLobby() {
+        System.out.println("CLIC : Bouton Lobby détecté");
+        try {
+            stoperVideo();
+            changerScene("/iut/clientside/lobbyView.fxml");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    @FXML
+    private void openSettings() {
+        try {
+
+            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/iut/clientside/settings/Settings.fxml"));
+            Scene scene = new Scene(fxmlLoader.load());
+            Stage stage = new Stage();
+            stage.setTitle("Configuration");
+            stage.setScene(scene);
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void changerScene(String fxmlPath) throws IOException {
+        if (racinePane == null || racinePane.getScene() == null) return;
+        Stage stage = (Stage) racinePane.getScene().getWindow();
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(fxmlPath));
+        Scene scene = new Scene(fxmlLoader.load());
+        stage.setScene(scene);
+
+        // Si on lance le jeu, on active le clavier
+        if (fxmlPath.contains("jeuView")) {
+            JeuController controller = fxmlLoader.getController();
+            controller.initKeyboard(scene);
+        }
+    }
+
+    private void stoperVideo() {
+        if (mediaViewFond != null && mediaViewFond.getMediaPlayer() != null) {
+            mediaViewFond.getMediaPlayer().stop();
+            mediaViewFond.getMediaPlayer().dispose();
+        }
+    }
+
+    @FXML private void quitterJeu() { System.exit(0); }
 }

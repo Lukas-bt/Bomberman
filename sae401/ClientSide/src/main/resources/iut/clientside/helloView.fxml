@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.media.MediaView?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+
+<StackPane fx:id="racinePane" alignment="CENTER" xmlns:fx="http://javafx.com/fxml" fx:controller="iut.clientside.controller.HelloController">
+    <MediaView fx:id="mediaViewFond" />
+
+    <VBox StackPane.alignment="CENTER_LEFT" alignment="CENTER_LEFT" maxWidth="300" spacing="15" style="-fx-padding: 0 0 0 80;">
+
+        <Button text="Solo (Test Local)" onAction="#lancerJeuSolo" style="-fx-font-size: 20px; -fx-min-width: 250px;"/>
+
+        <Button text="Multijoueur" onAction="#lancerLobby" style="-fx-font-size: 20px; -fx-min-width: 250px;"/>
+
+        <Button text="Options" onAction="#openSettings" style="-fx-font-size: 20px; -fx-min-width: 250px;"/>
+        <Button text="Quitter" onAction="#quitterJeu" style="-fx-font-size: 20px; -fx-min-width: 250px;"/>
+    </VBox>
+</StackPane>
