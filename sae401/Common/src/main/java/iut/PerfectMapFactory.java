@@ -1,7 +1,5 @@
 package projet;
 
-import java.util.ArrayList;
-
 /**
  * Factory pour créer des instances de PerfectMap.
  * Implémente le pattern Factory Method.
