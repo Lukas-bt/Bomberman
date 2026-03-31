@@ -2,7 +2,6 @@ package iut.Entites;
 
 import iut.Map;
 import iut.Content;
-import iut.Cell;
 
 
 /**
@@ -49,7 +48,8 @@ public class Player {
     private BotDifficulty botDifficulty;
     private Strategy strategy;
 
-    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy) {
+    public Player(int id, String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy) {
+        this.id = id;
         this.name = name;
         this.posX = posX;
         this.posY = posY;
@@ -93,8 +93,8 @@ public class Player {
     /**
      * Constructeur avec difficulté spécifiée pour les bots.
      */
-    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy, BotDifficulty difficulty) {
-        this(name, posX, posY, state, bombTimer, maxHealth, stockBombeMax, map, speed, bombRadius, isBot, strategy);
+    public Player(int id, String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy, BotDifficulty difficulty) {
+        this(id, name, posX, posY, state, bombTimer, maxHealth, stockBombeMax, map, speed, bombRadius, isBot, strategy);
         this.botDifficulty = difficulty;
     }
 
@@ -232,10 +232,14 @@ public class Player {
     public double getDyingTimer() {
         return dyingTimer;
     }
-
     public void setDyingTimer(double dyingTimer) {
         this.dyingTimer = dyingTimer;
     }
+
+    public int getId() {
+        return id;
+    }
+
     public BotDifficulty getBotDifficulty() {
         return botDifficulty;
     }

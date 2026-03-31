@@ -138,8 +138,6 @@ public class SafeStrategy implements Strategy {
      * Fuit les bombes en trouvant un chemin sûr.
      */
     private void fleeBomb(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        
         // Chercher la direction la plus sûre
         String[] directions = {"N", "S", "E", "W"};
         int maxDistance = -1;
@@ -199,20 +197,22 @@ public class SafeStrategy implements Strategy {
      * Vérifie s'il y a un joueur hostile proche.
      */
     private boolean isThreatNearby(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         int radius = difficulty.dangerRadius;
 
-        for (int i = -radius; i <= radius; i++) {
-            for (int j = -radius; j <= radius; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
-                
-                if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    if (cell.getContent() == Content.PLAYER) {
-                        return true;
-                    }
-                }
+        // Chercher les autres joueurs dans la liste de la Game
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
+
+            // Calculer la distance jusqu'à cet autre joueur
+            int dx = Math.abs(otherPlayer.getPosX() - player.getPosX());
+            int dy = Math.abs(otherPlayer.getPosY() - player.getPosY());
+            int distance = dx + dy; // Manhattan distance
+
+            if (distance <= radius && distance > 0) {
+                return true;
             }
         }
         return false;
@@ -224,8 +224,6 @@ public class SafeStrategy implements Strategy {
      */
     private void avoidThreat(Player player, Game game, BotDifficulty difficulty) {
         // Chercher la direction la plus éloignée du joueur
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        
         String[] directions = {"N", "S", "E", "W"};
         int maxDistance = -1;
         String bestDirection = null;
@@ -258,8 +256,6 @@ public class SafeStrategy implements Strategy {
         }
         
         // Se déplacer vers le joueur pour le coincer/l'attaquer
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        
         String[] directions = {"N", "S", "E", "W"};
         int minDistance = Integer.MAX_VALUE;
         String bestDirection = null;
@@ -283,23 +279,31 @@ public class SafeStrategy implements Strategy {
      * Calcule la distance jusqu'au joueur le plus proche dans une direction.
      */
     private int calculateDistanceToPlayer(Player player, Game game, String direction) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         int minDistance = Integer.MAX_VALUE;
-        int searchRadius = 10; // Chercher dans un rayon 10
 
-        for (int i = -searchRadius; i <= searchRadius; i++) {
-            for (int j = -searchRadius; j <= searchRadius; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
-                
-                if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    if (cell.getContent() == Content.PLAYER) {
-                        int distance = Math.abs(i) + Math.abs(j);
-                        if (distance < minDistance) {
-                            minDistance = distance;
-                        }
-                    }
+        // Chercher le plus proche joueur dans la direction donnée
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même et les joueurs morts
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
+
+            int dx = otherPlayer.getPosX() - player.getPosX();
+            int dy = otherPlayer.getPosY() - player.getPosY();
+
+            // Vérifier si le joueur est dans la direction demandée
+            boolean inDirection = false;
+            switch (direction) {
+                case "N" -> inDirection = (dy > 0);      // Nord = augmenter Y
+                case "S" -> inDirection = (dy < 0);      // Sud = diminuer Y
+                case "E" -> inDirection = (dx > 0);      // Est = augmenter X
+                case "W" -> inDirection = (dx < 0);      // Ouest = diminuer X
+            }
+
+            if (inDirection) {
+                int distance = Math.abs(dx) + Math.abs(dy);
+                if (distance < minDistance) {
+                    minDistance = distance;
                 }
             }
         }
@@ -312,20 +316,6 @@ public class SafeStrategy implements Strategy {
      * DÉPRÉCIÉ - Remplacé par avoidThreat() et attackThreat()
      */
     @Deprecated
-    private void handleThreat(Player player, Game game, BotDifficulty difficulty) {
-        // Stratégie : poser une bombe pour se protéger (chance basée sur agressiveness)
-        if (player.getStockBombe() > 0 && random.nextDouble() < difficulty.aggressiveness) {
-            player.putBomb();
-        }
-        
-        // Puis s'éloigner
-        String[] directions = {"N", "S", "E", "W"};
-        String safeDirection = findSafeDirection(player, game, directions, difficulty);
-        
-        if (safeDirection != null) {
-            player.deplacer(safeDirection);
-        }
-    }
 
     // ============================================================
     // NIVEAU 3 : RECHERCHE DE POWERUPS
@@ -465,54 +455,6 @@ public class SafeStrategy implements Strategy {
     // ============================================================
     // UTILITAIRES
     // ============================================================
-
-    /**
-     * Trouve une direction sûre (sans bombe/feu).
-     */
-    private String findSafeDirection(Player player, Game game, String[] directions, BotDifficulty difficulty) {
-        for (String dir : directions) {
-            if (isDirectionSafe(player, game, dir, difficulty)) {
-                return dir;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Vérifie si une direction est sûre (pas de danger).
-     */
-    private boolean isDirectionSafe(Player player, Game game, String direction, BotDifficulty difficulty) {
-        // EASY : peu prudent, HARD : très prudent
-        double caution = switch (difficulty) {
-            case EASY -> 0.3;
-            case MEDIUM -> 0.6;
-            case HARD -> 0.9;
-        };
-
-        // Vérifier s'il n'y a pas de bombe/feu dans cette direction
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        
-        for (int i = 0; i < 3; i++) {
-            int x = playerCoord[0];
-            int y = playerCoord[1];
-            
-            switch (direction) {
-                case "N" -> y -= i;
-                case "S" -> y += i;
-                case "E" -> x += i;
-                case "W" -> x -= i;
-            }
-            
-            if (isValidCoordinate(game.getMap(), x, y)) {
-                Cell cell = game.getMap().getCellByPixel(x, y);
-                if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
-                    return random.nextDouble() > caution; // Moins cautieux en EASY
-                }
-            }
-        }
-        return true;
-    }
-
     /**
      * Vérifie si une coordonnée est valide sur la carte.
      */
