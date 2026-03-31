@@ -1,10 +1,8 @@
 package iut.clientside;
 
-<<<<<<< Updated upstream
-=======
+
 import iut.clientside.model.PlayerConfig;
 import iut.clientside.network.NetworkManager;
->>>>>>> Stashed changes
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
