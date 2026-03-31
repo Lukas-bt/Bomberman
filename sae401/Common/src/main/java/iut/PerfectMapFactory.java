@@ -1,5 +1,6 @@
 package iut;
 
+
 /**
  * Factory pour créer des instances de PerfectMap.
  * Implémente le pattern Factory Method.

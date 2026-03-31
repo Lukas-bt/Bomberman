@@ -7,8 +7,8 @@ package iut;
 public class Cell {
     private Content content;
     private int id;
-    public static double length = 0;
-    public static double width = 0;
+    public static int length = 0;
+    public static int width = 0;
     private Boolean[] walls; // [NORTH, EAST, SOUTH, WEST]
 
     /**
