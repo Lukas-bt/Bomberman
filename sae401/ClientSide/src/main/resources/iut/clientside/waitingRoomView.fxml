@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.media.MediaView?>
+<?import javafx.scene.text.Font?>
+
+<StackPane fx:id="racinePane" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iut.clientside.controller.WaitingRoomController">
+
+    <MediaView fx:id="mediaViewFond" />
+
+    <VBox alignment="CENTER" spacing="20" style="-fx-background-color: rgba(0,0,0,0.8); -fx-padding: 30;">
+
+        <Label fx:id="titreSalonLabel" text="SALLE D'ATTENTE" style="-fx-text-fill: #FFCC00; -fx-font-size: 36px; -fx-font-weight: bold;"/>
+        <Label fx:id="countdownLabel" text="Lancement dans : 3" visible="false" style="-fx-text-fill: red; -fx-font-size: 28px; -fx-font-weight: bold;"/>
+
+        <HBox alignment="CENTER" spacing="40" VBox.vgrow="ALWAYS">
+
+            <VBox alignment="CENTER" spacing="15" style="-fx-background-color: rgba(255, 255, 255, 0.1); -fx-padding: 20; -fx-background-radius: 10;" prefWidth="400">
+                <Label fx:id="titreJoueursLabel" text="Joueurs (0/4)" style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
+                <ListView fx:id="listeJoueurs" VBox.vgrow="ALWAYS"
+                          style="-fx-background-color: transparent; -fx-control-inner-background: rgba(0,0,0,0.5); -fx-text-fill: white; -fx-font-size: 16px;"/>
+
+                <Button fx:id="btnPret" text="Je suis Prêt !" onAction="#togglePret" style="-fx-font-size: 18px; -fx-background-color: #4CAF50; -fx-text-fill: white; -fx-min-width: 200px;"/>
+
+                <Button text="Quitter le salon" onAction="#quitterSalon" style="-fx-font-size: 16px; -fx-background-color: transparent; -fx-text-fill: #cccccc; -fx-border-color: #cccccc;"/>
+            </VBox>
+
+            <VBox alignment="CENTER" spacing="10" style="-fx-background-color: rgba(255, 255, 255, 0.1); -fx-padding: 20; -fx-background-radius: 10;" prefWidth="500">
+                <Label text="Chat du salon" style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+                <TextArea fx:id="chatArea" editable="false" VBox.vgrow="ALWAYS" wrapText="true"
+                          style="-fx-control-inner-background: rgba(0,0,0,0.5); -fx-text-fill: white; -fx-font-size: 14px;"/>
+
+                <HBox spacing="10">
+                    <TextField fx:id="messageField" promptText="Tape ton message..." HBox.hgrow="ALWAYS" style="-fx-font-size: 14px;"/>
+                    <Button text="Envoyer" onAction="#envoyerMessageChat" style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-size: 14px;"/>
+                </HBox>
+            </VBox>
+        </HBox>
+    </VBox>
+</StackPane>

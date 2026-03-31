@@ -19,6 +19,10 @@ public class ClientHandler extends Thread {
     private static int nextClientId = 1;
     private static final Object idLock = new Object();
 
+    private Lobby currentLobby; // Pour savoir dans quel salon ce joueur se trouve
+
+    public Lobby getCurrentLobby() { return currentLobby; }
+
     private final int clientId;
     private Socket socket;
     private String nickname;
@@ -135,8 +139,35 @@ public class ClientHandler extends Thread {
         }
     }
 
+    private void broadcastLobbyUpdate(Lobby lobby) {
+        // 🚨 NOUVEAU : On récupère la belle liste formatée au lieu des simples pseudos !
+        List<String> nomDesJoueurs = lobby.getFormattedPlayerList();
+
+        LobbyUpdateMessage updateMsg = new LobbyUpdateMessage(lobby.getName(), nomDesJoueurs, lobby.getMaxPlayers());
+
+        synchronized (Server.getClientsConnectes()) {
+            for (ClientHandler c : Server.getClientsConnectes()) {
+                if (c.getCurrentLobby() == lobby) {
+                    c.send(updateMsg);
+                }
+            }
+        }
+    }
+
     private void handleChat(ChatMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        if (client.currentLobby != null) {
+            // On recrée le message en remplaçant l'ID par le vrai pseudo du joueur
+            ChatMessage chatAEnvoyer = new ChatMessage(client.getNickname(), msg.getContent());
+
+            // On l'envoie UNIQUEMENT aux joueurs qui sont dans le même salon
+            synchronized (Server.getClientsConnectes()) {
+                for (ClientHandler autreClient : Server.getClientsConnectes()) {
+                    if (autreClient.getCurrentLobby() == client.currentLobby) {
+                        autreClient.send(chatAEnvoyer);
+                    }
+                }
+            }
+        }
     }
 
     private void handleMove(MoveMessage msg, ClientHandler client) {
@@ -156,11 +187,39 @@ public class ClientHandler extends Thread {
     }
 
     private void handlePlayerJoin(PlayerJoinMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        String lobbyName = msg.getPlayerId(); // On récupère le nom du salon (notre petite astuce !)
+        String playerName = msg.getPlayerName();
+
+        client.setNickname(playerName); // On met à jour le pseudo du joueur sur le serveur
+
+        Lobby lobby = Server.getLobbyManager().getLobbyByName(lobbyName);
+        if (lobby != null && lobby.join(client)) {
+            client.currentLobby = lobby; // Le joueur est officiellement dans le salon
+            Logger.getInstance().info(getLogIdentifier(), "A rejoint le salon : " + lobbyName);
+
+            // 1. On met à jour les chiffres du menu principal pour tout le monde
+            Server.broadcastLobbyList();
+            // 2. On rafraîchit la liste des joueurs DANS la salle d'attente
+            broadcastLobbyUpdate(lobby);
+        }
     }
 
     private void handlePlayerLeave(PlayerLeaveMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = client.getCurrentLobby();
+
+        // Si le joueur était bien dans un salon
+        if (lobby != null) {
+            lobby.leave(client); // On le retire physiquement du salon
+            client.currentLobby = null; // Il n'a plus de salon attitré
+
+            Logger.getInstance().info(getLogIdentifier(), "A quitté le salon : " + lobby.getName());
+
+            // On prévient ceux qui sont encore dans la salle d'attente (pour faire disparaître son nom)
+            broadcastLobbyUpdate(lobby);
+
+            // On renvoie la nouvelle liste globale à tout le monde (pour mettre à jour le nombre de places)
+            Server.broadcastLobbyList();
+        }
     }
 
     private void handlePlayerDeath(PlayerDeathMessage msg, ClientHandler client) {
@@ -168,7 +227,20 @@ public class ClientHandler extends Thread {
     }
 
     private void handleLobbyCreated(LobbyCreatedMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        String lobbyName = msg.getLobbyName();
+        int maxPlayers = msg.getMaxPlayers(); // Maintenant cette méthode existe !
+
+        // On demande au serveur de créer le salon avec le bon nombre de places
+        Lobby newLobby = Server.createLobby(lobbyName, maxPlayers);
+
+        if (newLobby != null) {
+            Logger.getInstance().info(getLogIdentifier(), "A créé le salon : " + lobbyName);
+
+            // Le salon est créé, on dit au serveur d'envoyer la nouvelle liste à tout le monde !
+            Server.broadcastLobbyList();
+        } else {
+            Logger.getInstance().info(getLogIdentifier(), "Échec : le salon " + lobbyName + " existe déjà.");
+        }
     }
 
     private void handleLobbyDeleted(LobbyDeletedMessage msg, ClientHandler client) {
@@ -192,11 +264,19 @@ public class ClientHandler extends Thread {
     }
 
     private void handlePlayerReady(PlayerReadyMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = client.getCurrentLobby();
+        if (lobby != null) {
+            lobby.setPlayerReady(client, true); // On le met prêt
+            broadcastLobbyUpdate(lobby);        // On met à jour l'écran de tout le monde !
+        }
     }
 
     private void handlePlayerUnready(PlayerUnreadyMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = client.getCurrentLobby();
+        if (lobby != null) {
+            lobby.setPlayerReady(client, false); // On annule le prêt
+            broadcastLobbyUpdate(lobby);         // On met à jour l'écran
+        }
     }
 
     private void handleError(ErrorMessage msg, ClientHandler client) {

@@ -9,6 +9,7 @@ import java.util.List;
 
 import iut.logger.LogLevel;
 import iut.logger.Logger;
+import iut.messages.LobbyListMessage;
 import iut.serverside.lobby.Lobby;
 import iut.serverside.lobby.LobbyManager;
 
@@ -93,5 +94,36 @@ public class Server {
      */
     public static List<Lobby> getAllLobbies() {
         return lobbyManager.getAllLobbies();
+    }
+
+    /**
+     * Envoie la liste à jour de tous les salons à tous les clients connectés.
+     */
+    public static void broadcastLobbyList() {
+        List<String> lobbyIds = new ArrayList<>();
+        List<String> lobbyNames = new ArrayList<>();
+        List<Integer> maxPlayers = new ArrayList<>();
+        List<Integer> currentPlayers = new ArrayList<>();
+
+        // On récupère la liste à jour
+        for (Lobby lobby : getAllLobbies()) {
+            lobbyIds.add(lobby.getName());
+            lobbyNames.add(lobby.getName());
+            maxPlayers.add(lobby.getMaxPlayers());
+            currentPlayers.add(lobby.getPlayerCount());
+        }
+
+        LobbyListMessage msg = new LobbyListMessage(lobbyIds, lobbyNames, maxPlayers, currentPlayers);
+
+        // On envoie le message à absolument tout le monde
+        synchronized (clientsConnectes) {
+            for (ClientHandler client : clientsConnectes) {
+                client.send(msg);
+            }
+        }
+    }
+
+    public static List<ClientHandler> getClientsConnectes() {
+        return clientsConnectes;
     }
 }

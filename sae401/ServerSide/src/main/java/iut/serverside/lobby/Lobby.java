@@ -115,4 +115,21 @@ public class Lobby {
     public synchronized boolean canJoin() {
         return currentState == State.PENDING && players.size() < maxPlayers;
     }
+
+    public List<String> getFormattedPlayerList() {
+        List<String> formattedList = new ArrayList<>();
+
+        synchronized (players) {
+            for (int i = 0; i < players.size(); i++) {
+                ClientHandler player = players.get(i);
+                // On vérifie si le joueur est prêt
+                boolean isReady = readyStatus.getOrDefault(player, false);
+
+                // On crée le texte final
+                String etat = isReady ? " - [ PRÊT ]" : "";
+                formattedList.add("Joueur " + (i + 1) + " : " + player.getNickname() + etat);
+            }
+        }
+        return formattedList;
+    }
 }

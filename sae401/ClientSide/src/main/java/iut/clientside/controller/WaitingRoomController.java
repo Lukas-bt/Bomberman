@@ -1,0 +1,137 @@
+package iut.clientside.controller;
+
+import iut.clientside.ClientManager;
+import iut.messages.ChatMessage;
+import iut.messages.LobbyUpdateMessage;
+import iut.messages.Message;
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+
+// 1. On implémente le MessageHandler pour pouvoir écouter le serveur
+public class WaitingRoomController implements iut.clientside.Client.MessageHandler {
+
+    @FXML private StackPane racinePane;
+    @FXML private ListView<String> listeJoueurs;
+    @FXML private TextArea chatArea;
+    @FXML private TextField messageField;
+    @FXML private Label countdownLabel;
+    @FXML private Button btnPret; // Notre fameux bouton
+
+    @FXML private Label titreJoueursLabel;
+    private boolean isReady = false; // L'état actuel du joueur
+
+    @FXML
+    public void initialize() {
+        chatArea.appendText("Bienvenue dans le salon !\n");
+        // 2. On dit au ClientManager que c'est CE contrôleur qui gère les messages maintenant
+        ClientManager.setHandler(this);
+    }
+
+    // 3. C'est ici qu'on recevra les messages du chat et la mise à jour des joueurs !
+    @Override
+    public void handleMessage(Message message) {
+        Platform.runLater(() -> {
+            switch (message.getType()) {
+                case CHAT:
+                    ChatMessage chat = (ChatMessage) message;
+                    // On affiche le pseudo et le message dans la grosse zone de texte
+                    chatArea.appendText(chat.getPlayerId() + " : " + chat.getContent() + "\n");
+                    break;
+
+                case LOBBY_UPDATE:
+                    LobbyUpdateMessage update = (LobbyUpdateMessage) message;
+
+                    // 1. On met à jour la liste visuelle (les noms)
+                    listeJoueurs.getItems().clear();
+                    listeJoueurs.getItems().addAll(update.getPlayerIds());
+
+                    // 2. 🚨 LA CORRECTION : On met à jour le compteur de joueurs !
+                    int nbActuel = update.getPlayerIds().size();
+                    int nbMax = update.getMaxPlayers();
+
+                    titreJoueursLabel.setText("Joueurs (" + nbActuel + "/" + nbMax + ")");
+                    break;
+            }
+        });
+    }
+
+    @FXML
+    private void togglePret() {
+        isReady = !isReady; // On inverse l'état
+        String monPseudo = iut.clientside.model.PlayerConfig.getInstance().getPseudo();
+
+        if (isReady) {
+            // Mode "Annuler" (Rouge)
+            btnPret.setText("Annuler");
+            btnPret.setStyle("-fx-font-size: 18px; -fx-background-color: #f44336; -fx-text-fill: white; -fx-min-width: 200px;");
+
+            // On prévient le serveur !
+            ClientManager.sendMessage(new iut.messages.PlayerReadyMessage(monPseudo));
+        } else {
+            // Mode "Prêt" (Vert)
+            btnPret.setText("Je suis Prêt !");
+            btnPret.setStyle("-fx-font-size: 18px; -fx-background-color: #4CAF50; -fx-text-fill: white; -fx-min-width: 200px;");
+
+            // On prévient le serveur qu'on annule !
+            ClientManager.sendMessage(new iut.messages.PlayerUnreadyMessage(monPseudo));
+        }
+    }
+
+    @FXML
+    private void envoyerMessageChat() {
+        String msg = messageField.getText().trim();
+        if (!msg.isEmpty()) {
+            String monPseudo = iut.clientside.model.PlayerConfig.getInstance().getPseudo();
+
+            // On envoie le texte au serveur
+            ClientManager.sendMessage(new ChatMessage(monPseudo, msg));
+
+            // On vide le petit champ de texte
+            messageField.clear();
+        }
+    }
+
+    @FXML
+    private void quitterSalon() {
+        // 1. On récupère notre pseudo
+        String pseudo = iut.clientside.model.PlayerConfig.getInstance().getPseudo();
+
+        // 2. On prévient le serveur qu'on part !
+        // (Vérifie dans PlayerLeaveMessage s'il faut juste le pseudo, ou s'il faut autre chose comme paramètre)
+        ClientManager.sendMessage(new iut.messages.PlayerLeaveMessage(pseudo));
+
+        // 3. On retourne au menu
+        changerDeScene("/iut/clientside/lobbyView.fxml");
+    }
+
+    private void changerDeScene(String fxmlPath) {
+        try {
+            Stage stage = (Stage) racinePane.getScene().getWindow();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Scene scene = new Scene(loader.load());
+            stage.setScene(scene);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML private Label titreSalonLabel; // On va lier ça au FXML
+
+    // Méthode pour recevoir le nom du salon depuis l'écran précédent
+    public void setLobbyInfo(String nomSalon) {
+        if (titreSalonLabel != null) {
+            titreSalonLabel.setText("SALON : " + nomSalon.toUpperCase());
+        }
+    }
+}

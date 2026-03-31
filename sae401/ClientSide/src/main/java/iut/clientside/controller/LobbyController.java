@@ -25,7 +25,12 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
     @FXML private StackPane racinePane;
     @FXML private MediaView mediaViewFond;
     @FXML private ListView<String> listeArenes;
+    @FXML private javafx.scene.control.TextField nomSalonField;
+    @FXML private javafx.scene.control.TextField maxJoueursField;
 
+    @FXML private javafx.scene.control.Button btnRejoindre;
+
+    @FXML private javafx.scene.control.TextField pseudoField;
     private ObservableList<String> lobbyItems = FXCollections.observableArrayList();
     private List<String> lobbyIds;
     private List<String> lobbyNames;
@@ -34,26 +39,56 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
 
     @FXML
     public void initialize() {
+        // 1. On désactive le bouton par défaut
+        btnRejoindre.setDisable(true);
+        pseudoField.setText(PlayerConfig.getInstance().getPseudo());
+        // 2. On écoute les clics sur la liste pour activer le bouton !
+        listeArenes.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            if (newSelection != null) {
+                btnRejoindre.setDisable(false); // On a cliqué sur un salon -> On active
+            } else {
+                btnRejoindre.setDisable(true);  // Rien n'est sélectionné -> On désactive
+            }
+        });
 
+        // 3. On gère l'affichage (et on remet le fond bleu de sélection !)
         listeArenes.setCellFactory(lv -> new ListCell<String>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
+                appliquerStyle(this, item, empty, isSelected());
+            }
+
+            @Override
+            public void updateSelected(boolean selected) {
+                super.updateSelected(selected);
+                appliquerStyle(this, getItem(), isEmpty(), selected);
+            }
+
+            // Petite méthode pour éviter de répéter le code de couleur
+            private void appliquerStyle(ListCell<String> cellule, String item, boolean empty, boolean selected) {
                 if (empty || item == null) {
-                    setText(null);
-                    setStyle("-fx-background-color: transparent;");
+                    cellule.setText(null);
+                    cellule.setStyle("-fx-background-color: transparent;");
                 } else {
-                    setText(item);
-                    setStyle("-fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.05); -fx-font-weight: bold; -fx-padding: 10;");
+                    cellule.setText(item);
+                    if (selected) {
+                        // C'est SÉLECTIONNÉ : Fond bleu et texte blanc !
+                        cellule.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10;");
+                    } else {
+                        // NON SÉLECTIONNÉ : Transparent
+                        cellule.setStyle("-fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.05); -fx-font-weight: bold; -fx-padding: 10;");
+                    }
                 }
             }
         });
 
         listeArenes.setItems(lobbyItems);
 
-        // Connect to server
+        // Connexion au serveur
         ClientManager.connect(this);
 
+        ClientManager.setHandler(this);
         configurerFondVideo();
     }
 
@@ -104,15 +139,33 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
     }
 
     @FXML
-    private void rejoindreArene() {
+    private void rejoindreArene() throws IOException {
         int selectedIndex = listeArenes.getSelectionModel().getSelectedIndex();
-        if (selectedIndex >= 0 && lobbyIds != null && selectedIndex < lobbyIds.size()) {
+
+        // 🚨 NOUVEAU : On bloque si le joueur n'a cliqué sur aucun salon
+        if (selectedIndex < 0) {
+            System.out.println("Erreur : Veuillez d'abord cliquer sur un salon dans la liste !");
+            return; // On arrête tout
+        }
+
+        if (lobbyIds != null && selectedIndex < lobbyIds.size()) {
             String lobbyId = lobbyIds.get(selectedIndex);
             String playerName = PlayerConfig.getInstance().getPseudo();
+
             PlayerJoinMessage joinMsg = new PlayerJoinMessage(lobbyId, playerName);
             ClientManager.sendMessage(joinMsg);
-            // Then transition to game or wait for confirmation
-            changerDeScene("/iut/clientside/jeuView.fxml");
+
+            // On charge la scène de la salle d'attente
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/waitingRoomView.fxml"));
+            Scene scene = new Scene(loader.load());
+
+            // On envoie le nom du salon au nouveau contrôleur !
+            WaitingRoomController waitingController = loader.getController();
+            waitingController.setLobbyInfo(lobbyId);
+
+            // On affiche la scène
+            Stage stage = (Stage) racinePane.getScene().getWindow();
+            stage.setScene(scene);
         }
     }
 
@@ -120,6 +173,49 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
     private void retourMenu() {
         ClientManager.disconnect();
         changerDeScene("/iut/clientside/helloView.fxml");
+    }
+
+    @FXML
+    private void creerArene() {
+        String nom = nomSalonField.getText().trim();
+        String maxStr = maxJoueursField.getText().trim();
+
+        // On vérifie que les champs ne sont pas vides
+        if (!nom.isEmpty() && !maxStr.isEmpty()) {
+            try {
+                int maxJoueurs = Integer.parseInt(maxStr);
+                String pseudo = PlayerConfig.getInstance().getPseudo();
+
+                System.out.println("CLIC : Demande de création du salon -> " + nom + " (" + maxJoueurs + " places)");
+
+                // On crée le message. Pour l'ID du salon, on peut utiliser le nom pour l'instant.
+                LobbyCreatedMessage createMsg = new LobbyCreatedMessage(nom, nom, pseudo, maxJoueurs);
+
+                // On l'envoie !
+                ClientManager.sendMessage(createMsg);
+
+                // On vide les champs
+                nomSalonField.clear();
+                maxJoueursField.clear();
+
+            } catch (NumberFormatException e) {
+                System.out.println("Erreur : Le nombre de places doit être un chiffre.");
+            }
+        }
+    }
+
+    @FXML
+    private void changerPseudo() {
+        String nouveauPseudo = pseudoField.getText().trim();
+
+        if (!nouveauPseudo.isEmpty()) {
+            // On sauvegarde le nouveau pseudo dans la mémoire globale du joueur
+            PlayerConfig.getInstance().setPseudo(nouveauPseudo);
+            System.out.println("✅ Pseudo mis à jour : " + nouveauPseudo);
+
+            // Petit bonus visuel : on change la couleur pour montrer que c'est sauvegardé
+            pseudoField.setStyle("-fx-font-size: 14px; -fx-border-color: #4CAF50; -fx-border-width: 2px;");
+        }
     }
 
     private void changerDeScene(String fxmlPath) {
