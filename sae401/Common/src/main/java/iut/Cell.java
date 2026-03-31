@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 /**
  * Classe représentant une cellule du labyrinthe.

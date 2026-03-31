@@ -1,13 +1,13 @@
-package projet;
+package iut;
 
 /**
  * Factory pour creer des cartes Bomberman.
  */
-public class BombermanMapFactory implements Factory {
+public class PerfectMapWithBreakeableWallFactory implements Factory {
 
     @Override
     public Map createMap(int length, int width) {
-        return new BombermanMap(length, width);
+        return new PerfectManWithBreakeableWall(length, width);
     }
 
     public Map createAndGenerateMapByRandomPathMerging(int length, int width) {

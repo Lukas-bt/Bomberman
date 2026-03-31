@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 /**
  * Factory pour créer des instances de PerfectMap.

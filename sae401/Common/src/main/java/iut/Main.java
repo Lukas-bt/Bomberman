@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 public class Main {
     public static void main(String[] args) {
@@ -9,7 +9,7 @@ public class Main {
         map = factory.createAndGenerateMapByAldousBroder(10,10);
         map.display();
         System.out.println();
-        BombermanMapFactory factory2 = new BombermanMapFactory();
+        PerfectMapWithBreakeableWallFactory factory2 = new PerfectMapWithBreakeableWallFactory();
         Map map2 = factory2.createAndGenerateMapByRandomPathMerging(10,10);
         map2.display();
         System.out.println();

@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 /**
  * Classe représentant un labyrinthe parfait sous forme de grille mur/passage.

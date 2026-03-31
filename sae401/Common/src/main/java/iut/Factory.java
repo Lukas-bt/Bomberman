@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 interface Factory {
     public Map createMap(int length, int width);

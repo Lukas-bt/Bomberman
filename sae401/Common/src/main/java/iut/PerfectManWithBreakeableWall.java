@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 import java.util.ArrayList;
 
@@ -7,12 +7,12 @@ import java.util.ArrayList;
  * Elle genere d'abord un labyrinthe parfait puis convertit une partie
  * des cases internes en murs cassables.
  */
-public class BombermanMap extends Map {
+public class PerfectManWithBreakeableWall extends Map {
 
     private static final double BREAKABLE_FROM_PASSAGE_RATIO = 0.60;
     private static final double BREAKABLE_FROM_WALL_RATIO = 0.45;
 
-    BombermanMap(int length, int width) {
+    PerfectManWithBreakeableWall(int length, int width) {
         this.map = new ArrayList<>();
         initiateMap(length, width);
     }

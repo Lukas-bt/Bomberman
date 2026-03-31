@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
