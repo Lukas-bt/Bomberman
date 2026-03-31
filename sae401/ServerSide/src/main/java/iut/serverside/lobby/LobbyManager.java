@@ -1,5 +1,7 @@
 package iut.serverside.lobby;
 
+import iut.serverside.ClientHandler;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +32,17 @@ public class LobbyManager {
         synchronized (lobbies) {
             for (Lobby lobby : lobbies) {
                 if (lobby.getName().equals(name)) {
+                    return lobby;
+                }
+            }
+        }
+        return null;
+    }
+
+    public Lobby getLobbyByClient(ClientHandler client) {
+        synchronized (lobbies) {
+            for (Lobby lobby : lobbies) {
+                if (lobby.hasClient(client)) {
                     return lobby;
                 }
             }
