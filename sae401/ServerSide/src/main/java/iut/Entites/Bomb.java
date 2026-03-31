@@ -1,6 +1,8 @@
 package iut.Entites;
 
-import java.util.Map;
+import iut.Cell;
+import iut.Content;
+import iut.Map;
 
 public class Bomb {
     private Cell cell;
@@ -11,7 +13,7 @@ public class Bomb {
     private Map map;
     private boolean destroyWalls;
 
-    public Bomb(Cell cell, int radius,  int countdown,  Map map, boolean destroyWalls, int x, int y) {
+    public Bomb(Cell cell, int radius, int countdown, Map map, boolean destroyWalls, int x, int y) {
         this.cell = cell;
         this.radius = radius;
         this.countdown = countdown;
@@ -43,7 +45,7 @@ public class Bomb {
 
                 Content content = current.getContent();
 
-                if (content == Content.UNBREAKABLE_WALL) {
+                if (content == Content.WALL) {
                     break; // On s'arrête, on ne touche pas
                 }
 

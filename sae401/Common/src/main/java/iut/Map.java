@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.Random;
 
-abstract class Map {
+abstract public class Map {
     public abstract void initiateMap(int length, int width);
     public abstract void generateLabyrinthByRandomPathMerging();
     public abstract void generateLabyrinthByAldousBroder();

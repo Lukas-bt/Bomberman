@@ -1,5 +1,10 @@
 package iut.Entites;
 
+
+import iut.Map;
+import iut.Content;
+import iut.Cell;
+
 public class Player{
     private int id;
 	private String name;
