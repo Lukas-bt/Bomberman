@@ -10,11 +10,6 @@ import java.util.Random;
  */
 public class PerfectMap extends Map {
 
-    private final Random random;
-    private ArrayList<ArrayList<Cell>> map;
-    private int mazeHeight;
-    private int mazeWidth;
-
     /**
      * Constructeur package-private pour créer une PerfectMap.
      * Accessible uniquement par les classes du même package (notamment la Factory).
@@ -24,8 +19,7 @@ public class PerfectMap extends Map {
      */
     PerfectMap(int length, int width) {
         super();
-        this.random = new Random();
-        this.map = new ArrayList<>();
+        this.map = new java.util.ArrayList<>();
         initiateMap(length, width);
     }
 
@@ -38,30 +32,15 @@ public class PerfectMap extends Map {
      * @param width  nombre de cellules logiques en largeur
      */
     public void initiateMap(int length, int width) {
-        if (length <= 0 || width <= 0) {
-            throw new IllegalArgumentException("Les dimensions doivent être strictement positives.");
-        }
-
-        this.mazeHeight = 2 * length + 1;
-        this.mazeWidth = 2 * width + 1;
-        this.map.clear();
-
-        int id = 0;
-
-        for (int i = 0; i < mazeHeight; i++) {
-            ArrayList<Cell> row = new ArrayList<>();
-            for (int j = 0; j < mazeWidth; j++) {
-                row.add(new Cell(id++, Content.WALL));
-            }
-            this.map.add(row);
-        }
+        initGrid(length, width);
     }
 
     /**
      * Génération du labyrinthe parfait par fusion aléatoire de chemins.
      */
-    public void generateLabyrinth() {
+    public void generateLabyrinthByRandomPathMerging() {
         generateByRandomPathMerging();
+        clearSpawnZones();
     }
 
     private void generateByRandomPathMerging() {
@@ -192,4 +171,11 @@ public class PerfectMap extends Map {
 
         return map.get(y).get(x);
     }
+
+	@Override
+	public void generateLabyrinthByAldousBroder() {
+        // "Aldous-Broder" est le nom anglais de la methode d'exploration exhaustive.
+		generateByAldousBroder();
+		clearSpawnZones();
+	}
 }
