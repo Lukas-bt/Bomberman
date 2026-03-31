@@ -1,5 +1,10 @@
 package iut.clientside;
 
+<<<<<<< Updated upstream
+=======
+import iut.clientside.model.PlayerConfig;
+import iut.clientside.network.NetworkManager;
+>>>>>>> Stashed changes
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -15,6 +20,7 @@ public class HelloApplication extends Application {
         stage.setTitle("Hello!");
         stage.setScene(scene);
         stage.show();
+        NetworkManager.getInstance().connect("localhost", 3003);
     }
 
     public static void main(String[] args) {
