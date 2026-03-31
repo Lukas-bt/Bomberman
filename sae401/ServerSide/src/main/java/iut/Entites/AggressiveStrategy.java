@@ -7,9 +7,7 @@ import iut.Content;
 import iut.Game;
 import iut.Map;
 
-import java.util.Random;public class StealerStrategy implements Strategy {
-
-    @Override
+import java.util.Random;
 
 /**    public void execute(Player player) {
 
@@ -460,3 +458,4 @@ public class AggressiveStrategy implements Strategy {
                 y >= 0 && y < map.getMap().size();
     }
 }
+

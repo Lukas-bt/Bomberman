@@ -43,7 +43,7 @@ public class PerfectMap extends Map {
         clearSpawnZones();
     }
 
-    private void generateByRandomPathMerging() {
+    protected void generateByRandomPathMerging() {
         resetToAllWalls();
 
         int logicalHeight = (mazeHeight - 1) / 2;
@@ -121,11 +121,11 @@ public class PerfectMap extends Map {
         return y * logicalWidth + x;
     }
 
-    private int toGridCoord(int logicalCoord) {
+    protected int toGridCoord(int logicalCoord) {
         return 2 * logicalCoord + 1;
     }
 
-    private void resetToAllWalls() {
+    protected void resetToAllWalls() {
         for (ArrayList<Cell> row : map) {
             for (Cell cell : row) {
                 cell.setContent(Content.WALL);
@@ -133,7 +133,7 @@ public class PerfectMap extends Map {
         }
     }
 
-    private void setPassage(int y, int x) {
+    protected void setPassage(int y, int x) {
         map.get(y).get(x).setContent(Content.EMPTY);
     }
 

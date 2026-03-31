@@ -26,3 +26,31 @@
 [2026-03-31 10:59:58] [INFO] [Client] Déconnecté du serveur
 [2026-03-31 11:25:36] [INFO] [test] Client déconnecté ou erreur de flux.
 [2026-03-31 11:25:36] [INFO] [Serveur] test déconnecté
+[2026-03-31 11:44:05] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 11:51:29] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 11:52:55] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 11:52:55] [INFO] [Serveur] Client #1 créé
+[2026-03-31 11:52:59] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 11:52:59] [INFO] [Serveur] Client #2 créé
+[2026-03-31 11:52:59] [INFO] [Client] Connecté au serveur
+[2026-03-31 11:53:00] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 11:53:00] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-03-31 11:53:00] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 11:53:00] [INFO] [Serveur] Client #2 déconnecté
+[2026-03-31 11:53:00] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 11:53:13] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 11:53:13] [INFO] [Serveur] Client #3 créé
+[2026-03-31 11:53:13] [INFO] [Client] Connecté au serveur
+[2026-03-31 11:53:25] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 11:53:25] [INFO] [#3] Client déconnecté ou erreur de flux.
+[2026-03-31 11:53:25] [INFO] [Serveur] Client #3 déconnecté
+[2026-03-31 11:53:25] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 11:53:26] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 11:53:31] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 11:53:31] [INFO] [Serveur] Client #4 créé
+[2026-03-31 11:53:31] [INFO] [Client] Connecté au serveur
+[2026-03-31 11:53:32] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 11:53:32] [INFO] [#4] Client déconnecté ou erreur de flux.
+[2026-03-31 11:53:32] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 11:53:32] [INFO] [Serveur] Client #4 déconnecté
+[2026-03-31 11:53:32] [INFO] [Client] Déconnecté du serveur

@@ -8,14 +8,15 @@ public class LobbyManager {
     private static LobbyManager instance;
 
     private final List<Lobby> lobbies;
+    private int nextLobbyId = 0;
+    private static final int MAX_PLAYERS_PER_LOBBY = 4;
 
     private LobbyManager() {
         lobbies = Collections.synchronizedList(new ArrayList<Lobby>());
 
         // Création des salons par défaut comme sur la figure du sujet
-        lobbies.add(new Lobby("Arena-0", 5));
-        lobbies.add(new Lobby("Arena-1", 4));
-        lobbies.add(new Lobby("Arena-2", 4));
+        lobbies.add(new Lobby("Arena-0", MAX_PLAYERS_PER_LOBBY));
+        nextLobbyId++;
     }
 
     public static synchronized LobbyManager getInstance() {
@@ -52,15 +53,37 @@ public class LobbyManager {
         }
     }
 
-    public List<Lobby> getLobbies() {
-        return new ArrayList<>(lobbies);
+
+    /**
+     * Trouve un lobby disponible pour joindre (pas plein, pas en cours)
+     * Si aucun n'est disponible, en crée un automatiquement
+     * @return Un lobby où le joueur peut se joindre
+     */
+    public synchronized Lobby findOrCreateAvailableLobby() {
+        synchronized (lobbies) {
+            // Cherche d'abord un lobby disponible
+            for (Lobby lobby : lobbies) {
+                if (lobby.canJoin()) {
+                    System.out.println("Lobby disponible trouvé : " + lobby.getName());
+                    return lobby;
+                }
+            }
+
+            // Aucun lobby disponible, en crée un nouveau
+            String newName = "Arena-" + nextLobbyId;
+            nextLobbyId++;
+            Lobby newLobby = new Lobby(newName, MAX_PLAYERS_PER_LOBBY);
+            lobbies.add(newLobby);
+            System.out.println("Aucun lobby disponible, création automatique : " + newName);
+            return newLobby;
+        }
     }
 
-    public Lobby findOrCreateAvailableLobby() {
-        return null; // TODO : Implémenter une logique pour trouver un salon disponible ou en créer un nouveau
-    }
-
+    /**
+     * Récupère la liste de tous les lobbies
+     * @return Une copie de la liste des lobbies
+     */
     public List<Lobby> getAllLobbies() {
-        return null; // TODO : Implémenter une logique pour trouver un salon disponible ou en créer un nouveau
+        return new ArrayList<>(lobbies);
     }
 }

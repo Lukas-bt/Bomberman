@@ -109,7 +109,7 @@ public class ClientHandler extends Thread {
         List<String> lobbyNames = new ArrayList<>();
         List<Integer> maxPlayers = new ArrayList<>();
         List<Integer> currentPlayers = new ArrayList<>();
-        for (Lobby lobby : LobbyManager.getInstance().getLobbies()) {
+        for (Lobby lobby : LobbyManager.getInstance().getAllLobbies()) {
             lobbyIds.add(lobby.getName());
             lobbyNames.add(lobby.getName());
             maxPlayers.add(lobby.getMaxPlayers());

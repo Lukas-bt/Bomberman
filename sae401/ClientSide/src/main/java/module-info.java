@@ -6,9 +6,9 @@ module iut.clientside {
     requires transitive javafx.graphics; // Ajoutez 'transitive' ici
 
 
-    opens iut.clientside to javafx.fxml;
+    opens iut.clientside to javafx.fxml, javafx.graphics;
     opens iut.clientside.controller to javafx.fxml; // Indispensable pour que JavaFX lise le contrôleur
 
-    exports iut.clientside;
-    exports iut.clientside.model;
+    exports iut.clientside.controller;
+
 }
