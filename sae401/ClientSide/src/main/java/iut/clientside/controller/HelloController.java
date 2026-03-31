@@ -336,6 +336,7 @@ public class HelloController {
 		FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(fxmlPath));
 		Scene scene = new Scene(fxmlLoader.load());
 		stage.setScene(scene);
+		stage.setFullScreen(PlayerConfig.getInstance().isFullscreen());
 
 		// Si on lance le jeu, on active le clavier
 		if (fxmlPath.contains("jeuView")) {
