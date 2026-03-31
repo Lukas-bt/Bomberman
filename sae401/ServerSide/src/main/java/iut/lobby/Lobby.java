@@ -107,4 +107,12 @@ public class Lobby {
     public State getCurrentState() { return currentState; }
     public int getPlayerCount() { return players.size(); }
     public int getMaxPlayers() { return maxPlayers; }
+
+    /**
+     * Vérifie si un joueur peut rejoindre ce lobby
+     * @return true si le lobby n'est pas plein et n'a pas commencé
+     */
+    public synchronized boolean canJoin() {
+        return currentState == State.PENDING && players.size() < maxPlayers;
+    }
 }
