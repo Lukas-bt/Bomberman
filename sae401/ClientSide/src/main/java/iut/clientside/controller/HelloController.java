@@ -4,7 +4,9 @@ import iut.clientside.HelloApplication; // Import de la classe principale
 import iut.clientside.model.PlayerConfig; // Import du modèle
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Cursor;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.*;
 import javafx.scene.layout.FlowPane;
@@ -13,7 +15,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.net.URL;
 
 public class HelloController {
@@ -249,47 +254,33 @@ public class HelloController {
 	@FXML
 
 	private void handleSave() {
-
 		String pseudo = pseudoField.getText().trim();
-
 		if (pseudo.isEmpty() || pseudo.length() > 16) {
-
 			new Alert(Alert.AlertType.WARNING,
-
 					"Le pseudo doit faire entre 1 et 16 caractères.").showAndWait();
-
 			return;
-
 		}
 
-
-
+		// 1. Mise à jour de la configuration
 		PlayerConfig config = PlayerConfig.getInstance();
-
 		config.setPseudo(pseudo);
-
 		config.setSelectedSprite(selectedSprite);
-
 		config.setMusicVolume((int) musicSlider.getValue());
-
 		config.setSfxVolume((int) sfxSlider.getValue());
-
 		config.setMuted(mutedCheck.isSelected());
-
 		config.setFullscreen(fullscreenCheck.isSelected());
 
+		// 2. Application du mode plein écran de manière sécurisée
+		if (racinePane != null && racinePane.getScene() != null) {
+			Stage currentStage = (Stage) racinePane.getScene().getWindow();
+			currentStage.setFullScreen(config.isFullscreen());
+		} else {
+			System.err.println("Impossible d'appliquer le plein écran : Stage non trouvé.");
+		}
 
-
-		HelloApplication.getPrimaryStage()
-
-		.setFullScreen(fullscreenCheck.isSelected());
-
-
-
+		// 3. Fermeture du panneau
 		closeSettingsPanel();
-
 	}
-
 
 
 	@FXML
@@ -321,5 +312,55 @@ public class HelloController {
 		System.exit(0);
 
 	}
+
+	@FXML
+	private void lancerLobby() {
+		System.out.println("CLIC : Bouton Lobby détecté");
+		try {
+			stoperVideo();
+			changerScene("/iut/clientside/lobbyView.fxml");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	private void stoperVideo() {
+		if (mediaViewFond != null && mediaViewFond.getMediaPlayer() != null) {
+			mediaViewFond.getMediaPlayer().stop();
+			mediaViewFond.getMediaPlayer().dispose();
+		}
+	}
+	private void changerScene(String fxmlPath) throws IOException {
+		if (racinePane == null || racinePane.getScene() == null) return;
+		Stage stage = (Stage) racinePane.getScene().getWindow();
+		FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(fxmlPath));
+		Scene scene = new Scene(fxmlLoader.load());
+		stage.setScene(scene);
+
+		// Si on lance le jeu, on active le clavier
+		if (fxmlPath.contains("jeuView")) {
+			JeuController controller = fxmlLoader.getController();
+			controller.initKeyboard(scene);
+		}
+	}
+
+	@FXML
+	private void lancerJeuSolo() {
+		System.out.println("CLIC : Bouton Solo détecté"); // Pour vérifier si le clic passe
+		try {
+			stoperVideo();
+			URL fxmlUrl = getClass().getResource("/iut/clientside/jeuView.fxml");
+			if (fxmlUrl == null) {
+				System.err.println("ERREUR : /iut/clientside/jeuView.fxml introuvable !");
+				return;
+			}
+			changerScene("/iut/clientside/jeuView.fxml");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+
+
 
 }

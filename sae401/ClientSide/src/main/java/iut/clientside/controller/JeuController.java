@@ -1,8 +1,12 @@
 package iut.clientside.controller;
 
+import iut.Direction;
+import iut.clientside.ClientManager;
 import iut.clientside.model.PlayerConfig;
+import iut.messages.*;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -13,7 +17,7 @@ import javafx.util.Duration;
 
 import java.net.URL;
 
-public class JeuController {
+public class JeuController implements iut.clientside.Client.MessageHandler {
 
     @FXML private GridPane plateauGrid;
     @FXML private Label labelScore;
@@ -30,15 +34,39 @@ public class JeuController {
     private ImageView joueurView;
     private AnimationJoueur animationPerso;
     private int tempsRestant = 180;
+    private int playerX = 0;
+    private int playerY = 0;
 
     @FXML
     public void initialize() {
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
 
+        // Set this as message handler
+        ClientManager.setHandler(this);
+
         chargerSprites();
         genererPlateauTest();
         creerJoueur();
         demarrerChrono();
+    }
+
+    @Override
+    public void handleMessage(Message message) {
+        Platform.runLater(() -> {
+            switch (message.getType()) {
+                case BOMB_EXPLODED:
+                    // Handle bomb explosion
+                    break;
+                // Add other cases
+            }
+        });
+    }
+
+    private void updatePlayerPosition(int x, int y) {
+        GridPane.setColumnIndex(joueurView, x);
+        GridPane.setRowIndex(joueurView, y);
+        playerX = x;
+        playerY = y;
     }
 
     private void chargerSprites() {
@@ -85,7 +113,7 @@ public class JeuController {
         }
 
         animationPerso = new AnimationJoueur(joueurView, idPerso);
-        plateauGrid.add(joueurView, 0, 0);
+        plateauGrid.add(joueurView, playerX, playerY);
     }
 
     private void demarrerChrono() {
@@ -110,17 +138,26 @@ public class JeuController {
         int y = GridPane.getRowIndex(joueurView);
 
         plateauGrid.add(bombeView, x, y);
+        plateauGrid.add(bombeView, playerX, playerY);
         bombeView.toFront();
 
         String folder = "/iut/clientside/output/bomb/";
         AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
         anim.play();
 
+        // Send bomb placed message
+        String playerId = PlayerConfig.getInstance().getPseudo();
+        BombPlacedMessage bombMsg = new BombPlacedMessage(playerId, playerX, playerY);
+        ClientManager.sendMessage(bombMsg);
+
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
 
     public void initKeyboard(Scene scene) {
         scene.setOnKeyPressed(event -> {
+            int newX = playerX;
+            int newY = playerY;
+            String direction = "";
             switch (event.getCode()) {
                 case Z, UP    -> animationPerso.changerEtat("N");
                 case S, DOWN  -> animationPerso.changerEtat("S");

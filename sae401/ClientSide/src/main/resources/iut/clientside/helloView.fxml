@@ -53,10 +53,10 @@
         <VBox alignment="CENTER_LEFT" spacing="20"
       style="-fx-padding: 0 0 0 80;" HBox.hgrow="ALWAYS">
 
-    <Button text="SOLO" 
+    <Button text="SOLO" onAction="#lancerJeuSolo"
             style="-fx-background-color: transparent; -fx-text-fill: #FFCC00; -fx-font-family: 'Arial Black'; -fx-font-size: 32px; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, black, 0, 0.5, 3, 3); -fx-cursor: hand;"/>
 
-    <Button text="MULTIPLAYER" 
+    <Button text="MULTIPLAYER" onAction="#lancerLobby"
             style="-fx-background-color: transparent; -fx-text-fill: #FFCC00; -fx-font-family: 'Arial Black'; -fx-font-size: 32px; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, black, 0, 0.5, 3, 3); -fx-cursor: hand;"/>
     
     <Button text="PARAMÈTRES" onAction="#openSettings"

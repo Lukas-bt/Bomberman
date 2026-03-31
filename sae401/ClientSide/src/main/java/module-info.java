@@ -1,4 +1,5 @@
 module iut.clientside {
+    requires iut.common;
     requires javafx.controls;
     requires javafx.fxml;
     requires javafx.media;
@@ -6,8 +7,7 @@ module iut.clientside {
 
     opens iut.clientside to javafx.fxml;
     opens iut.clientside.controller to javafx.fxml; // Indispensable pour que JavaFX lise le contrôleur
-    
+
     exports iut.clientside;
-    exports iut.clientside.controller;
     exports iut.clientside.model;
 }
