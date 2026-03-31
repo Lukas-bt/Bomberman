@@ -137,7 +137,6 @@ public class JeuController implements iut.clientside.Client.MessageHandler {
         int x = GridPane.getColumnIndex(joueurView);
         int y = GridPane.getRowIndex(joueurView);
 
-        plateauGrid.add(bombeView, x, y);
         plateauGrid.add(bombeView, playerX, playerY);
         bombeView.toFront();
 

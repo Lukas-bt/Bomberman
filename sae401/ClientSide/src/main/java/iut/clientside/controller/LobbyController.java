@@ -131,6 +131,7 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
             // On charge la nouvelle scène
             Scene scene = new Scene(loader.load());
             stage.setScene(scene);
+            stage.setFullScreen(PlayerConfig.getInstance().isFullscreen());
 
             // CRUCIAL : Si on va vers le jeu, on initialise le clavier sinon ça plante ou on ne bouge pas
             if (fxmlPath.contains("jeuView")) {
