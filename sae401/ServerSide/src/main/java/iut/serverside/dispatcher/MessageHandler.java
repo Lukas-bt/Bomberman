@@ -1,6 +1,6 @@
-package iut.dispatcher;
+package iut.serverside.dispatcher;
 
-import iut.ClientHandler;
+import iut.serverside.ClientHandler;
 import iut.messages.Message;
 
 public interface MessageHandler {

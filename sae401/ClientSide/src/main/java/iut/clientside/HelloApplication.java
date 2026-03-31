@@ -1,6 +1,7 @@
 package iut.clientside;
 
 import iut.clientside.model.PlayerConfig;
+import iut.clientside.network.NetworkManager;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -22,6 +23,7 @@ public class HelloApplication extends Application {
         stage.setFullScreen(PlayerConfig.getInstance().isFullscreen());
         stage.setFullScreenExitHint("");
         stage.show();
+        NetworkManager.getInstance().connect("localhost", 3003);
     }
 
     public static Stage getPrimaryStage() {

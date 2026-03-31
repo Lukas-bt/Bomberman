@@ -1,0 +1,26 @@
+[2026-03-31 10:02:56] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 10:05:14] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 10:44:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 10:44:11] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 10:44:11] [INFO] [Client] Connecté au serveur
+[2026-03-31 10:44:13] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 10:44:13] [INFO] [test] Client déconnecté ou erreur de flux.
+[2026-03-31 10:44:13] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 10:44:13] [INFO] [Serveur] test déconnecté
+[2026-03-31 10:44:13] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 10:56:25] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 10:56:40] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 10:56:46] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 10:56:46] [INFO] [Client] Connecté au serveur
+[2026-03-31 10:57:01] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 10:57:01] [INFO] [test] Client déconnecté ou erreur de flux.
+[2026-03-31 10:57:01] [INFO] [Serveur] test déconnecté
+[2026-03-31 10:57:01] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 10:57:02] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 10:59:56] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 10:59:56] [INFO] [Client] Connecté au serveur
+[2026-03-31 10:59:58] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 10:59:58] [INFO] [test] Client déconnecté ou erreur de flux.
+[2026-03-31 10:59:58] [INFO] [Serveur] test déconnecté
+[2026-03-31 10:59:58] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 10:59:58] [INFO] [Client] Déconnecté du serveur
