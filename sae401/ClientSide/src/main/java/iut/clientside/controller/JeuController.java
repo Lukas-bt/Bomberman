@@ -6,6 +6,7 @@ import iut.clientside.model.PlayerConfig;
 import iut.messages.*;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
@@ -17,7 +18,12 @@ import javafx.util.Duration;
 
 import java.net.URL;
 
-public class JeuController implements iut.clientside.Client.MessageHandler {
+import iut.Content;
+import iut.Map;
+import iut.PerfectMapFactory;
+import iut.Cell;
+
+public class JeuController {
 
     @FXML private GridPane plateauGrid;
     @FXML private Label labelScore;
@@ -30,43 +36,49 @@ public class JeuController implements iut.clientside.Client.MessageHandler {
 
     private Image imgSolHerbe;
     private Image imgMurIndestructible;
+    private Map gameMap; // Stocker la map générée
 
     private ImageView joueurView;
     private AnimationJoueur animationPerso;
     private int tempsRestant = 180;
     private int playerX = 0;
     private int playerY = 0;
+    private boolean isMoving = false;
 
     @FXML
     public void initialize() {
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
 
-        // Set this as message handler
-        ClientManager.setHandler(this);
-
         chargerSprites();
-        genererPlateauTest();
+        genererPlateauProcedural();
         creerJoueur();
         demarrerChrono();
     }
 
-    @Override
-    public void handleMessage(Message message) {
-        Platform.runLater(() -> {
-            switch (message.getType()) {
-                case BOMB_EXPLODED:
-                    // Handle bomb explosion
-                    break;
-                // Add other cases
-            }
-        });
-    }
 
     private void updatePlayerPosition(int x, int y) {
         GridPane.setColumnIndex(joueurView, x);
         GridPane.setRowIndex(joueurView, y);
+        joueurView.setTranslateX(0);
+        joueurView.setTranslateY(0);
         playerX = x;
         playerY = y;
+        isMoving = false;
+    }
+
+    private void movePlayerAnimated(int newX, int newY) {
+        if (isMoving) return; // Ne pas bouger si déjà en mouvement
+        
+        isMoving = true;
+        
+        double deltaX = (newX - playerX) * TAILLE_TUILE;
+        double deltaY = (newY - playerY) * TAILLE_TUILE;
+        
+        TranslateTransition transition = new TranslateTransition(Duration.millis(200), joueurView);
+        transition.setByX(deltaX);
+        transition.setByY(deltaY);
+        transition.setOnFinished(e -> updatePlayerPosition(newX, newY));
+        transition.play();
     }
 
     private void chargerSprites() {
@@ -90,6 +102,34 @@ public class JeuController implements iut.clientside.Client.MessageHandler {
                     viewTuile.setImage(imgMurIndestructible);
                 } else {
                     viewTuile.setImage(imgSolHerbe);
+                }
+
+                viewTuile.setFitWidth(TAILLE_TUILE);
+                viewTuile.setFitHeight(TAILLE_TUILE);
+                plateauGrid.add(viewTuile, x, y);
+            }
+        }
+    }
+
+    private void genererPlateauProcedural() {
+        // Créer une map procédurale
+        PerfectMapFactory factory = new PerfectMapFactory();
+        gameMap = factory.createMap(NB_LIGNES / 2, NB_COLONNES / 2); // Dimensions logiques
+        gameMap.generateLabyrinthByRandomPathMerging();
+
+        // Convertir la map en visuels
+        var mapData = gameMap.getMap();
+        for (int y = 0; y < mapData.size() && y < NB_LIGNES; y++) {
+            var row = mapData.get(y);
+            for (int x = 0; x < row.size() && x < NB_COLONNES; x++) {
+                Cell cell = row.get(x);
+                ImageView viewTuile = new ImageView();
+
+                // Choisir l'image selon le contenu
+                switch (cell.getContent()) {
+                    case WALL -> viewTuile.setImage(imgMurIndestructible);
+                    case EMPTY -> viewTuile.setImage(imgSolHerbe);
+                    default -> viewTuile.setImage(imgSolHerbe); // Par défaut
                 }
 
                 viewTuile.setFitWidth(TAILLE_TUILE);
@@ -134,9 +174,6 @@ public class JeuController implements iut.clientside.Client.MessageHandler {
         bombeView.setFitWidth(TAILLE_TUILE);
         bombeView.setFitHeight(TAILLE_TUILE);
 
-        int x = GridPane.getColumnIndex(joueurView);
-        int y = GridPane.getRowIndex(joueurView);
-
         plateauGrid.add(bombeView, playerX, playerY);
         bombeView.toFront();
 
@@ -158,13 +195,67 @@ public class JeuController implements iut.clientside.Client.MessageHandler {
             int newY = playerY;
             String direction = "";
             switch (event.getCode()) {
-                case Z, UP    -> animationPerso.changerEtat("N");
-                case S, DOWN  -> animationPerso.changerEtat("S");
-                case Q, LEFT  -> animationPerso.changerEtat("W");
-                case D, RIGHT -> animationPerso.changerEtat("E");
-                case SPACE    -> poserBombeGraphique();
+                case Z, UP -> {
+                    newY = playerY - 1;
+                    direction = "N";
+                    animationPerso.changerEtat("N");
+                }
+                case S, DOWN -> {
+                    newY = playerY + 1;
+                    direction = "S";
+                    animationPerso.changerEtat("S");
+                }
+                case Q, LEFT -> {
+                    newX = playerX - 1;
+                    direction = "W";
+                    animationPerso.changerEtat("W");
+                }
+                case D, RIGHT -> {
+                    newX = playerX + 1;
+                    direction = "E";
+                    animationPerso.changerEtat("E");
+                }
+                case SPACE -> poserBombeGraphique();
                 default -> {}
             }
+
+            // Vérifier si le mouvement est valide
+            if (isValidMove(newX, newY)) {
+                movePlayerAnimated(newX, newY);
+                
+                // Convertir la direction string en Direction enum
+                Direction dirEnum = switch (direction) {
+                    case "N" -> Direction.NORTH;
+                    case "S" -> Direction.SOUTH;
+                    case "W" -> Direction.WEST;
+                    case "E" -> Direction.EAST;
+                    default -> Direction.NORTH;
+                };
+                
+                // Envoyer le message de mouvement au serveur
+                String playerId = PlayerConfig.getInstance().getPseudo();
+                MoveMessage moveMsg = new MoveMessage(playerId, newX, newY, dirEnum);
+                ClientManager.sendMessage(moveMsg);
+            }
         });
+    }
+
+    private boolean isValidMove(int x, int y) {
+        // Vérifier les limites du plateau
+        if (x < 0 || x >= NB_COLONNES || y < 0 || y >= NB_LIGNES) {
+            return false;
+        }
+        
+        // Vérifier dans la map générée si c'est un mur
+        if (gameMap != null) {
+            var mapData = gameMap.getMap();
+            if (y < mapData.size() && x < mapData.get(y).size()) {
+                Cell cell = mapData.get(y).get(x);
+                return cell.getContent() != Content.WALL;
+            }
+        }
+        
+        // Fallback au motif fixe si pas de map
+        return !(x % 2 != 0 && y % 2 != 0);
     }
 }
