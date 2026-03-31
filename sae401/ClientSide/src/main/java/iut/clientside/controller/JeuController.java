@@ -1,6 +1,6 @@
 package iut.clientside.controller;
 
-import iut.Direction;
+import iut.*;
 import iut.clientside.ClientManager;
 import iut.clientside.model.PlayerConfig;
 import iut.messages.*;
@@ -18,11 +18,6 @@ import javafx.util.Duration;
 
 import java.net.URL;
 
-import iut.Content;
-import iut.Map;
-import iut.PerfectMapFactory;
-import iut.Cell;
-
 public class JeuController {
 
     @FXML private GridPane plateauGrid;
@@ -36,6 +31,7 @@ public class JeuController {
 
     private Image imgSolHerbe;
     private Image imgMurIndestructible;
+    private Image imgMurCassable;
     private Map gameMap; // Stocker la map générée
 
     private ImageView joueurView;
@@ -85,9 +81,11 @@ public class JeuController {
         try {
             URL solUrl = getClass().getResource("/iut/clientside/output/ground/ground_01.png");
             URL murUrl = getClass().getResource("/iut/clientside/output/walls/block_01.png");
+            URL murCassableUrl = getClass().getResource("/iut/clientside/output/walls/block_02.png");
 
             if (solUrl != null) imgSolHerbe = new Image(solUrl.toExternalForm());
             if (murUrl != null) imgMurIndestructible = new Image(murUrl.toExternalForm());
+            if (murCassableUrl != null) imgMurCassable = new Image(murCassableUrl.toExternalForm());
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -113,9 +111,9 @@ public class JeuController {
 
     private void genererPlateauProcedural() {
         // Créer une map procédurale
-        PerfectMapFactory factory = new PerfectMapFactory();
+        PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
         gameMap = factory.createMap(NB_LIGNES / 2, NB_COLONNES / 2); // Dimensions logiques
-        gameMap.generateLabyrinthByRandomPathMerging();
+        gameMap.generateLabyrinthByAldousBroder();
 
         // Convertir la map en visuels
         var mapData = gameMap.getMap();
@@ -129,6 +127,7 @@ public class JeuController {
                 switch (cell.getContent()) {
                     case WALL -> viewTuile.setImage(imgMurIndestructible);
                     case EMPTY -> viewTuile.setImage(imgSolHerbe);
+                    case BREAKABLE_WALL -> viewTuile.setImage(imgMurCassable);
                     default -> viewTuile.setImage(imgSolHerbe); // Par défaut
                 }
 
@@ -153,7 +152,31 @@ public class JeuController {
         }
 
         animationPerso = new AnimationJoueur(joueurView, idPerso);
+        
+        // Trouver une position de spawn valide (pas sur un mur)
+        findValidSpawnPosition();
+        
         plateauGrid.add(joueurView, playerX, playerY);
+    }
+
+    private void findValidSpawnPosition() {
+        if (gameMap != null) {
+            var mapData = gameMap.getMap();
+            for (int y = 0; y < mapData.size() && y < NB_LIGNES; y++) {
+                var row = mapData.get(y);
+                for (int x = 0; x < row.size() && x < NB_COLONNES; x++) {
+                    Cell cell = row.get(x);
+                    if (cell.getContent() == Content.EMPTY) {
+                        playerX = x;
+                        playerY = y;
+                        return;
+                    }
+                }
+            }
+        }
+        // Fallback si aucune position valide trouvée
+        playerX = 0;
+        playerY = 0;
     }
 
     private void demarrerChrono() {
