@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 public enum Content {
     EMPTY,

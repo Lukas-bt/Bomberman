@@ -1,5 +1,8 @@
 package iut.Entites;
 
+import iut.Content;
+import iut.Map;
+
 public class Player{
     private int id;
 	private String name;
@@ -17,6 +20,8 @@ public class Player{
     private int speed;
     private int bombRadius;
     private boolean destroyWalls;
+    private boolean wantsToPutBomb;
+    private double dyingTimer;
 
     public Player(int id, String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean destroyWalls) {
         this.id = id;
@@ -34,6 +39,8 @@ public class Player{
         this.speed = speed;
         this.bombRadius = bombRadius;
         this.destroyWalls = destroyWalls;
+        this.wantsToPutBomb = false;
+        this.dyingTimer = 0;
     }
 
     public Player(int id, String name, int posX, int posY, Map map) {
@@ -52,14 +59,16 @@ public class Player{
         this.speed = 10;
         this.bombRadius = 1;
         destroyWalls = false;
+        this.wantsToPutBomb = false;
+        this.dyingTimer = 0;
     }
 
     public void deplacer(String direction){
         this.direction = direction;
         if (checkBlocInFront()) {
             if (direction.equals("S")) this.posY = posY - speed;
-            else if (direction.equals("W")) this.posX = posX + speed;
-            else if (direction.equals("E")) this.posX = posX - speed;
+            else if (direction.equals("W")) this.posX = posX - speed;
+            else if (direction.equals("E")) this.posX = posX + speed;
             else if (direction.equals("N")) this.posY = posY + speed;
         }
     }
@@ -67,21 +76,27 @@ public class Player{
     public boolean checkBlocInFront() {
         int x = posX;
         int y = posY;
-        if (direction.equals("S")) posY = posY - speed;
-        else if (direction.equals("W")) posY = posY + speed;
-        else if (direction.equals("E")) posY = posY - speed;
-        else if (direction.equals("N")) posY = posY + speed;
+        if (direction.equals("S")) y = y - speed;
+        else if (direction.equals("W")) x = x - speed;
+        else if (direction.equals("E")) x = x + speed;
+        else if (direction.equals("N")) y = y + speed;
         if (map.getCellByPixel(x, y).getContent() == Content.EMPTY || map.getCellByPixel(x, y).getContent() == Content.FIRE || map.getCellByPixel(x, y).getContent() == Content.TREASURE) {
             return true;
         }
         return false;
     }
 
-    public void putBomb() {
-        if (map.getCellByPixel(posX, posY).getContent() == Content.EMPTY) {
-            Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3);
-            map.getCellByPixel(posX, posY).setContent(Content.BOMB);
+    public Bomb putBomb() {
+        if (stockBombe <= 0) {
+            return null;
         }
+        if (map.getCellByPixel(posX, posY).getContent() == Content.EMPTY) {
+            Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, map, destroyWalls, posX, posY);
+            map.getCellByPixel(posX, posY).setContent(Content.BOMB);
+            stockBombe--;
+            return bomb;
+        }
+        return null;
     }
 
     public void getPowerUp(PowerUp powerup) {
@@ -169,5 +184,21 @@ public class Player{
 
     public Map getMap() {
         return map;
+    }
+
+    public boolean isWantsToPutBomb() {
+        return wantsToPutBomb;
+    }
+
+    public void setWantsToPutBomb(boolean wantsToPutBomb) {
+        this.wantsToPutBomb = wantsToPutBomb;
+    }
+
+    public double getDyingTimer() {
+        return dyingTimer;
+    }
+
+    public void setDyingTimer(double dyingTimer) {
+        this.dyingTimer = dyingTimer;
     }
 }

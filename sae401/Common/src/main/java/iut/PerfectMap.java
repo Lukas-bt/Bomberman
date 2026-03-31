@@ -1,4 +1,4 @@
-package projet;
+package iut;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -181,10 +181,10 @@ public class PerfectMap extends Map {
         }
     }
 
-    public Cell getCellByPixel(double pixelX, double pixelY) {
+    public Cell getCellByPixel(int pixelX, int pixelY) {
         Cell firstCell = this.map.get(0).get(0);
-        int x = (int) (pixelX / firstCell.length);
-        int y = (int) (pixelY / firstCell.width);
+        int x =  pixelX / firstCell.length;
+        int y =  pixelY / firstCell.width;
 
         if (y < 0 || y >= map.size() || x < 0 || x >= map.get(0).size()) {
             throw new IndexOutOfBoundsException("Coordonnées pixel hors du labyrinthe");
