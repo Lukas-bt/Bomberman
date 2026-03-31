@@ -24,3 +24,5 @@
 [2026-03-31 10:59:58] [INFO] [Serveur] test déconnecté
 [2026-03-31 10:59:58] [ERROR] [Client] Erreur de connexion ou de réception
 [2026-03-31 10:59:58] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 11:25:36] [INFO] [test] Client déconnecté ou erreur de flux.
+[2026-03-31 11:25:36] [INFO] [Serveur] test déconnecté

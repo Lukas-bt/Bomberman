@@ -4,11 +4,32 @@ import iut.Map;
 import iut.Content;
 import iut.Cell;
 
-public class Player{
-    private int id;
+
+/**
+ * Énumération des niveaux de difficulté pour les bots.
+ */
+enum BotDifficulty {
+    EASY(2, 2, 0.5),      // Vision réduite, réaction lente, peu de stratégie
+    MEDIUM(3, 3, 0.7),    // Vision normale, réaction normale, bonne stratégie
+    HARD(5, 4, 0.9);      // Vision large, réaction rapide, stratégie avancée
+
+    public final int visionRadius;
+    public final int dangerRadius;
+    public final double aggressiveness; // 0.0 à 1.0
+
+    BotDifficulty(int dangerRadius, int visionRadius, double aggressiveness) {
+        this.dangerRadius = dangerRadius;
+        this.visionRadius = visionRadius;
+        this.aggressiveness = aggressiveness;
+    }
+}
+
+public class Player {
+
 	private String name;
     private int posX;
     private int posY;
+    private int id;
 
     private PlayerState state;
     private double bombTimer;
@@ -24,8 +45,11 @@ public class Player{
     private boolean wantsToPutBomb;
     private double dyingTimer;
 
-    public Player(int id, String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean destroyWalls) {
-        this.id = id;
+    private boolean isBot;
+    private BotDifficulty botDifficulty;
+    private Strategy strategy;
+
+    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy) {
         this.name = name;
         this.posX = posX;
         this.posY = posY;
@@ -39,7 +63,6 @@ public class Player{
         this.map = map;
         this.speed = speed;
         this.bombRadius = bombRadius;
-        this.destroyWalls = destroyWalls;
         this.wantsToPutBomb = false;
         this.dyingTimer = 0;
     }
@@ -62,6 +85,17 @@ public class Player{
         destroyWalls = false;
         this.wantsToPutBomb = false;
         this.dyingTimer = 0;
+
+        this.botDifficulty = BotDifficulty.MEDIUM; // Difficulté par défaut
+
+    }
+
+    /**
+     * Constructeur avec difficulté spécifiée pour les bots.
+     */
+    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy, BotDifficulty difficulty) {
+        this(name, posX, posY, state, bombTimer, maxHealth, stockBombeMax, map, speed, bombRadius, isBot, strategy);
+        this.botDifficulty = difficulty;
     }
 
     public void deplacer(String direction){
@@ -201,5 +235,24 @@ public class Player{
 
     public void setDyingTimer(double dyingTimer) {
         this.dyingTimer = dyingTimer;
+    }
+    public BotDifficulty getBotDifficulty() {
+        return botDifficulty;
+    }
+
+    public void setBotDifficulty(BotDifficulty botDifficulty) {
+        this.botDifficulty = botDifficulty;
+    }
+
+    public boolean isBot() {
+        return isBot;
+    }
+
+    public Strategy getStrategy() {
+        return strategy;
+    }
+
+    public void setStrategy(Strategy strategy) {
+        this.strategy = strategy;
     }
 }

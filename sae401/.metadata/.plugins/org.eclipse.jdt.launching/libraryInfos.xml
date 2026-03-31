@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<libraryInfos>
+    <libraryInfo home="S:\eclipse\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_21.0.8.v20250724-1412" version="21.0.8">
+        <bootpath>
+            <entry path="null"/>
+        </bootpath>
+        <extensionDirs>
+            <entry path="null"/>
+        </extensionDirs>
+        <endorsedDirs>
+            <entry path="null"/>
+        </endorsedDirs>
+    </libraryInfo>
+    <libraryInfo home="C:\Program Files\Amazon Corretto\jdk1.8.0_462" version="1.8.0_462">
+        <bootpath>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\resources.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\rt.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\sunrsasign.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\jsse.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\jce.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\charsets.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\jfr.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\classes"/>
+        </bootpath>
+        <extensionDirs>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\ext"/>
+            <entry path="C:\WINDOWS\Sun\Java\lib\ext"/>
+        </extensionDirs>
+        <endorsedDirs>
+            <entry path="C:\Program Files\Amazon Corretto\jdk1.8.0_462\jre\lib\endorsed"/>
+        </endorsedDirs>
+    </libraryInfo>
+    <libraryInfo home="C:\Program Files\Amazon Corretto\jre8" version="1.8.0_462">
+        <bootpath>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\resources.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\rt.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\sunrsasign.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\jsse.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\jce.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\charsets.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\jfr.jar"/>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\classes"/>
+        </bootpath>
+        <extensionDirs>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\ext"/>
+            <entry path="C:\WINDOWS\Sun\Java\lib\ext"/>
+        </extensionDirs>
+        <endorsedDirs>
+            <entry path="C:\Program Files\Amazon Corretto\jre8\lib\endorsed"/>
+        </endorsedDirs>
+    </libraryInfo>
+    <libraryInfo home="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot" version="1.8.0_462">
+        <bootpath>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\resources.jar"/>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\rt.jar"/>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\sunrsasign.jar"/>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\jsse.jar"/>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\jce.jar"/>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\charsets.jar"/>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\jfr.jar"/>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\classes"/>
+        </bootpath>
+        <extensionDirs>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\ext"/>
+            <entry path="C:\WINDOWS\Sun\Java\lib\ext"/>
+        </extensionDirs>
+        <endorsedDirs>
+            <entry path="C:\Program Files\Eclipse Adoptium\jre-8.0.462.8-hotspot\lib\endorsed"/>
+        </endorsedDirs>
+    </libraryInfo>
+    <libraryInfo home="S:\eclipse\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_21.0.8.v20250724-1412\jre" version="21.0.8"/>
+</libraryInfos>

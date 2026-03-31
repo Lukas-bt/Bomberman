@@ -6,5 +6,6 @@ public enum Content {
     BREAKABLE_WALL,
     TREASURE,
     BOMB,
-    FIRE
+    FIRE,
+    PLAYER // TEMPORAIRE
 }
