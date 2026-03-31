@@ -3,11 +3,11 @@ package iut.clientside.controller;
 import iut.Direction;
 import iut.clientside.ClientManager;
 import iut.clientside.model.PlayerConfig;
+import iut.clientside.model.SoloGameConfig;
 import iut.messages.*;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -21,6 +21,7 @@ import java.net.URL;
 import iut.Content;
 import iut.Map;
 import iut.PerfectMapFactory;
+import iut.PerfectMapWithBreakeableWallFactory;
 import iut.Cell;
 
 public class JeuController {
@@ -36,6 +37,7 @@ public class JeuController {
 
     private Image imgSolHerbe;
     private Image imgMurIndestructible;
+    private Image imgMurDestructible;
     private Map gameMap; // Stocker la map générée
 
     private ImageView joueurView;
@@ -47,7 +49,9 @@ public class JeuController {
 
     @FXML
     public void initialize() {
+        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
+        tempsRestant = soloConfig.getDurationMinutes() * 60;
 
         chargerSprites();
         genererPlateauProcedural();
@@ -84,10 +88,16 @@ public class JeuController {
     private void chargerSprites() {
         try {
             URL solUrl = getClass().getResource("/iut/clientside/output/ground/ground_01.png");
-            URL murUrl = getClass().getResource("/iut/clientside/output/walls/block_01.png");
+            URL murIndestructibleUrl = getClass().getResource("/iut/clientside/output/walls/block_01.png");
+            URL murDestructibleUrl = getClass().getResource("/iut/clientside/output/walls/block_02.png");
 
             if (solUrl != null) imgSolHerbe = new Image(solUrl.toExternalForm());
-            if (murUrl != null) imgMurIndestructible = new Image(murUrl.toExternalForm());
+            if (murIndestructibleUrl != null) imgMurIndestructible = new Image(murIndestructibleUrl.toExternalForm());
+            if (murDestructibleUrl != null) {
+                imgMurDestructible = new Image(murDestructibleUrl.toExternalForm());
+            } else {
+                imgMurDestructible = imgMurIndestructible;
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -112,10 +122,15 @@ public class JeuController {
     }
 
     private void genererPlateauProcedural() {
-        // Créer une map procédurale
-        PerfectMapFactory factory = new PerfectMapFactory();
-        gameMap = factory.createMap(NB_LIGNES / 2, NB_COLONNES / 2); // Dimensions logiques
-        gameMap.generateLabyrinthByRandomPathMerging();
+        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
+
+        if (soloConfig.getMapType() == SoloGameConfig.MapTypeOption.WITH_BREAKABLE_WALLS) {
+            PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
+            gameMap = factory.createAndGenerateMapByRandomPathMerging(NB_LIGNES / 2, NB_COLONNES / 2);
+        } else {
+            PerfectMapFactory factory = new PerfectMapFactory();
+            gameMap = factory.createAndGenerateMapByRandomPathMerging(NB_LIGNES / 2, NB_COLONNES / 2);
+        }
 
         // Convertir la map en visuels
         var mapData = gameMap.getMap();
@@ -128,6 +143,7 @@ public class JeuController {
                 // Choisir l'image selon le contenu
                 switch (cell.getContent()) {
                     case WALL -> viewTuile.setImage(imgMurIndestructible);
+                    case BREAKABLE_WALL -> viewTuile.setImage(imgMurDestructible);
                     case EMPTY -> viewTuile.setImage(imgSolHerbe);
                     default -> viewTuile.setImage(imgSolHerbe); // Par défaut
                 }
