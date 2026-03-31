@@ -4,16 +4,17 @@ import iut.*;
 import iut.clientside.ClientManager;
 import iut.clientside.model.PlayerConfig;
 import iut.messages.*;
+import javafx.animation.AnimationTimer;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.net.URL;
@@ -32,49 +33,32 @@ public class JeuController {
     private Image imgSolHerbe;
     private Image imgMurIndestructible;
     private Image imgMurCassable;
-    private Map gameMap; // Stocker la map générée
+    private Map gameMap;
 
     private ImageView joueurView;
     private AnimationJoueur animationPerso;
-    private int tempsRestant = 180;
-    private int playerX = 0;
-    private int playerY = 0;
-    private boolean isMoving = false;
+    private int tempsRestant = 3;
+    private double playerX = 0;
+    private double playerY = 0;
+    private double velocityX = 0;
+    private double velocityY = 0;
+    private String currentDirection = "";
+    private int sendCounter = 0;
+
+    private AnimationTimer movementTimer;
+    private Timeline chrono;
+
+    private int spawnCellX = 1;
+    private int spawnCellY = 1;
 
     @FXML
     public void initialize() {
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
-
         chargerSprites();
         genererPlateauProcedural();
         creerJoueur();
+        startMovementTimer();
         demarrerChrono();
-    }
-
-
-    private void updatePlayerPosition(int x, int y) {
-        GridPane.setColumnIndex(joueurView, x);
-        GridPane.setRowIndex(joueurView, y);
-        joueurView.setTranslateX(0);
-        joueurView.setTranslateY(0);
-        playerX = x;
-        playerY = y;
-        isMoving = false;
-    }
-
-    private void movePlayerAnimated(int newX, int newY) {
-        if (isMoving) return; // Ne pas bouger si déjà en mouvement
-        
-        isMoving = true;
-        
-        double deltaX = (newX - playerX) * TAILLE_TUILE;
-        double deltaY = (newY - playerY) * TAILLE_TUILE;
-        
-        TranslateTransition transition = new TranslateTransition(Duration.millis(200), joueurView);
-        transition.setByX(deltaX);
-        transition.setByY(deltaY);
-        transition.setOnFinished(e -> updatePlayerPosition(newX, newY));
-        transition.play();
     }
 
     private void chargerSprites() {
@@ -91,17 +75,23 @@ public class JeuController {
         }
     }
 
-    private void genererPlateauTest() {
-        for (int y = 0; y < NB_LIGNES; y++) {
-            for (int x = 0; x < NB_COLONNES; x++) {
+    private void genererPlateauProcedural() {
+        PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
+        gameMap = factory.createMap(NB_LIGNES / 2, NB_COLONNES / 2);
+        gameMap.generateLabyrinthByAldousBroder();
+
+        var mapData = gameMap.getMap();
+        for (int y = 0; y < mapData.size() && y < NB_LIGNES; y++) {
+            var row = mapData.get(y);
+            for (int x = 0; x < row.size() && x < NB_COLONNES; x++) {
+                Cell cell = row.get(x);
                 ImageView viewTuile = new ImageView();
-
-                if (x % 2 != 0 && y % 2 != 0) {
-                    viewTuile.setImage(imgMurIndestructible);
-                } else {
-                    viewTuile.setImage(imgSolHerbe);
+                switch (cell.getContent()) {
+                    case WALL -> viewTuile.setImage(imgMurIndestructible);
+                    case EMPTY -> viewTuile.setImage(imgSolHerbe);
+                    case BREAKABLE_WALL -> viewTuile.setImage(imgMurCassable);
+                    default -> viewTuile.setImage(imgSolHerbe);
                 }
-
                 viewTuile.setFitWidth(TAILLE_TUILE);
                 viewTuile.setFitHeight(TAILLE_TUILE);
                 plateauGrid.add(viewTuile, x, y);
@@ -109,33 +99,54 @@ public class JeuController {
         }
     }
 
-    private void genererPlateauProcedural() {
-        // Créer une map procédurale
-        PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
-        gameMap = factory.createMap(NB_LIGNES / 2, NB_COLONNES / 2); // Dimensions logiques
-        gameMap.generateLabyrinthByAldousBroder();
-
-        // Convertir la map en visuels
-        var mapData = gameMap.getMap();
-        for (int y = 0; y < mapData.size() && y < NB_LIGNES; y++) {
-            var row = mapData.get(y);
-            for (int x = 0; x < row.size() && x < NB_COLONNES; x++) {
-                Cell cell = row.get(x);
-                ImageView viewTuile = new ImageView();
-
-                // Choisir l'image selon le contenu
-                switch (cell.getContent()) {
-                    case WALL -> viewTuile.setImage(imgMurIndestructible);
-                    case EMPTY -> viewTuile.setImage(imgSolHerbe);
-                    case BREAKABLE_WALL -> viewTuile.setImage(imgMurCassable);
-                    default -> viewTuile.setImage(imgSolHerbe); // Par défaut
+    private void findValidSpawnPosition() {
+        if (gameMap != null) {
+            var mapData = gameMap.getMap();
+            boolean found = false;
+            for (int y = 1; y < mapData.size() - 1 && y < NB_LIGNES; y++) {
+                var row = mapData.get(y);
+                for (int x = 1; x < row.size() - 1 && x < NB_COLONNES; x++) {
+                    Cell cell = row.get(x);
+                    if (cell.getContent() == Content.EMPTY) {
+                        spawnCellX = x;
+                        spawnCellY = y;
+                        playerX = x * TAILLE_TUILE;
+                        playerY = y * TAILLE_TUILE;
+                        found = true;
+                        break;
+                    }
                 }
-
-                viewTuile.setFitWidth(TAILLE_TUILE);
-                viewTuile.setFitHeight(TAILLE_TUILE);
-                plateauGrid.add(viewTuile, x, y);
+                if (found) break;
             }
+            if (!found) {
+                for (int y = 1; y < mapData.size() - 1 && y < NB_LIGNES; y++) {
+                    var row = mapData.get(y);
+                    for (int x = 1; x < row.size() - 1 && x < NB_COLONNES; x++) {
+                        Cell cell = row.get(x);
+                        if (cell.getContent() == Content.EMPTY) {
+                            spawnCellX = x;
+                            spawnCellY = y;
+                            playerX = x * TAILLE_TUILE;
+                            playerY = y * TAILLE_TUILE;
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) break;
+                }
+            }
+            if (!found) {
+                spawnCellX = NB_COLONNES / 2;
+                spawnCellY = NB_LIGNES / 2;
+                playerX = spawnCellX * TAILLE_TUILE;
+                playerY = spawnCellY * TAILLE_TUILE;
+            }
+            return;
         }
+        spawnCellX = NB_COLONNES / 2;
+        spawnCellY = NB_LIGNES / 2;
+        playerX = spawnCellX * TAILLE_TUILE;
+        playerY = spawnCellY * TAILLE_TUILE;
     }
 
     private void creerJoueur() {
@@ -152,133 +163,166 @@ public class JeuController {
         }
 
         animationPerso = new AnimationJoueur(joueurView, idPerso);
-        
-        // Trouver une position de spawn valide (pas sur un mur)
         findValidSpawnPosition();
-        
-        plateauGrid.add(joueurView, playerX, playerY);
-    }
-
-    private void findValidSpawnPosition() {
-        if (gameMap != null) {
-            var mapData = gameMap.getMap();
-            for (int y = 0; y < mapData.size() && y < NB_LIGNES; y++) {
-                var row = mapData.get(y);
-                for (int x = 0; x < row.size() && x < NB_COLONNES; x++) {
-                    Cell cell = row.get(x);
-                    if (cell.getContent() == Content.EMPTY) {
-                        playerX = x;
-                        playerY = y;
-                        return;
-                    }
-                }
-            }
-        }
-        // Fallback si aucune position valide trouvée
-        playerX = 0;
-        playerY = 0;
+        plateauGrid.add(joueurView, 0, 0);
+        joueurView.setTranslateX(playerX);
+        joueurView.setTranslateY(playerY);
+        joueurView.toFront();
     }
 
     private void demarrerChrono() {
-        Timeline chrono = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+        chrono = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             if (tempsRestant > 0) {
                 tempsRestant--;
                 int mins = tempsRestant / 60;
                 int secs = tempsRestant % 60;
                 labelTemps.setText(String.format("Temps: %d:%02d", mins, secs));
+            } else {
+                finDePartie();
             }
         }));
         chrono.setCycleCount(Timeline.INDEFINITE);
         chrono.play();
     }
 
+    private void finDePartie() {
+        if (movementTimer != null) movementTimer.stop();
+        if (chrono != null) chrono.stop();
+
+        try {
+            Stage stage = (Stage) plateauGrid.getScene().getWindow();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/endGameView.fxml"));
+            Scene scene = new Scene(loader.load());
+            stage.setScene(scene);
+
+            // Conservation du plein écran
+            stage.setFullScreen(PlayerConfig.getInstance().isFullscreen());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     private void poserBombeGraphique() {
+        if (tempsRestant <= 0) return;
+
+        int bombX = (int)((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
+        int bombY = (int)((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+
         ImageView bombeView = new ImageView();
         bombeView.setFitWidth(TAILLE_TUILE);
         bombeView.setFitHeight(TAILLE_TUILE);
 
-        plateauGrid.add(bombeView, playerX, playerY);
+        plateauGrid.add(bombeView, bombX, bombY);
         bombeView.toFront();
 
         String folder = "/iut/clientside/output/bomb/";
         AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
         anim.play();
 
-        // Send bomb placed message
         String playerId = PlayerConfig.getInstance().getPseudo();
-        BombPlacedMessage bombMsg = new BombPlacedMessage(playerId, playerX, playerY);
+        BombPlacedMessage bombMsg = new BombPlacedMessage(playerId, bombX, bombY);
         ClientManager.sendMessage(bombMsg);
-
-        System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
 
     public void initKeyboard(Scene scene) {
         scene.setOnKeyPressed(event -> {
-            int newX = playerX;
-            int newY = playerY;
-            String direction = "";
+            if (tempsRestant <= 0) return;
+
             switch (event.getCode()) {
                 case Z, UP -> {
-                    newY = playerY - 1;
-                    direction = "N";
+                    velocityY = -2;
+                    currentDirection = "N";
                     animationPerso.changerEtat("N");
                 }
                 case S, DOWN -> {
-                    newY = playerY + 1;
-                    direction = "S";
+                    velocityY = 2;
+                    currentDirection = "S";
                     animationPerso.changerEtat("S");
                 }
                 case Q, LEFT -> {
-                    newX = playerX - 1;
-                    direction = "W";
+                    velocityX = -2;
+                    currentDirection = "W";
                     animationPerso.changerEtat("W");
                 }
                 case D, RIGHT -> {
-                    newX = playerX + 1;
-                    direction = "E";
+                    velocityX = 2;
+                    currentDirection = "E";
                     animationPerso.changerEtat("E");
                 }
                 case SPACE -> poserBombeGraphique();
                 default -> {}
             }
-
-            // Vérifier si le mouvement est valide
-            if (isValidMove(newX, newY)) {
-                movePlayerAnimated(newX, newY);
-                
-                // Convertir la direction string en Direction enum
-                Direction dirEnum = switch (direction) {
-                    case "N" -> Direction.NORTH;
-                    case "S" -> Direction.SOUTH;
-                    case "W" -> Direction.WEST;
-                    case "E" -> Direction.EAST;
-                    default -> Direction.NORTH;
-                };
-                
-                // Envoyer le message de mouvement au serveur
-                String playerId = PlayerConfig.getInstance().getPseudo();
-                MoveMessage moveMsg = new MoveMessage(playerId, newX, newY, dirEnum);
-                ClientManager.sendMessage(moveMsg);
+        });
+        scene.setOnKeyReleased(event -> {
+            switch (event.getCode()) {
+                case Z, UP, S, DOWN -> velocityY = 0;
+                case Q, LEFT, D, RIGHT -> velocityX = 0;
             }
         });
     }
 
-    private boolean isValidMove(int x, int y) {
-        // Vérifier les limites du plateau
-        if (x < 0 || x >= NB_COLONNES || y < 0 || y >= NB_LIGNES) {
-            return false;
-        }
-        
-        // Vérifier dans la map générée si c'est un mur
-        if (gameMap != null) {
-            var mapData = gameMap.getMap();
-            if (y < mapData.size() && x < mapData.get(y).size()) {
-                Cell cell = mapData.get(y).get(x);
-                return cell.getContent() != Content.WALL;
+    private void startMovementTimer() {
+        movementTimer = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                updateMovement();
             }
+        };
+        movementTimer.start();
+    }
+
+    private void updateMovement() {
+        if (velocityX == 0 && velocityY == 0) return;
+
+        double newX = playerX + velocityX;
+        double newY = playerY + velocityY;
+
+        if (newX < 0 || newX >= NB_COLONNES * TAILLE_TUILE || newY < 0 || newY >= NB_LIGNES * TAILLE_TUILE) {
+            return;
         }
-        
-        // Fallback au motif fixe si pas de map
-        return !(x % 2 != 0 && y % 2 != 0);
+
+        double marginX = 10;
+        double marginYTop = 15;
+        double marginYBot = 5;
+
+        int leftCell = (int) ((newX + marginX) / TAILLE_TUILE);
+        int rightCell = (int) ((newX + TAILLE_TUILE - marginX - 1) / TAILLE_TUILE);
+        int topCell = (int) ((newY + marginYTop) / TAILLE_TUILE);
+        int bottomCell = (int) ((newY + TAILLE_TUILE - marginYBot - 1) / TAILLE_TUILE);
+
+        if (isSolid(leftCell, topCell) || isSolid(rightCell, topCell) ||
+                isSolid(leftCell, bottomCell) || isSolid(rightCell, bottomCell)) {
+            return;
+        }
+
+        playerX = newX;
+        playerY = newY;
+
+        joueurView.setTranslateX(playerX);
+        joueurView.setTranslateY(playerY);
+
+        sendCounter++;
+        if (sendCounter % 10 == 0) {
+            Direction dir = switch (currentDirection) {
+                case "N" -> Direction.NORTH;
+                case "S" -> Direction.SOUTH;
+                case "W" -> Direction.WEST;
+                case "E" -> Direction.EAST;
+                default -> Direction.NORTH;
+            };
+            String playerId = PlayerConfig.getInstance().getPseudo();
+            int cellX = (int)((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
+            int cellY = (int)((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+            MoveMessage moveMsg = new MoveMessage(playerId, cellX, cellY, dir);
+            ClientManager.sendMessage(moveMsg);
+        }
+    }
+
+    private boolean isSolid(int x, int y) {
+        if (gameMap != null && y >= 0 && y < gameMap.getMap().size() && x >= 0 && x < gameMap.getMap().get(y).size()) {
+            Content content = gameMap.getMap().get(y).get(x).getContent();
+            return content == Content.WALL || content == Content.BREAKABLE_WALL;
+        }
+        return true;
     }
 }

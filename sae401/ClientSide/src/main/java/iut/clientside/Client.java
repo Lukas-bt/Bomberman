@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.net.SocketException;
 
 public class Client extends Thread {
     private static final String SERVER_HOST = "localhost";
@@ -46,9 +47,17 @@ public class Client extends Thread {
                     }
                 }
             }
+        } catch (SocketException e) {
+            // Si running est faux, c'est une déconnexion volontaire, on ignore l'erreur
+            if (running) {
+                Logger.getInstance().error("Client", "Le serveur s'est déconnecté ou erreur réseau : " + e.getMessage());
+                e.printStackTrace();
+            }
         } catch (IOException | ClassNotFoundException e) {
-            Logger.getInstance().error("Client", "Erreur de connexion ou de réception");
-            e.printStackTrace();
+            if (running) {
+                Logger.getInstance().error("Client", "Erreur de connexion ou de réception");
+                e.printStackTrace();
+            }
         } finally {
             disconnect();
         }
@@ -67,11 +76,15 @@ public class Client extends Thread {
     }
 
     public void disconnect() {
+        // Sécurité pour éviter que le bloc 'finally' ne s'exécute une 2ème fois
+        if (!running) return;
+
         running = false;
         try {
-            if (in != null) in.close();
-            if (out != null) out.close();
-            if (socket != null) socket.close();
+            // Fermer la socket ferme automatiquement les flux in et out qui y sont attachés
+            if (socket != null && !socket.isClosed()) {
+                socket.close();
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
