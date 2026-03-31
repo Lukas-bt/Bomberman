@@ -1,5 +1,6 @@
 package iut.serverside;
 
+
 import iut.serverside.dispatcher.MessageDispatcher;
 import iut.serverside.lobby.Lobby;
 import iut.serverside.lobby.LobbyManager;
@@ -15,8 +16,12 @@ import java.util.List;
 
 public class ClientHandler extends Thread {
 
+    private static int nextClientId = 1;
+    private static final Object idLock = new Object();
+
+    private final int clientId;
     private Socket socket;
-    private String nickname = "test";
+    private String nickname;
     private ObjectInputStream in;
     private ObjectOutputStream out;
     private MessageDispatcher dispatcher = new MessageDispatcher();
@@ -25,12 +30,36 @@ public class ClientHandler extends Thread {
     // private PlayerDTO playerInfo;
 
     public ClientHandler(Socket socket) {
+        synchronized (idLock) {
+            this.clientId = nextClientId++;
+        }
         this.socket = socket;
+        this.nickname = null;
         registerAll();
+        Logger.getInstance().info("Serveur", "Client #" + clientId + " créé");
+    }
+
+    public int getClientId() {
+        return this.clientId;
     }
 
     public String getNickname() {
         return this.nickname;
+    }
+
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+        Logger.getInstance().info("Serveur", "Client #" + clientId + " s'appelle : " + nickname);
+    }
+
+    /**
+     * Retourne un identifiant pour les logs (ID ou ID + Nickname si disponible)
+     */
+    private String getLogIdentifier() {
+        if (nickname != null && !nickname.isEmpty()) {
+            return "#" + clientId + " (" + nickname + ")";
+        }
+        return "#" + clientId;
     }
 
     @Override
@@ -56,7 +85,7 @@ public class ClientHandler extends Thread {
 
             }
         } catch (IOException | ClassNotFoundException e) {
-            Logger.getInstance().info(nickname,"Client déconnecté ou erreur de flux.");
+            Logger.getInstance().info(getLogIdentifier(),"Client déconnecté ou erreur de flux.");
         } finally {
             disconnect();
         }
@@ -71,7 +100,7 @@ public class ClientHandler extends Thread {
             out.writeObject(message);
             out.flush();
         } catch (IOException e) {
-            Logger.getInstance().error(nickname,"Erreur lors de l'envoi au client");
+            Logger.getInstance().error(getLogIdentifier(),"Erreur lors de l'envoi au client");
         }
     }
 
@@ -102,7 +131,7 @@ public class ClientHandler extends Thread {
                 socket.close();
             }
         } catch (IOException e) {
-            Logger.getInstance().error(nickname,"Erreur lors de la fermeture de la socket");
+            Logger.getInstance().error(getLogIdentifier(),"Erreur lors de la fermeture de la socket");
         }
     }
 
@@ -200,8 +229,5 @@ public class ClientHandler extends Thread {
         dispatcher.register(MessageType.ACK, (msg, client) -> handleAck((AckMessage) msg, client));
 
     }
-
-
-
 
 }

@@ -55,4 +55,12 @@ public class LobbyManager {
     public List<Lobby> getLobbies() {
         return new ArrayList<>(lobbies);
     }
+
+    public Lobby findOrCreateAvailableLobby() {
+        return null; // TODO : Implémenter une logique pour trouver un salon disponible ou en créer un nouveau
+    }
+
+    public List<Lobby> getAllLobbies() {
+        return null; // TODO : Implémenter une logique pour trouver un salon disponible ou en créer un nouveau
+    }
 }
