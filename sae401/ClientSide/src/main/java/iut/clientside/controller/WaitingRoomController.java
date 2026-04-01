@@ -133,6 +133,9 @@ public class WaitingRoomController implements NetworkObserver {
 
                     titreJoueursLabel.setText("Joueurs (" + nbActuel + "/" + nbMax + ")");
                     break;
+                case GAME_START :
+                    changerDeScene("/iut/clientside/jeuView.fxml");
+                    break;
             }
         });
     }

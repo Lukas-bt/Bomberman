@@ -242,9 +242,7 @@ public class LobbyController implements NetworkObserver {
                 case LOBBY_UPDATE:
                     // Handle update if needed
                     break;
-                case GAME_START :
-                    changerDeScene("/iut/clientside/jeuView.fxml");
-                    break;
+
             }
         });
     }
