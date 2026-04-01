@@ -23,6 +23,7 @@ public class Game {
     private boolean running;
     private ArrayList<FireCell> fires;
     private Consumer<BombExplodedMessage> onBombExploded;
+    private final ArrayList<Bomb> pendingBombs = new ArrayList<>();
 
     private static final int FPS = 60;
     private static final double DELTA_TIME = 1.0 / FPS;
@@ -85,9 +86,9 @@ public class Game {
     /**
      * Ajoute une bombe à la liste des bombes actives.
      */
-    public void addBomb(Bomb bomb) {
+    public synchronized void addBomb(Bomb bomb) {
         if (bomb != null) {
-            bombs.add(bomb);
+            pendingBombs.add(bomb);
         }
     }
 
@@ -98,25 +99,31 @@ public class Game {
     public void start() {
         running = true;
 
-        while (running) {
-            long frameStart = System.currentTimeMillis();
+        try {
+            while (running) {
+                long frameStart = System.currentTimeMillis();
 
-            updatePlayers();
-            updateBombs();
-            updateFires();
-            checkEndGame();
+                updatePlayers();
+                updateBombs();
+                updateFires();
+                checkEndGame();
 
-            long frameDuration = System.currentTimeMillis() - frameStart;
-            long sleepTime = (1000 / FPS) - frameDuration;
+                long frameDuration = System.currentTimeMillis() - frameStart;
+                long sleepTime = (1000 / FPS) - frameDuration;
 
-            if (sleepTime > 0) {
-                try {
-                    Thread.sleep(sleepTime);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    stop();
+                if (sleepTime > 0) {
+                    try {
+                        Thread.sleep(sleepTime);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        stop();
+                    }
                 }
             }
+        } catch (Exception e) {
+            System.err.println("CRASH DANS LA BOUCLE DE JEU :");
+            e.printStackTrace();
+            stop();
         }
     }
 
@@ -159,15 +166,6 @@ public class Game {
                 }
                 player.setWantsToPutBomb(false);
             }
-
-            if (map.getCellByPixel(player.getPosX(), player.getPosY()).getContent() == Content.FIRE) {
-                player.setHealth(player.getHealth() - 1);
-
-                if (player.getHealth() <= 0) {
-                    player.setState(PlayerState.DYING);
-                    player.setDyingTimer(DYING_DURATION);
-                }
-            }
         }
     }
 
@@ -176,6 +174,13 @@ public class Game {
      * décrémente leur timer et déclenche leur explosion si nécessaire.
      */
     private void updateBombs() {
+        synchronized (this) {
+            if (!pendingBombs.isEmpty()) {
+                bombs.addAll(pendingBombs);
+                pendingBombs.clear();
+            }
+        }
+
         ArrayList<Bomb> bombsToExplode = new ArrayList<>();
 
         for (Bomb bomb : bombs) {
@@ -249,15 +254,20 @@ public class Game {
         Set<String> deadPlayers = new HashSet<>();
 
         for (Player player : players) {
-            if (player.getState() == PlayerState.DEAD) {
+            if (player.getState() == PlayerState.DEAD || player.getState() == PlayerState.DYING) {
                 continue;
             }
 
             Cell playerCell = map.getCellByPixel(player.getPosX(), player.getPosY());
+
             if (containsCell(playerCell, fireCells)) {
                 affectedPlayers.add(player.getName());
 
-                if (player.getState() == PlayerState.DYING || player.getHealth() <= 1) {
+                player.setHealth(player.getHealth() - 1);
+
+                if (player.getHealth() <= 0) {
+                    player.setState(PlayerState.DYING);
+                    player.setDyingTimer(DYING_DURATION);
                     deadPlayers.add(player.getName());
                 }
             }
@@ -326,7 +336,7 @@ public class Game {
         Player lastAlive = null;
 
         for (Player player : players) {
-            if (player.getState() != PlayerState.DEAD || player.getState() != PlayerState.DYING) {
+            if (player.getState() != PlayerState.DEAD && player.getState() != PlayerState.DYING) {
                 aliveCount++;
                 lastAlive = player;
             }

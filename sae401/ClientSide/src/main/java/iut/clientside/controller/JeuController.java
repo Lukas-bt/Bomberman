@@ -314,8 +314,16 @@ public abstract class JeuController {
     private void poserBombeGraphique() {
         if (tempsRestant <= 0) return;
 
-        int bombX = (int)((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
-        int bombY = (int)((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+        int bombX = (int) ((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
+        int bombY = (int) ((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+
+        String playerId = PlayerConfig.getInstance().getPseudo();
+        onBombPlaced(playerId, bombX, bombY);
+
+        // En multi online, on laisse le serveur gérer l'apparition + l'explosion
+        if (isServerAuthoritativeBombs()) {
+            return;
+        }
 
         ImageView bombeView = new ImageView();
         bombeView.setFitWidth(TAILLE_TUILE);
@@ -328,14 +336,16 @@ public abstract class JeuController {
         AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
         anim.play();
 
-        Timeline explosionTimeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> exploserBombe(bombX, bombY, bombeView)));
+        Timeline explosionTimeline = new Timeline(
+                new KeyFrame(Duration.seconds(2), e -> exploserBombe(bombX, bombY, bombeView))
+        );
         explosionTimeline.play();
 
-        // Send bomb placed message
-        String playerId = PlayerConfig.getInstance().getPseudo();
-        onBombPlaced(playerId, bombX, bombY);
-
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
+    }
+
+    protected boolean isServerAuthoritativeBombs() {
+        return false;
     }
 
     private void exploserBombe(int bombX, int bombY, ImageView bombeView) {
@@ -534,10 +544,38 @@ public abstract class JeuController {
 
     protected void applyBombExplosionState(BombExplodedMessage bombMsg) {
         for (GridPosition destroyedWall : bombMsg.getDestroyedWalls()) {
+            if (gameMap != null
+                    && destroyedWall.getY() >= 0
+                    && destroyedWall.getY() < gameMap.getMap().size()
+                    && destroyedWall.getX() >= 0
+                    && destroyedWall.getX() < gameMap.getMap().get(destroyedWall.getY()).size()) {
+
+                gameMap.getMap()
+                        .get(destroyedWall.getY())
+                        .get(destroyedWall.getX())
+                        .setContent(Content.EMPTY);
+            }
+
             setGroundTile(destroyedWall.getX(), destroyedWall.getY());
         }
 
         highlightFireCells(bombMsg);
+
+        String myId = PlayerConfig.getInstance().getPseudo();
+
+        if (!deathSequenceRunning && bombMsg.getAffectedPlayerIds().contains(myId)) {
+            if (bombMsg.getDeadPlayerIds().contains(myId)) {
+                playerLives = 0;
+            } else {
+                playerLives = Math.max(0, playerLives - 1);
+            }
+
+            labelVies.setText("Vies: " + playerLives);
+
+            if (playerLives <= 0) {
+                lancerSequenceMort();
+            }
+        }
 
         System.out.println(
                 "Explosion sync @(" + bombMsg.getX() + ", " + bombMsg.getY() + ")"

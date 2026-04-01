@@ -27,6 +27,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     private final Map<String, ImageView> otherPlayerViews = new HashMap<>();
     private final Map<String, AnimationJoueur> otherPlayerAnimations = new HashMap<>();
     private final Map<String, Label> otherPlayerLabels = new HashMap<>();
+    private final Map<String, ImageView> activeBombViews = new HashMap<>();
 
     @Override
     public void initialize() {
@@ -65,16 +66,26 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         Platform.runLater(() -> {
             switch (message.getType()) {
                 case MOVE -> handleRemoteMove((MoveMessage) message);
+
+                case BOMB_PLACED -> {
+                    if (message instanceof BombPlacedMessage bombPlacedMsg) {
+                        handleRemoteBombPlaced(bombPlacedMsg);
+                    }
+                }
+
                 case BOMB_EXPLODED -> {
                     if (message instanceof BombExplodedMessage bombMsg) {
+                        removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
                     }
                 }
+
                 case PLAYER_LEAVE -> {
                     if (message instanceof PlayerLeaveMessage leaveMsg) {
                         removeRemotePlayer(leaveMsg.getPlayerId());
                     }
                 }
+
                 default -> {
                 }
             }
@@ -133,6 +144,49 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
         if (label != null) {
             getPlateauGrid().getChildren().remove(label);
+        }
+    }
+
+    @Override
+    protected boolean isServerAuthoritativeBombs() {
+        return true;
+    }
+
+    private String bombKey(int x, int y) {
+        return x + ":" + y;
+    }
+
+    private void handleRemoteBombPlaced(BombPlacedMessage msg) {
+        String key = bombKey(msg.getX(), msg.getY());
+
+        if (activeBombViews.containsKey(key)) {
+            return;
+        }
+
+        ImageView bombView = new ImageView();
+        bombView.setFitWidth(getTileSize());
+        bombView.setFitHeight(getTileSize());
+
+        getPlateauGrid().add(bombView, msg.getX(), msg.getY());
+        bombView.toFront();
+
+        AnimationClient anim = new AnimationClient(
+                bombView,
+                "/iut/clientside/output/bomb/",
+                "B2_",
+                11
+        );
+        anim.play();
+
+        activeBombViews.put(key, bombView);
+    }
+
+    private void removeBombView(int x, int y) {
+        String key = bombKey(x, y);
+        ImageView bombView = activeBombViews.remove(key);
+
+        if (bombView != null) {
+            getPlateauGrid().getChildren().remove(bombView);
         }
     }
 }

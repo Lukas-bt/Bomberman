@@ -8,16 +8,21 @@ import iut.serverside.ClientHandler;
 import iut.messages.ChatMessage;
 import iut.messages.Message;
 import iut.messages.GridPosition;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import iut.Cell;
+import iut.Entites.Player;
 
 public class Lobby {
     private final String name;
     private final int maxPlayers;
     private static final int COUNTDOWN_SECONDS = 5;
+    private final Map<ClientHandler, Player> serverPlayers = new HashMap<>();
+
+    public Player getServerPlayer(ClientHandler client) {
+        return serverPlayers.get(client);
+    }
 
     public enum State {
         PENDING, COUNTDOWN, RUNNING
@@ -158,10 +163,12 @@ public class Lobby {
         map.setSeed(mapSeed);
         map.generateLabyrinthByRandomPathMerging();
 
+        // Important : dimensions utilisées par getCellByPixel côté serveur
+        Cell.length = 48;
+        Cell.width = 48;
+
         game = new Game(map);
         game.setOnBombExploded(this::broadcast);
-
-        // TODO : ajouter les joueurs à la game plus tard si besoin
 
         synchronized (players) {
             int playerCount = players.size();
@@ -169,6 +176,21 @@ public class Lobby {
             for (int i = 0; i < playerCount; i++) {
                 ClientHandler player = players.get(i);
                 GridPosition spawn = getSpawnForPlayerIndex(i, playerCount);
+
+                int spawnPixelX = spawn.getX() * Cell.length;
+                int spawnPixelY = spawn.getY() * Cell.width;
+
+                Player serverPlayer = new Player(
+                        player.getClientId(),
+                        player.getNickname(),
+                        spawnPixelX,
+                        spawnPixelY,
+                        map
+                );
+                serverPlayers.put(player, serverPlayer);
+                player.setServerPlayer(serverPlayer);
+
+                game.addPlayer(serverPlayer);
 
                 player.send(new GameStartMessage(
                         name,

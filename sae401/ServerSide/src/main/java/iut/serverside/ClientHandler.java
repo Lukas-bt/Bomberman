@@ -1,13 +1,15 @@
 package iut.serverside;
 
 
+import iut.Cell;
 import iut.Entites.Bomb;
 import iut.serverside.dispatcher.MessageDispatcher;
 import iut.serverside.lobby.Lobby;
 import iut.serverside.lobby.LobbyManager;
 import iut.logger.Logger;
 import iut.messages.*;
-
+import iut.Entites.Player;
+import iut.Entites.PlayerState;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -19,6 +21,7 @@ public class ClientHandler extends Thread {
 
     private static int nextClientId = 1;
     private static final Object idLock = new Object();
+    private Player serverPlayer;
 
     private Lobby currentLobby; // Pour savoir dans quel salon ce joueur se trouve
 
@@ -33,6 +36,14 @@ public class ClientHandler extends Thread {
 
     // Le pseudo ou les données du joueur pourront être stockées dans un DTO plus tard
     // private PlayerDTO playerInfo;
+
+    public Player getServerPlayer() {
+        return serverPlayer;
+    }
+
+    public void setServerPlayer(Player serverPlayer) {
+        this.serverPlayer = serverPlayer;
+    }
 
     public ClientHandler(Socket socket) {
         synchronized (idLock) {
@@ -179,28 +190,64 @@ public class ClientHandler extends Thread {
 
     private void handleMove(MoveMessage msg, ClientHandler client) {
         Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
-        if (lobby != null) {
-            lobby.broadcast(msg);
+        if (lobby == null || lobby.getGame() == null) {
+            return;
         }
+
+        Player serverPlayer = client.getServerPlayer();
+        if (serverPlayer == null) {
+            return;
+        }
+
+        if (serverPlayer.getState() == PlayerState.DEAD || serverPlayer.getState() == PlayerState.DYING) {
+            return;
+        }
+
+        serverPlayer.setPosX(msg.getX());
+        serverPlayer.setPosY(msg.getY());
+
+        switch (msg.getDirection()) {
+            case NORTH -> serverPlayer.setDirection("N");
+            case SOUTH -> serverPlayer.setDirection("S");
+            case EAST -> serverPlayer.setDirection("E");
+            case WEST -> serverPlayer.setDirection("W");
+        }
+
+        serverPlayer.setState(PlayerState.STOPPED);
+
+        lobby.broadcast(msg);
+        System.out.println("MOVE IGNORE pour " + serverPlayer.getName() + " state=" + serverPlayer.getState() + " hp=" + serverPlayer.getHealth());
     }
 
     private void handleBombPlaced(BombPlacedMessage msg, ClientHandler client) {
         Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
-        if (lobby == null) {
+        if (lobby == null || lobby.getGame() == null) {
             return;
         }
 
         lobby.broadcast(msg);
-        if (lobby.getGame() != null) {
-            lobby.getGame().addBomb(new Bomb(
-                    lobby.getGame().getMap().getCellByPixel(msg.getX(), msg.getY()),
-                    1,
-                    2,
-                    false,
-                    msg.getX(),
-                    msg.getY()
-            ));
+
+        int gridX = msg.getX();
+        int gridY = msg.getY();
+
+        iut.Map map = lobby.getGame().getMap();
+
+        if (gridY < 0 || gridY >= map.getMap().size()
+                || gridX < 0 || gridX >= map.getMap().get(0).size()) {
+            return;
         }
+
+        int pixelX = gridX * Cell.length;
+        int pixelY = gridY * Cell.width;
+
+        lobby.getGame().addBomb(new Bomb(
+                map.getMap().get(gridY).get(gridX),
+                1,
+                2,
+                true,
+                pixelX,
+                pixelY
+        ));
     }
 
     private void handleBombExploded(BombExplodedMessage msg, ClientHandler client) {
