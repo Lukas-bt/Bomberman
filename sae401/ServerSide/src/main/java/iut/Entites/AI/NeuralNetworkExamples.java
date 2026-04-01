@@ -1,5 +1,6 @@
 package iut.Entites.AI;
 
+import iut.Entites.BotDifficulty;
 /**
  * Classe d'exemples et de tests pour le réseau de neurones
  * À adapter selon vos besoins
