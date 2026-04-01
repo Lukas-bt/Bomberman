@@ -255,4 +255,15 @@ public class Lobby {
         }
         return formattedList;
     }
+
+    public String getStatus() {
+        // On vérifie l'état actuel (RUNNING = en partie)
+        if (this.currentState == State.RUNNING) {
+            return "EN PARTIE";
+        }
+        if (this.getPlayerCount() >= this.getMaxPlayers()) {
+            return "PLEIN";
+        }
+        return "EN ATTENTE";
+    }
 }

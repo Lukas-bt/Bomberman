@@ -561,3 +561,90 @@
 [2026-04-01 10:58:54] [INFO] [Serveur] Démarrage du serveur...
 [2026-04-01 11:02:15] [INFO] [Serveur] Démarrage du serveur...
 [2026-04-01 11:02:41] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 11:21:24] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 11:22:04] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 11:22:04] [INFO] [Serveur] Client #1 créé
+[2026-04-01 11:22:33] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-04-01 11:22:33] [INFO] [Serveur] Client #1 déconnecté
+[2026-04-01 11:22:40] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 11:22:40] [INFO] [Serveur] Client #2 créé
+[2026-04-01 11:22:55] [INFO] [#2] A créé le salon : azd
+[2026-04-01 11:22:59] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 11:22:59] [INFO] [#2 (Player)] A rejoint le salon : azd
+[2026-04-01 11:24:49] [INFO] [#2 (Player)] A quitté le salon : azd
+[2026-04-01 11:24:58] [INFO] [#2 (Player)] A créé le salon : zadaz
+[2026-04-01 11:25:01] [INFO] [Serveur] Client #2 s'appelle : Player2121
+[2026-04-01 11:25:01] [INFO] [#2 (Player2121)] A rejoint le salon : zadaz
+[2026-04-01 11:36:09] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 11:36:18] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 11:36:18] [INFO] [Serveur] Client #1 créé
+[2026-04-01 11:36:27] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 11:36:27] [INFO] [#1 (Player)] A rejoint le salon : Arena-0
+[2026-04-01 11:36:31] [INFO] [#1 (Player)] A quitté le salon : Arena-0
+[2026-04-01 11:36:41] [INFO] [#1 (Player)] A créé le salon : je suis trop fort
+[2026-04-01 11:36:45] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 11:36:45] [INFO] [#1 (Player)] A rejoint le salon : je suis trop fort
+[2026-04-01 11:36:58] [INFO] [#1 (Player)] A quitté le salon : je suis trop fort
+[2026-04-01 11:39:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 11:39:41] [INFO] [Serveur] Client #2 créé
+[2026-04-01 11:40:14] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 11:40:15] [INFO] [#1 (Player)] A rejoint le salon : je suis trop fort
+[2026-04-01 11:40:22] [INFO] [#1 (Player)] A quitté le salon : je suis trop fort
+[2026-04-01 11:40:32] [INFO] [#1 (Player)] A créé le salon : azd
+[2026-04-01 11:40:38] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 11:40:38] [INFO] [#2 (Player)] A rejoint le salon : azd
+[2026-04-01 11:40:40] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 11:40:41] [INFO] [#1 (Player)] A rejoint le salon : azd
+[2026-04-01 12:25:16] [INFO] [#1 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 12:25:16] [ERROR] [#1 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 12:25:16] [INFO] [Serveur] Client #1 (Player) déconnecté
+[2026-04-01 12:25:18] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 12:25:18] [ERROR] [#2 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 12:25:18] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-04-01 12:25:29] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 12:25:29] [INFO] [Serveur] Client #3 créé
+[2026-04-01 12:26:00] [INFO] [Serveur] Client #3 s'appelle : Player
+[2026-04-01 12:26:34] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 12:26:45] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 12:26:46] [INFO] [Serveur] Client #1 créé
+[2026-04-01 12:26:54] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-04-01 12:26:54] [INFO] [Serveur] Client #1 déconnecté
+[2026-04-01 12:26:57] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 12:26:57] [INFO] [Serveur] Client #2 créé
+[2026-04-01 12:27:01] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 12:27:01] [INFO] [#2 (Player)] A rejoint le salon : Arena-0
+[2026-04-01 12:27:06] [INFO] [#2 (Player)] A quitté le salon : Arena-0
+[2026-04-01 12:50:18] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 12:50:18] [INFO] [#2 (Player)] A rejoint le salon : Arena-0
+[2026-04-01 12:50:22] [INFO] [#2 (Player)] A quitté le salon : Arena-0
+[2026-04-01 12:50:27] [INFO] [#2 (Player)] A créé le salon : 21
+[2026-04-01 12:50:29] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 12:50:29] [INFO] [#2 (Player)] A rejoint le salon : 21
+[2026-04-01 12:50:55] [INFO] [#2 (Player)] A quitté le salon : 21
+[2026-04-01 12:56:05] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 12:56:13] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 12:56:13] [INFO] [Serveur] Client #1 créé
+[2026-04-01 13:17:30] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 13:17:47] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:17:47] [INFO] [Serveur] Client #1 créé
+[2026-04-01 13:18:13] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:18:13] [INFO] [Serveur] Client #2 créé
+[2026-04-01 17:22:39] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 17:22:45] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:22:45] [INFO] [Serveur] Client #1 créé
+[2026-04-01 17:22:49] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:22:49] [INFO] [Serveur] Client #2 créé
+[2026-04-01 17:22:53] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 17:22:53] [INFO] [#1 (Player)] A rejoint le salon : Arena-0
+[2026-04-01 17:23:11] [INFO] [#2] A créé le salon : ddz
+[2026-04-01 17:23:12] [INFO] [Serveur] Client #2 s'appelle : Player2
+[2026-04-01 17:23:12] [INFO] [#2 (Player2)] A rejoint le salon : ddz
+[2026-04-01 17:23:15] [INFO] [#1 (Player)] A quitté le salon : Arena-0
+[2026-04-01 17:23:25] [INFO] [#2 (Player2)] A quitté le salon : ddz
+[2026-04-01 17:23:29] [INFO] [Serveur] Client #2 s'appelle : Player2
+[2026-04-01 17:23:29] [INFO] [#2 (Player2)] A rejoint le salon : ddz
+[2026-04-01 17:23:45] [INFO] [#2 (Player2)] A quitté le salon : ddz
+[2026-04-01 17:23:48] [INFO] [#2 (Player2)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:23:48] [INFO] [Serveur] Client #2 (Player2) déconnecté
+[2026-04-01 17:23:49] [INFO] [#1 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:23:49] [INFO] [Serveur] Client #1 (Player) déconnecté
