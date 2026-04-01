@@ -8,10 +8,13 @@ import iut.messages.BombExplodedMessage;
 import iut.messages.BombPlacedMessage;
 import iut.messages.Message;
 import iut.messages.MoveMessage;
+import javafx.scene.control.Label;
 import iut.messages.PlayerLeaveMessage;
 import javafx.application.Platform;
 import javafx.scene.image.ImageView;
-
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,12 +22,20 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     private final Map<String, ImageView> otherPlayerViews = new HashMap<>();
     private final Map<String, AnimationJoueur> otherPlayerAnimations = new HashMap<>();
+    private final Map<String, Label> otherPlayerLabels = new HashMap<>();
 
     @Override
     public void initialize() {
         super.initialize();
         NetworkManager.getInstance().addObserver(this);
-        envoyerPositionCourante();
+
+        Timeline syncSpawnTimeline = new Timeline(
+                new KeyFrame(Duration.millis(0), e -> envoyerPositionCourante()),
+                new KeyFrame(Duration.millis(300), e -> envoyerPositionCourante()),
+                new KeyFrame(Duration.millis(800), e -> envoyerPositionCourante())
+        );
+        syncSpawnTimeline.setCycleCount(1);
+        syncSpawnTimeline.play();
     }
 
     @Override
@@ -34,7 +45,14 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     @Override
     protected void onPlayerMove(String playerId, int pixelX, int pixelY, Direction direction) {
-        NetworkManager.getInstance().send(new MoveMessage(playerId, pixelX, pixelY, direction));
+        int spriteId;
+        try {
+            spriteId = Integer.parseInt(PlayerConfig.getInstance().getSelectedSprite());
+        } catch (NumberFormatException e) {
+            spriteId = 0;
+        }
+
+        NetworkManager.getInstance().send(new MoveMessage(playerId, pixelX, pixelY, direction, spriteId));
     }
 
     @Override
@@ -67,24 +85,27 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
         ImageView remoteView = otherPlayerViews.get(msg.getPlayerId());
         AnimationJoueur remoteAnim = otherPlayerAnimations.get(msg.getPlayerId());
+        Label remoteLabel = otherPlayerLabels.get(msg.getPlayerId());
 
         if (remoteView == null) {
             remoteView = new ImageView();
+            remoteView.setManaged(false);
             remoteView.setFitWidth(getTileSize());
             remoteView.setFitHeight(getTileSize());
 
-            int spriteId = Math.floorMod(msg.getPlayerId().hashCode(), PlayerConfig.NB_CHARACTERS);
-            remoteAnim = new AnimationJoueur(remoteView, spriteId);
+            remoteAnim = new AnimationJoueur(remoteView, msg.getSpriteId());
+            remoteLabel = createPlayerNameLabel(msg.getPlayerId());
 
-            getPlateauGrid().add(remoteView, 0, 0);
-            remoteView.toFront();
+            getPlateauGrid().getChildren().add(remoteView);
+            getPlateauGrid().getChildren().add(remoteLabel);
 
             otherPlayerViews.put(msg.getPlayerId(), remoteView);
             otherPlayerAnimations.put(msg.getPlayerId(), remoteAnim);
+            otherPlayerLabels.put(msg.getPlayerId(), remoteLabel);
         }
 
-        remoteView.setTranslateX(msg.getX());
-        remoteView.setTranslateY(msg.getY());
+        placerSprite(remoteView, msg.getX(), msg.getY());
+        placerPseudo(remoteLabel, msg.getX(), msg.getY());
 
         String animationKey = switch (msg.getDirection()) {
             case NORTH -> "N";
@@ -98,10 +119,15 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     private void removeRemotePlayer(String playerId) {
         ImageView view = otherPlayerViews.remove(playerId);
+        Label label = otherPlayerLabels.remove(playerId);
         otherPlayerAnimations.remove(playerId);
 
         if (view != null) {
             getPlateauGrid().getChildren().remove(view);
+        }
+
+        if (label != null) {
+            getPlateauGrid().getChildren().remove(label);
         }
     }
 }

@@ -19,7 +19,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-
+import javafx.geometry.Pos;
 import java.net.URL;
 
 import iut.Content;
@@ -34,6 +34,7 @@ public class JeuController {
     @FXML private Label labelScore;
     @FXML private Label labelTemps;
     @FXML private Label labelPseudo;
+    private Label joueurNameLabel;
 
     private final int NB_COLONNES = 15;
     private final int NB_LIGNES = 13;
@@ -187,8 +188,38 @@ public class JeuController {
         playerY = spawnCellY * TAILLE_TUILE;
     }
 
+    protected Label createPlayerNameLabel(String pseudo) {
+        Label label = new Label(pseudo);
+        label.setMouseTransparent(true);
+        label.setManaged(false);
+        label.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-background-color: rgba(0,0,0,0.45);" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-padding: 2 6 2 6;"
+        );
+        return label;
+    }
+
+    protected void placerSprite(ImageView view, double x, double y) {
+        view.relocate(x, y);
+        view.toFront();
+    }
+
+    protected void placerPseudo(Label label, double x, double y) {
+        label.applyCss();
+        label.autosize();
+        double labelX = x + (TAILLE_TUILE - label.getWidth()) / 2.0;
+        double labelY = y - 22;
+        label.relocate(labelX, labelY);
+        label.toFront();
+    }
+
     private void creerJoueur() {
         joueurView = new ImageView();
+        joueurView.setManaged(false);
         joueurView.setFitWidth(TAILLE_TUILE);
         joueurView.setFitHeight(TAILLE_TUILE);
 
@@ -202,10 +233,14 @@ public class JeuController {
 
         animationPerso = new AnimationJoueur(joueurView, idPerso);
         findValidSpawnPosition();
-        plateauGrid.add(joueurView, 0, 0);
-        joueurView.setTranslateX(playerX);
-        joueurView.setTranslateY(playerY);
-        joueurView.toFront();
+
+        joueurNameLabel = createPlayerNameLabel(PlayerConfig.getInstance().getPseudo());
+
+        plateauGrid.getChildren().add(joueurView);
+        plateauGrid.getChildren().add(joueurNameLabel);
+
+        placerSprite(joueurView, playerX, playerY);
+        placerPseudo(joueurNameLabel, playerX, playerY);
     }
 
     private void demarrerChrono() {
@@ -394,8 +429,11 @@ public class JeuController {
         playerX = newX;
         playerY = newY;
 
-        joueurView.setTranslateX(playerX);
-        joueurView.setTranslateY(playerY);
+        placerSprite(joueurView, playerX, playerY);
+
+        if (joueurNameLabel != null) {
+            placerPseudo(joueurNameLabel, playerX, playerY);
+        }
 
         Direction dir = switch (currentDirection) {
             case "N" -> Direction.NORTH;

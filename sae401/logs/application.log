@@ -106,3 +106,61 @@
 [2026-04-01 13:09:51] [INFO] [#4 (Player)] A rejoint le salon : ghtr
 [2026-04-01 13:09:52] [INFO] [Serveur] Client #3 s'appelle : Player2
 [2026-04-01 13:09:52] [INFO] [#3 (Player2)] A rejoint le salon : ghtr
+[2026-04-01 13:17:56] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 13:18:02] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:18:02] [INFO] [Serveur] Client #1 créé
+[2026-04-01 13:18:06] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:18:06] [INFO] [Serveur] Client #2 créé
+[2026-04-01 13:18:17] [INFO] [#1] A créé le salon : aze
+[2026-04-01 13:18:26] [INFO] [Serveur] Client #2 s'appelle : Alexandre
+[2026-04-01 13:18:26] [INFO] [#2 (Alexandre)] A rejoint le salon : aze
+[2026-04-01 13:18:28] [INFO] [Serveur] Client #1 s'appelle : Lenny
+[2026-04-01 13:18:28] [INFO] [#1 (Lenny)] A rejoint le salon : aze
+[2026-04-01 13:18:56] [INFO] [#2 (Alexandre)] Client déconnecté ou erreur de flux.
+[2026-04-01 13:18:56] [ERROR] [#2 (Alexandre)] Erreur lors de l'envoi au client
+[2026-04-01 13:18:56] [INFO] [Serveur] Client #2 (Alexandre) déconnecté
+[2026-04-01 13:19:00] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:19:00] [INFO] [Serveur] Client #3 créé
+[2026-04-01 13:19:05] [INFO] [#1 (Lenny)] Client déconnecté ou erreur de flux.
+[2026-04-01 13:19:05] [ERROR] [#1 (Lenny)] Erreur lors de l'envoi au client
+[2026-04-01 13:19:05] [INFO] [Serveur] Client #1 (Lenny) déconnecté
+[2026-04-01 13:19:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:19:08] [INFO] [Serveur] Client #4 créé
+[2026-04-01 13:19:15] [INFO] [#4] A créé le salon : yer2
+[2026-04-01 13:19:17] [INFO] [Serveur] Client #4 s'appelle : Player
+[2026-04-01 13:19:17] [INFO] [#4 (Player)] A rejoint le salon : yer2
+[2026-04-01 13:19:41] [INFO] [#4 (Player)] A quitté le salon : yer2
+[2026-04-01 13:19:47] [INFO] [Serveur] Client #4 s'appelle : Lenny
+[2026-04-01 13:19:47] [INFO] [#4 (Lenny)] A rejoint le salon : yer2
+[2026-04-01 13:19:48] [INFO] [Serveur] Client #3 s'appelle : Alex
+[2026-04-01 13:19:48] [INFO] [#3 (Alex)] A rejoint le salon : yer2
+[2026-04-01 13:20:41] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 13:20:47] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:20:47] [INFO] [Serveur] Client #1 créé
+[2026-04-01 13:20:50] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:20:50] [INFO] [Serveur] Client #2 créé
+[2026-04-01 13:21:01] [INFO] [#2] A créé le salon : aer
+[2026-04-01 13:21:03] [INFO] [Serveur] Client #2 s'appelle : Lenny
+[2026-04-01 13:21:03] [INFO] [#2 (Lenny)] A rejoint le salon : aer
+[2026-04-01 13:21:12] [INFO] [Serveur] Client #1 s'appelle : Alex
+[2026-04-01 13:21:12] [INFO] [#1 (Alex)] A rejoint le salon : aer
+[2026-04-01 13:25:19] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 13:25:24] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:25:24] [INFO] [Serveur] Client #1 créé
+[2026-04-01 13:25:32] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:25:32] [INFO] [Serveur] Client #2 créé
+[2026-04-01 13:25:48] [INFO] [#1] A créé le salon : fez
+[2026-04-01 13:25:50] [INFO] [Serveur] Client #1 s'appelle : Lenny
+[2026-04-01 13:25:50] [INFO] [#1 (Lenny)] A rejoint le salon : fez
+[2026-04-01 13:26:04] [INFO] [Serveur] Client #2 s'appelle : Princesse
+[2026-04-01 13:26:04] [INFO] [#2 (Princesse)] A rejoint le salon : fez
+[2026-04-01 13:34:22] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 13:34:29] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:34:29] [INFO] [Serveur] Client #1 créé
+[2026-04-01 13:34:32] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 13:34:32] [INFO] [Serveur] Client #2 créé
+[2026-04-01 13:34:55] [INFO] [#1] A créé le salon : aze
+[2026-04-01 13:34:57] [INFO] [Serveur] Client #1 s'appelle : Player2
+[2026-04-01 13:34:57] [INFO] [#1 (Player2)] A rejoint le salon : aze
+[2026-04-01 13:35:02] [INFO] [Serveur] Client #2 s'appelle : Player1
+[2026-04-01 13:35:02] [INFO] [#2 (Player1)] A rejoint le salon : aze
