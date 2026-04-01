@@ -2,6 +2,7 @@ package iut.Entites;
 
 import iut.Cell;
 import iut.Content;
+import iut.Map;
 
 public class Bomb {
     private Cell cell;

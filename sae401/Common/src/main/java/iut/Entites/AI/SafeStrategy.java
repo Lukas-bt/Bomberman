@@ -1,291 +1,463 @@
 package iut.Entites.AI;
 
-import iut.BotDifficulty;
 import iut.Cell;
 import iut.Content;
 import iut.Game;
-import iut.Entites.Bomb;
+import iut.Map;
+import iut.BotDifficulty;
 import iut.Entites.Player;
-import iut.Entites.PlayerState;
 import iut.Entites.Strategy;
+import iut.Entites.PlayerState;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
+import java.util.Random;
 
+/**
+ * Stratégie défensive pour un bot Bomberman.
+ * Utilise un arbre décisionnel adapté au niveau de difficulté.
+ * Priorités : Fuir > Éviter menaces > Chercher powerups > Explorer
+ * 
+ * Niveaux de difficulté :
+ * - EASY : Vision réduite, réaction lente, peu de stratégie
+ * - MEDIUM : Vision normale, réaction normale, bonne stratégie
+ * - HARD : Vision large, réaction rapide, stratégie avancée
+ */
 public class SafeStrategy implements Strategy {
-    private final AggressiveStrategy aggressiveFallback = new AggressiveStrategy();
-    private int decisionCooldown = 0;
-    private String currentDirection = "N";
 
-    @Override
+    private Random random = new Random();
+
+    /**
+     * Exécute la stratégie du bot Safe adaptée à la difficulté.
+     * Arbre décisionnel principal.
+     * 
+     * Objectif : Survivre à tout prix jusqu'à être seul avec un adversaire,
+     * puis passer en mode agressif.
+     */
     public void execute(Player player, Game game) {
-        if (game == null || player == null) {
-            return;
-        }
-
-        // Safe = ne pose jamais de bombe
-        player.setWantsToPutBomb(false);
-
-        // Si plus qu'un joueur vivant : mode agressif de fin de partie
-        if (game.numberPlayer() <= 1) {
-            aggressiveFallback.execute(player, game);
-            return;
-        }
-
         BotDifficulty difficulty = player.getBotDifficulty();
-        if (difficulty == null) {
-            difficulty = BotDifficulty.MEDIUM;
-        }
+        int alivePlayerCount = game.numberPlayer();
 
-        if (decisionCooldown > 0) {
-            decisionCooldown--;
-            player.setDirection(currentDirection);
+        // ============================================================
+        // PHASE 1 : SURVIE (plus de 2 joueurs vivants)
+        // ============================================================
+        if (alivePlayerCount > 2) {
+            executeSurvivalPhase(player, game, difficulty);
+        }
+        // ============================================================
+        // PHASE 2 : AFFRONTEMENT (2 joueurs vivants seulement)
+        // ============================================================
+        else if (alivePlayerCount == 2) {
+            executeAggressivePhase(player, game, difficulty);
+        }
+    }
+
+    /**
+     * Phase de survie : Priorité absolue = SURVIVRE
+     * Hiérarchie des actions :
+     * 1. FUIR les bombes
+     * 2. ÉVITER les joueurs
+     * 3. Chercher les powerups (augmentent chances de survie)
+     * 4. Explorer prudemment
+     */
+    private void executeSurvivalPhase(Player player, Game game, BotDifficulty difficulty) {
+        // 1. PRIORITÉ 1 : Y a-t-il une menace immédiate (bombe/feu) ?
+        if (isBombNearby(player, game, difficulty)) {
+            fleeBomb(player, game, difficulty);
             return;
         }
 
-        int[] me = toCell(player);
-        int[] safest = findSafestReachableCell(me[0], me[1], player, game, difficulty);
-        if (safest != null && !(safest[0] == me[0] && safest[1] == me[1])) {
-            ArrayList<int[]> path = shortestPathToCell(me[0], me[1], safest[0], safest[1], game);
-            if (path != null && path.size() >= 2) {
-                String dir = directionBetween(path.get(0), path.get(1));
-                if (dir != null) {
-                    currentDirection = dir;
-                    player.setDirection(dir);
+        // 2. PRIORITÉ 2 : Y a-t-il un joueur hostile proche ?
+        if (isThreatNearby(player, game, difficulty)) {
+            avoidThreat(player, game, difficulty);  // Fuite, pas affrontement
+            return;
+        }
+
+        // 3. PRIORITÉ 3 : Y a-t-il un powerup visible (améliore la survie) ?
+        if (seekPowerUp(player, game, difficulty)) {
+            return;
+        }
+
+        // 4. PRIORITÉ 4 : Exploration/destruction prudente
+        exploreAndDestroySafely(player, game, difficulty);
+    }
+
+    /**
+     * Phase agressive : Affrontement 1v1 contre le dernier joueur
+     * Hiérarchie des actions :
+     * 1. FUIR les bombes (même principe)
+     * 2. ATTAQUER le joueur
+     * 3. Chercher les powerups
+     * 4. Poser des bombes stratégiquement
+     */
+    private void executeAggressivePhase(Player player, Game game, BotDifficulty difficulty) {
+        // 1. Y a-t-il une bombe/feu dangereuse ?
+        if (isBombNearby(player, game, difficulty)) {
+            fleeBomb(player, game, difficulty);
+            return;
+        }
+
+        // 2. Y a-t-il l'adversaire à proximité ? PASSER À L'ATTAQUE !
+        if (isThreatNearby(player, game, difficulty)) {
+            attackThreat(player, game, difficulty);  // Attaque agressive
+            return;
+        }
+
+        // 3. Chercher les powerups pour dominer
+        if (seekPowerUp(player, game, difficulty)) {
+            return;
+        }
+
+        // 4. Explorer et casser les murs pour trouver l'adversaire
+        exploreAndDestroy(player, game, difficulty);
+    }
+
+    // ============================================================
+    // NIVEAU 1 : DÉTECTION DE BOMBES
+    // ============================================================
+
+    /**
+     * Vérifie s'il y a une bombe dangereuse à proximité.
+     */
+    private boolean isBombNearby(Player player, Game game, BotDifficulty difficulty) {
+        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        int radius = difficulty.dangerRadius;
+        
+        // Vérifier dans un rayon autour du joueur
+        for (int i = -radius; i <= radius; i++) {
+            for (int j = -radius; j <= radius; j++) {
+                int x = playerCoord[0] + i;
+                int y = playerCoord[1] + j;
+                
+                if (isValidCoordinate(game.getMap(), x, y)) {
+                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
+                        return true;
+                    }
                 }
             }
-        } else {
-            // fallback local: choisir le voisin avec meilleur score de sécurité
-            String bestLocal = bestLocalSafeDirection(me[0], me[1], player, game, difficulty);
-            if (bestLocal != null) {
-                currentDirection = bestLocal;
-                player.setDirection(bestLocal);
-            }
-        }
-
-        decisionCooldown = switch (difficulty) {
-            case EASY -> 3;
-            case MEDIUM -> 2;
-            case HARD -> 1;
-        };
-    }
-
-    private int[] findSafestReachableCell(int sx, int sy, Player me, Game game, BotDifficulty difficulty) {
-        int w = width(game);
-        int h = height(game);
-        boolean[][] visited = new boolean[h][w];
-        Deque<int[]> q = new ArrayDeque<>();
-        q.add(new int[]{sx, sy});
-        visited[sy][sx] = true;
-
-        int[] bestCell = new int[]{sx, sy};
-        int bestScore = safetyScore(sx, sy, me, game, difficulty);
-        int maxDepth = switch (difficulty) {
-            case EASY -> 6;
-            case MEDIUM -> 9;
-            case HARD -> 12;
-        };
-
-        while (!q.isEmpty()) {
-            int[] cur = q.poll();
-            int depth = Math.abs(cur[0] - sx) + Math.abs(cur[1] - sy);
-            int score = safetyScore(cur[0], cur[1], me, game, difficulty) - depth;
-            if (score > bestScore) {
-                bestScore = score;
-                bestCell = cur;
-            }
-
-            if (depth >= maxDepth) {
-                continue;
-            }
-
-            for (int[] n : neighbors(cur[0], cur[1])) {
-                if (!inBounds(game, n[0], n[1]) || visited[n[1]][n[0]]) {
-                    continue;
-                }
-                if (!isWalkable(game, n[0], n[1])) {
-                    continue;
-                }
-                visited[n[1]][n[0]] = true;
-                q.add(n);
-            }
-        }
-        return bestCell;
-    }
-
-    private String bestLocalSafeDirection(int x, int y, Player me, Game game, BotDifficulty difficulty) {
-        String bestDir = null;
-        int bestScore = Integer.MIN_VALUE;
-        for (int[] n : neighbors(x, y)) {
-            if (!inBounds(game, n[0], n[1]) || !isWalkable(game, n[0], n[1])) {
-                continue;
-            }
-            int score = safetyScore(n[0], n[1], me, game, difficulty);
-            if (score > bestScore) {
-                bestScore = score;
-                bestDir = directionBetween(new int[]{x, y}, n);
-            }
-        }
-        return bestDir;
-    }
-
-    private int safetyScore(int x, int y, Player me, Game game, BotDifficulty difficulty) {
-        int score = 0;
-        score += minBombDistance(x, y, game.getBombs(), game) * 12;
-        score += minEnemyDistance(x, y, me, game) * 6;
-
-        Content c = game.getMap().getMap().get(y).get(x).getContent();
-        if (c == Content.FIRE) score -= 120;
-        if (c == Content.BOMB) score -= 120;
-        if (c == Content.EMPTY) score += 3;
-
-        // Hard anticipe un peu plus les menaces
-        if (difficulty == BotDifficulty.HARD && isOnBombAxisSoon(x, y, game.getBombs(), 2, game)) {
-            score -= 40;
-        } else if (difficulty == BotDifficulty.MEDIUM && isOnBombAxisSoon(x, y, game.getBombs(), 1, game)) {
-            score -= 20;
-        }
-        return score;
-    }
-
-    private boolean isOnBombAxisSoon(int x, int y, ArrayList<Bomb> bombs, int extra, Game game) {
-        if (bombs == null) return false;
-        for (Bomb b : bombs) {
-            int[] bc = toCell(b.getPosX(), b.getPosY(), game);
-            int bx = bc[0];
-            int by = bc[1];
-            int r = 1 + extra;
-            if (x == bx && Math.abs(y - by) <= r) return true;
-            if (y == by && Math.abs(x - bx) <= r) return true;
         }
         return false;
     }
 
-    private int minBombDistance(int x, int y, ArrayList<Bomb> bombs, Game game) {
-        if (bombs == null || bombs.isEmpty()) return 20;
-        int best = Integer.MAX_VALUE;
-        for (Bomb b : bombs) {
-            int[] bc = toCell(b.getPosX(), b.getPosY(), game);
-            int bx = bc[0];
-            int by = bc[1];
-            best = Math.min(best, Math.abs(bx - x) + Math.abs(by - y));
+    /**
+     * Fuit les bombes en trouvant un chemin sûr.
+     */
+    private void fleeBomb(Player player, Game game, BotDifficulty difficulty) {
+        // Chercher la direction la plus sûre
+        String[] directions = {"N", "S", "E", "W"};
+        int maxDistance = -1;
+        String bestDirection = null;
+
+        for (String dir : directions) {
+            int distance = calculateDistanceToBomb(player, game, dir, difficulty);
+            if (distance > maxDistance) {
+                maxDistance = distance;
+                bestDirection = dir;
+            }
         }
-        return best;
+
+        // EASY : réaction moins rapide
+        if (difficulty == BotDifficulty.EASY && random.nextDouble() < 0.3) {
+            bestDirection = null;
+        }
+
+        if (bestDirection != null && player.getStockBombe() > 0) {
+            player.deplacer(bestDirection);
+        }
     }
 
-    private int minEnemyDistance(int x, int y, Player me, Game game) {
-        int best = Integer.MAX_VALUE;
-        for (Player p : game.getPlayers()) {
-            if (p == me || p.getState() == PlayerState.DEAD) {
+    /**
+     * Calcule la distance jusqu'à la bombe la plus proche dans une direction.
+     */
+    private int calculateDistanceToBomb(Player player, Game game, String direction, BotDifficulty difficulty) {
+        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        int minDistance = Integer.MAX_VALUE;
+        int radius = difficulty.dangerRadius;
+
+        for (int i = -radius; i <= radius; i++) {
+            for (int j = -radius; j <= radius; j++) {
+                int x = playerCoord[0] + i;
+                int y = playerCoord[1] + j;
+                
+                if (isValidCoordinate(game.getMap(), x, y)) {
+                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
+                        int distance = Math.abs(i) + Math.abs(j);
+                        if (distance < minDistance) {
+                            minDistance = distance;
+                        }
+                    }
+                }
+            }
+        }
+
+        return minDistance == Integer.MAX_VALUE ? 0 : minDistance;
+    }
+
+    // ============================================================
+    // NIVEAU 2 : DÉTECTION DE MENACES (JOUEURS)
+    // ============================================================
+
+    /**
+     * Vérifie s'il y a un joueur hostile proche.
+     */
+    private boolean isThreatNearby(Player player, Game game, BotDifficulty difficulty) {
+        int radius = difficulty.dangerRadius;
+
+        // Chercher les autres joueurs dans la liste de la Game
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
                 continue;
             }
-            int[] pc = toCell(p);
-            best = Math.min(best, Math.abs(pc[0] - x) + Math.abs(pc[1] - y));
+
+            // Calculer la distance jusqu'à cet autre joueur
+            int dx = Math.abs(otherPlayer.getPosX() - player.getPosX());
+            int dy = Math.abs(otherPlayer.getPosY() - player.getPosY());
+            int distance = dx + dy; // Manhattan distance
+
+            if (distance <= radius && distance > 0) {
+                return true;
+            }
         }
-        return best == Integer.MAX_VALUE ? 20 : best;
+        return false;
     }
 
-    private ArrayList<int[]> shortestPathToCell(int sx, int sy, int gx, int gy, Game game) {
-        int w = width(game);
-        int h = height(game);
-        boolean[][] visited = new boolean[h][w];
-        int[][][] parent = new int[h][w][2];
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                parent[y][x][0] = -1;
-                parent[y][x][1] = -1;
+    /**
+     * PHASE SURVIE : Évite la menace (fuite).
+     * Le bot FUIT l'adversaire pour survivre.
+     */
+    private void avoidThreat(Player player, Game game, BotDifficulty difficulty) {
+        // Chercher la direction la plus éloignée du joueur
+        String[] directions = {"N", "S", "E", "W"};
+        int maxDistance = -1;
+        String bestDirection = null;
+
+        for (String dir : directions) {
+            int distance = calculateDistanceToPlayer(player, game, dir);
+            if (distance > maxDistance) {
+                maxDistance = distance;
+                bestDirection = dir;
             }
         }
 
-        Deque<int[]> q = new ArrayDeque<>();
-        q.add(new int[]{sx, sy});
-        visited[sy][sx] = true;
+        // S'éloigner de l'adversaire
+        if (bestDirection != null) {
+            player.deplacer(bestDirection);
+        }
+    }
 
-        while (!q.isEmpty()) {
-            int[] cur = q.poll();
-            if (cur[0] == gx && cur[1] == gy) {
-                return rebuildPath(parent, sx, sy, gx, gy);
+    /**
+     * PHASE AGRESSIVE : Attaque la menace (offensive).
+     * Le bot ATTAQUE l'adversaire et pose des bombes.
+     */
+    private void attackThreat(Player player, Game game, BotDifficulty difficulty) {
+        // Poser une bombe offensif (chance augmentée en mode agressif)
+        if (player.getStockBombe() > 0) {
+            double attackChance = Math.min(1.0, difficulty.aggressiveness + 0.3); // +30% en mode agressif
+            if (random.nextDouble() < attackChance) {
+                player.putBomb();
             }
-            for (int[] n : neighbors(cur[0], cur[1])) {
-                if (!inBounds(game, n[0], n[1]) || visited[n[1]][n[0]]) {
-                    continue;
+        }
+        
+        // Se déplacer vers le joueur pour le coincer/l'attaquer
+        String[] directions = {"N", "S", "E", "W"};
+        int minDistance = Integer.MAX_VALUE;
+        String bestDirection = null;
+
+        // Chercher la direction la plus proche du joueur
+        for (String dir : directions) {
+            int distance = calculateDistanceToPlayer(player, game, dir);
+            if (distance < minDistance && distance > 0) {
+                minDistance = distance;
+                bestDirection = dir;
+            }
+        }
+
+        // Avancer vers l'adversaire
+        if (bestDirection != null) {
+            player.deplacer(bestDirection);
+        }
+    }
+
+    /**
+     * Calcule la distance jusqu'au joueur le plus proche dans une direction.
+     */
+    private int calculateDistanceToPlayer(Player player, Game game, String direction) {
+        int minDistance = Integer.MAX_VALUE;
+
+        // Chercher le plus proche joueur dans la direction donnée
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même et les joueurs morts
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
+
+            int dx = otherPlayer.getPosX() - player.getPosX();
+            int dy = otherPlayer.getPosY() - player.getPosY();
+
+            // Vérifier si le joueur est dans la direction demandée
+            boolean inDirection = false;
+            switch (direction) {
+                case "N" -> inDirection = (dy > 0);      // Nord = augmenter Y
+                case "S" -> inDirection = (dy < 0);      // Sud = diminuer Y
+                case "E" -> inDirection = (dx > 0);      // Est = augmenter X
+                case "W" -> inDirection = (dx < 0);      // Ouest = diminuer X
+            }
+
+            if (inDirection) {
+                int distance = Math.abs(dx) + Math.abs(dy);
+                if (distance < minDistance) {
+                    minDistance = distance;
                 }
-                if (!isWalkable(game, n[0], n[1])) {
-                    continue;
-                }
-                visited[n[1]][n[0]] = true;
-                parent[n[1]][n[0]][0] = cur[0];
-                parent[n[1]][n[0]][1] = cur[1];
-                q.add(n);
             }
         }
-        return null;
+
+        return minDistance == Integer.MAX_VALUE ? 0 : minDistance;
     }
 
-    private ArrayList<int[]> rebuildPath(int[][][] parent, int sx, int sy, int gx, int gy) {
-        ArrayList<int[]> path = new ArrayList<>();
-        int cx = gx;
-        int cy = gy;
-        path.add(new int[]{cx, cy});
+    // ============================================================
+    // NIVEAU 3 : RECHERCHE DE POWERUPS
+    // ============================================================
 
-        while (!(cx == sx && cy == sy)) {
-            int px = parent[cy][cx][0];
-            int py = parent[cy][cx][1];
-            if (px == -1 || py == -1) return null;
-            cx = px;
-            cy = py;
-            path.add(0, new int[]{cx, cy});
+    /**
+     * Cherche et se dirige vers un powerup visible.
+     */
+    private boolean seekPowerUp(Player player, Game game, BotDifficulty difficulty) {
+        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        int visionRadius = difficulty.visionRadius;
+        
+        // Chercher les powerups dans la vision
+        for (int i = -visionRadius; i <= visionRadius; i++) {
+            for (int j = -visionRadius; j <= visionRadius; j++) {
+                int x = playerCoord[0] + i;
+                int y = playerCoord[1] + j;
+                
+                if (isValidCoordinate(game.getMap(), x, y)) {
+                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    if (cell.getContent() == Content.TREASURE) {
+                        moveTowardsPowerUp(player, game, i, j);
+                        return true;
+                    }
+                }
+            }
         }
-        return path;
+        return false;
     }
 
-    private boolean isWalkable(Game game, int x, int y) {
-        Content c = game.getMap().getMap().get(y).get(x).getContent();
-        return c == Content.EMPTY || c == Content.TREASURE || c == Content.FIRE;
-    }
-
-    private int[] toCell(Player p) {
-        return toCell(p.getPosX(), p.getPosY(), p.getMap());
-    }
-
-    private int[] toCell(int px, int py, Game game) {
-        return toCell(px, py, game.getMap());
-    }
-
-    private int[] toCell(int px, int py, iut.Map map) {
-        try {
-            int[] coords = map.getCoordonatesByPixel(px, py);
-            return new int[]{coords[0], coords[1]};
-        } catch (Exception e) {
-            return new int[]{0, 0};
+    /**
+     * Se déplace vers un powerup.
+     */
+    private void moveTowardsPowerUp(Player player, Game game, int deltaX, int deltaY) {
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            // Priorité au mouvement horizontal
+            if (deltaX > 0) player.deplacer("E");
+            else player.deplacer("W");
+        } else {
+            // Priorité au mouvement vertical
+            if (deltaY > 0) player.deplacer("S");
+            else player.deplacer("N");
         }
     }
 
-    private int[][] neighbors(int x, int y) {
-        return new int[][]{{x, y - 1}, {x, y + 1}, {x - 1, y}, {x + 1, y}};
+    // ============================================================
+    // NIVEAU 4 : EXPLORATION ET DESTRUCTION
+    // ============================================================
+
+    /**
+     * Explore la carte et casse les murs breakables.
+     * Adaptation à la difficulté : HARD casse plus de murs, EASY moins.
+     */
+    private void exploreAndDestroy(Player player, Game game, BotDifficulty difficulty) {
+        // Chercher un mur proche à casser
+        double wallBreakChance = switch (difficulty) {
+            case EASY -> 0.3;    // 30% de chance
+            case MEDIUM -> 0.6;  // 60% de chance
+            case HARD -> 0.85;   // 85% de chance
+        };
+
+        if (canBreakWallNearby(player, game) && random.nextDouble() < wallBreakChance) {
+            if (player.getStockBombe() > 0) {
+                player.putBomb();
+            }
+        }
+
+        // Sinon, se déplacer aléatoirement (moins souvent en EASY)
+        double movementChance = switch (difficulty) {
+            case EASY -> 0.6;    // 60% de chance
+            case MEDIUM -> 0.8;  // 80% de chance
+            case HARD -> 0.95;   // 95% de chance
+        };
+
+        if (random.nextDouble() < movementChance) {
+            String[] directions = {"N", "S", "E", "W"};
+            String randomDirection = directions[random.nextInt(directions.length)];
+            player.deplacer(randomDirection);
+        }
     }
 
-    private boolean inBounds(Game game, int x, int y) {
-        return y >= 0 && y < height(game) && x >= 0 && x < width(game);
+    /**
+     * PHASE SURVIE : Explore prudemment et détruit les murs.
+     * Moins agressif que exploreAndDestroy (sauve les bombes pour la fuite).
+     */
+    private void exploreAndDestroySafely(Player player, Game game, BotDifficulty difficulty) {
+        // En phase de survie, casser moins de murs (garde les bombes pour fuir)
+        double safeWallBreakChance = switch (difficulty) {
+            case EASY -> 0.15;    // 15% de chance (conservation)
+            case MEDIUM -> 0.35;  // 35% de chance
+            case HARD -> 0.5;     // 50% de chance
+        };
+
+        if (canBreakWallNearby(player, game) && random.nextDouble() < safeWallBreakChance) {
+            if (player.getStockBombe() > 0) {
+                player.putBomb();
+            }
+        }
+
+        // Se déplacer pour chercher des powerups ou des zones sûres
+        double safeMovementChance = switch (difficulty) {
+            case EASY -> 0.5;     // 50% de chance
+            case MEDIUM -> 0.7;   // 70% de chance
+            case HARD -> 0.85;    // 85% de chance
+        };
+
+        if (random.nextDouble() < safeMovementChance) {
+            String[] directions = {"N", "S", "E", "W"};
+            String randomDirection = directions[random.nextInt(directions.length)];
+            player.deplacer(randomDirection);
+        }
     }
 
-    private int width(Game game) {
-        return game.getMap().getMap().isEmpty() ? 0 : game.getMap().getMap().get(0).size();
+    /**
+     * Vérifie s'il y a un mur cassable à proximité.
+     */
+    private boolean canBreakWallNearby(Player player, Game game) {
+        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        int checkRadius = 2;
+
+        for (int i = -checkRadius; i <= checkRadius; i++) {
+            for (int j = -checkRadius; j <= checkRadius; j++) {
+                int x = playerCoord[0] + i;
+                int y = playerCoord[1] + j;
+                
+                if (isValidCoordinate(game.getMap(), x, y)) {
+                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    if (cell.getContent() == Content.BREAKABLE_WALL) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
-    private int height(Game game) {
-        return game.getMap().getMap().size();
-    }
-
-    private String directionBetween(int[] a, int[] b) {
-        int dx = b[0] - a[0];
-        int dy = b[1] - a[1];
-        if (dx == 1 && dy == 0) return "E";
-        if (dx == -1 && dy == 0) return "W";
-        if (dx == 0 && dy == 1) return "S";
-        if (dx == 0 && dy == -1) return "N";
-        return null;
+    // ============================================================
+    // UTILITAIRES
+    // ============================================================
+    /**
+     * Vérifie si une coordonnée est valide sur la carte.
+     */
+    private boolean isValidCoordinate(Map map, int x, int y) {
+        return x >= 0 && x < map.getMap().get(0).size() && 
+               y >= 0 && y < map.getMap().size();
     }
 }
-
