@@ -714,11 +714,66 @@ public abstract class JeuController {
                     // Exécuter la stratégie du bot (décide mouvement et bombes)
                     bot.getStrategy().execute(bot, gameEngine);
                     
-                    // Vérifier que la position est valide avant de bouger
-                    if (bot.getPosX() >= 0 && bot.getPosX() < NB_COLONNES * TAILLE_TUILE &&
-                        bot.getPosY() >= 0 && bot.getPosY() < NB_LIGNES * TAILLE_TUILE) {
-                        // Appliquer le mouvement (deplacer utilise la direction définie par la stratégie)
-                        bot.deplacer(bot.getDirection());
+                    // Appliquer un mouvement progressif (comme le joueur) en fonction de la direction
+                    String direction = bot.getDirection();
+                    double botVelX = 0;
+                    double botVelY = 0;
+                    
+                    if ("N".equals(direction)) {
+                        botVelY = -2;
+                    } else if ("S".equals(direction)) {
+                        botVelY = 2;
+                    } else if ("W".equals(direction)) {
+                        botVelX = -2;
+                    } else if ("E".equals(direction)) {
+                        botVelX = 2;
+                    }
+                    
+                    // Calculer la nouvelle position
+                    double newBotX = bot.getPosX() + botVelX;
+                    double newBotY = bot.getPosY() + botVelY;
+                    
+                    // Vérifier les limites de la map
+                    ArrayList<ArrayList<Cell>> mapData = gameMap.getMap();
+                    int mapHeight = mapData.size();
+                    int mapWidth = mapData.isEmpty() ? 0 : mapData.get(0).size();
+                    
+                    if (newBotX >= 0 && newBotX < mapWidth * TAILLE_TUILE &&
+                        newBotY >= 0 && newBotY < mapHeight * TAILLE_TUILE) {
+                        
+                        // Vérifier les collisions avec les murs (marges similaires au joueur)
+                        double marginX = 10;
+                        double marginYTop = 15;
+                        double marginYBot = 5;
+                        
+                        int leftCell = (int) ((newBotX + marginX) / TAILLE_TUILE);
+                        int rightCell = (int) ((newBotX + TAILLE_TUILE - marginX - 1) / TAILLE_TUILE);
+                        int topCell = (int) ((newBotY + marginYTop) / TAILLE_TUILE);
+                        int bottomCell = (int) ((newBotY + TAILLE_TUILE - marginYBot - 1) / TAILLE_TUILE);
+                        
+                        // Vérifier que les cellules ne sont pas des murs
+                        boolean canMove = true;
+                        if (leftCell >= 0 && leftCell < mapWidth && topCell >= 0 && topCell < mapHeight &&
+                            mapData.get(topCell).get(leftCell).getContent() != Content.EMPTY) {
+                            canMove = false;
+                        }
+                        if (canMove && rightCell >= 0 && rightCell < mapWidth && topCell >= 0 && topCell < mapHeight &&
+                            mapData.get(topCell).get(rightCell).getContent() != Content.EMPTY) {
+                            canMove = false;
+                        }
+                        if (canMove && leftCell >= 0 && leftCell < mapWidth && bottomCell >= 0 && bottomCell < mapHeight &&
+                            mapData.get(bottomCell).get(leftCell).getContent() != Content.EMPTY) {
+                            canMove = false;
+                        }
+                        if (canMove && rightCell >= 0 && rightCell < mapWidth && bottomCell >= 0 && bottomCell < mapHeight &&
+                            mapData.get(bottomCell).get(rightCell).getContent() != Content.EMPTY) {
+                            canMove = false;
+                        }
+                        
+                        if (canMove) {
+                            bot.setPosX((int)newBotX);
+                            bot.setPosY((int)newBotY);
+                        }
                     }
                 } catch (Exception e) {
                     // Si erreur, ignorer le mouvement de ce bot ce frame
