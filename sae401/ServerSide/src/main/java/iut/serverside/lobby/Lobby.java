@@ -2,10 +2,10 @@ package iut.serverside.lobby;
 
 import iut.Game;
 import iut.PerfectMapFactory;
+import iut.PerfectMapWithBreakeableWallFactory;
 import iut.messages.GameStartMessage;
 import iut.serverside.ClientHandler;
 import iut.messages.ChatMessage;
-import iut.messages.GameStartMessage;
 import iut.messages.Message;
 
 import java.util.ArrayList;
@@ -140,17 +140,31 @@ public class Lobby {
         if (!isCountdownStillValid(localVersion)) return;
         currentState = State.RUNNING;
 
-        PerfectMapFactory mf = new PerfectMapFactory();
-        iut.Map map = mf.createMap(15, 15);
-        game = new Game(map);
+        long mapSeed = System.currentTimeMillis();
+        boolean withBreakableWalls = true;
 
+        iut.Map map;
+
+        if (withBreakableWalls) {
+            PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
+            map = factory.createMap(6, 7);
+        } else {
+            PerfectMapFactory factory = new PerfectMapFactory();
+            map = factory.createMap(6, 7);
+        }
+
+        map.setSeed(mapSeed);
+        map.generateLabyrinthByRandomPathMerging();
+
+        game = new Game(map);
         game.setOnBombExploded(this::broadcast);
 
         // TODO : ajouter les joueurs à la game
 
         new Thread(() -> game.start()).start();
-        broadcast(new GameStartMessage(name));
-        System.out.println("Partie lancée dans le lobby " + name);
+
+        broadcast(new GameStartMessage(name, mapSeed, withBreakableWalls));
+        System.out.println("Partie lancée dans le lobby " + name + " avec seed " + mapSeed);
     }
 
     private void cancelCountdown() {

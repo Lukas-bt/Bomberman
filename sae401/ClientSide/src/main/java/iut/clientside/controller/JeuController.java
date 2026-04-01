@@ -3,6 +3,7 @@ package iut.clientside.controller;
 import iut.*;
 import iut.clientside.model.PlayerConfig;
 import iut.clientside.model.SoloGameConfig;
+import iut.clientside.model.OnlineGameConfig;
 import iut.messages.*;
 import javafx.application.Platform;
 import javafx.animation.AnimationTimer;
@@ -87,18 +88,34 @@ public class JeuController {
     }
 
     private void genererPlateauProcedural() {
-        
-        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
+        boolean online = this instanceof JeuOnlineController;
 
-        if (soloConfig.getMapType() == SoloGameConfig.MapTypeOption.WITH_BREAKABLE_WALLS) {
-            PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
-            gameMap = factory.createAndGenerateMapByRandomPathMerging(NB_LIGNES / 2, NB_COLONNES / 2);
+        boolean withBreakableWalls;
+        Long forcedSeed = null;
+
+        if (online) {
+            OnlineGameConfig onlineConfig = OnlineGameConfig.getInstance();
+            withBreakableWalls = onlineConfig.isWithBreakableWalls();
+            forcedSeed = onlineConfig.getMapSeed();
         } else {
-            PerfectMapFactory factory = new PerfectMapFactory();
-            gameMap = factory.createAndGenerateMapByRandomPathMerging(NB_LIGNES / 2, NB_COLONNES / 2);
+            SoloGameConfig soloConfig = SoloGameConfig.getInstance();
+            withBreakableWalls = soloConfig.getMapType() == SoloGameConfig.MapTypeOption.WITH_BREAKABLE_WALLS;
         }
 
-        // Convertir la map en visuels
+        if (withBreakableWalls) {
+            PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
+            gameMap = factory.createMap(NB_LIGNES / 2, NB_COLONNES / 2);
+        } else {
+            PerfectMapFactory factory = new PerfectMapFactory();
+            gameMap = factory.createMap(NB_LIGNES / 2, NB_COLONNES / 2);
+        }
+
+        if (forcedSeed != null) {
+            gameMap.setSeed(forcedSeed);
+        }
+
+        gameMap.generateLabyrinthByRandomPathMerging();
+
         var mapData = gameMap.getMap();
         for (int y = 0; y < mapData.size() && y < NB_LIGNES; y++) {
             var row = mapData.get(y);
@@ -106,7 +123,6 @@ public class JeuController {
                 Cell cell = row.get(x);
                 ImageView viewTuile = new ImageView();
 
-                // Choisir l'image selon le contenu
                 switch (cell.getContent()) {
                     case WALL -> viewTuile.setImage(imgMurIndestructible);
                     case EMPTY -> viewTuile.setImage(imgSolHerbe);

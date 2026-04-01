@@ -20,6 +20,10 @@ abstract public class Map {
         return map;
     }
 
+    public void setSeed(long seed) {
+        random.setSeed(seed);
+    }
+
     protected void initGrid(int length, int width) {
         if (length <= 0 || width <= 0) {
             throw new IllegalArgumentException("Les dimensions doivent etre strictement positives.");

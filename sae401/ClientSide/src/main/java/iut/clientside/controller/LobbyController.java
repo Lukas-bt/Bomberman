@@ -136,7 +136,7 @@ public class LobbyController implements NetworkObserver {
 
         if (selectedIndex < 0) {
             System.out.println("Erreur : Veuillez d'abord cliquer sur un salon dans la liste !");
-            return; // On arrête tout
+            return;
         }
 
         if (lobbyIds != null && selectedIndex < lobbyIds.size()) {
@@ -146,17 +146,16 @@ public class LobbyController implements NetworkObserver {
             PlayerJoinMessage joinMsg = new PlayerJoinMessage(lobbyId, playerName);
             NetworkManager.getInstance().send(joinMsg);
 
-            // On charge la scène de la salle d'attente
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/waitingRoomView.fxml"));
             Scene scene = new Scene(loader.load());
 
-            // On envoie le nom du salon au nouveau contrôleur !
             WaitingRoomController waitingController = loader.getController();
             waitingController.setLobbyInfo(lobbyId);
 
-            // On affiche la scène
             Stage stage = (Stage) racinePane.getScene().getWindow();
             stage.setScene(scene);
+
+            Platform.runLater(() -> stage.setFullScreen(PlayerConfig.getInstance().isFullscreen()));
         }
     }
 
