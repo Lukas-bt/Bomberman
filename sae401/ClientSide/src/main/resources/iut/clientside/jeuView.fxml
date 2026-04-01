@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.control.Label?>
 
-<BorderPane fx:controller="iut.clientside.controller.JeuController"
+<BorderPane fx:controller="iut.clientside.controller.JeuSoloController"
             style="-fx-background-color: #2b2b2b;"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1">
@@ -21,6 +21,9 @@
 
                 <Label fx:id="labelTemps" text="Temps: 3:00"
                        style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-family: 'Monospaced';"/>
+
+                <Label fx:id="labelVies" text="Vies: 3"
+                       style="-fx-text-fill: white; -fx-font-size: 24px;"/>
             </HBox>
         </HBox>
     </top>

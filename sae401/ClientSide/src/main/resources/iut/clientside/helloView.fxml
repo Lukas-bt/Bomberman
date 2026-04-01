@@ -355,6 +355,21 @@
 
                      <Spinner fx:id="durationSpinner" prefWidth="120" editable="true"/>
 
+                     <Label text="Nombre de vies" style="-fx-text-fill: #cccccc;"/>
+
+                     <HBox spacing="10" alignment="CENTER_LEFT">
+
+                            <Button fx:id="lives1Button" text="1 vie" onAction="#handleLives1"
+                                          style="-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: #cccccc; -fx-padding: 6 12 6 12;"/>
+
+                            <Button fx:id="lives2Button" text="2 vies" onAction="#handleLives2"
+                                          style="-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: #cccccc; -fx-padding: 6 12 6 12;"/>
+
+                            <Button fx:id="lives3Button" text="3 vies" onAction="#handleLives3"
+                                          style="-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: #cccccc; -fx-padding: 6 12 6 12;"/>
+
+                     </HBox>
+
 
 
                      <HBox spacing="10" alignment="CENTER_RIGHT"

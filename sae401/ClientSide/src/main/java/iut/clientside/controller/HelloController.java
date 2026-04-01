@@ -16,6 +16,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
@@ -87,11 +88,18 @@ public class HelloController {
     private ComboBox<String> bot3DifficultyCombo;
     @FXML
     private ComboBox<String> bot3TypeCombo;
+    @FXML
+    private Button lives1Button;
+    @FXML
+    private Button lives2Button;
+    @FXML
+    private Button lives3Button;
 
     private String selectedSprite;
     private boolean listenersAdded = false;
     private boolean soloUiInitialized = false;
     private int soloBotCount = 0;
+    private int soloLives = 3;
 
     @FXML
     public void initialize() {
@@ -194,6 +202,7 @@ public class HelloController {
         SoloGameConfig config = SoloGameConfig.getInstance();
 
         soloBotCount = config.getBotCount();
+        soloLives = config.getPlayerLives();
         durationSpinner.getValueFactory().setValue(config.getDurationMinutes());
 
         if (config.getMapType() == SoloGameConfig.MapTypeOption.WITH_BREAKABLE_WALLS) {
@@ -211,11 +220,13 @@ public class HelloController {
         bot3TypeCombo.setValue(bots.get(2).getType().name());
 
         updateBotRowsVisibility();
+        updateLivesButtonsStyle();
     }
 
     private void saveSoloConfigFromUi() {
         SoloGameConfig config = SoloGameConfig.getInstance();
         config.setBotCount(soloBotCount);
+        config.setPlayerLives(soloLives);
         config.setDurationMinutes(durationSpinner.getValue());
 
         if ("Sans blocs destructibles".equals(mapTypeCombo.getValue())) {
@@ -242,6 +253,41 @@ public class HelloController {
     private void setRowVisible(HBox row, boolean visible) {
         row.setVisible(visible);
         row.setManaged(visible);
+    }
+
+    private void updateLivesButtonsStyle() {
+        setLivesButtonStyle(lives1Button, soloLives == 1);
+        setLivesButtonStyle(lives2Button, soloLives == 2);
+        setLivesButtonStyle(lives3Button, soloLives == 3);
+    }
+
+    private void setLivesButtonStyle(Button button, boolean active) {
+        if (button == null) {
+            return;
+        }
+        if (active) {
+            button.setStyle("-fx-background-color: #ffcc00; -fx-text-fill: #111111; -fx-font-weight: bold; -fx-padding: 6 12 6 12;");
+        } else {
+            button.setStyle("-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: #cccccc; -fx-padding: 6 12 6 12;");
+        }
+    }
+
+    @FXML
+    private void handleLives1() {
+        soloLives = 1;
+        updateLivesButtonsStyle();
+    }
+
+    @FXML
+    private void handleLives2() {
+        soloLives = 2;
+        updateLivesButtonsStyle();
+    }
+
+    @FXML
+    private void handleLives3() {
+        soloLives = 3;
+        updateLivesButtonsStyle();
     }
 
     @FXML
