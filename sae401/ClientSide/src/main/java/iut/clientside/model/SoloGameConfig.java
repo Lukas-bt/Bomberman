@@ -5,6 +5,8 @@ import java.util.List;
 
 public class SoloGameConfig {
     public static final int MAX_BOTS = 3;
+    public static final int MIN_PLAYER_LIVES = 1;
+    public static final int MAX_PLAYER_LIVES = 3;
     public static final int MIN_DURATION_MINUTES = 2;
     public static final int MAX_DURATION_MINUTES = 20;
 
@@ -55,6 +57,7 @@ public class SoloGameConfig {
     private static SoloGameConfig instance;
 
     private int botCount = 0;
+    private int playerLives = 3;
     private int durationMinutes = 3;
     private MapTypeOption mapType = MapTypeOption.WITH_BREAKABLE_WALLS;
     private final List<BotConfig> botConfigs = new ArrayList<>();
@@ -82,6 +85,14 @@ public class SoloGameConfig {
 
     public int getDurationMinutes() {
         return durationMinutes;
+    }
+
+    public int getPlayerLives() {
+        return playerLives;
+    }
+
+    public void setPlayerLives(int playerLives) {
+        this.playerLives = Math.max(MIN_PLAYER_LIVES, Math.min(MAX_PLAYER_LIVES, playerLives));
     }
 
     public void setDurationMinutes(int durationMinutes) {

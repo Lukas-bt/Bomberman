@@ -2,6 +2,8 @@ package iut.clientside.controller;
 
 import iut.Direction;
 import iut.clientside.model.PlayerConfig;
+import iut.messages.GridPosition;
+import iut.clientside.ClientManager;
 import iut.clientside.network.NetworkManager;
 import iut.clientside.network.NetworkObserver;
 import iut.messages.BombExplodedMessage;
@@ -17,6 +19,8 @@ import javafx.animation.Timeline;
 import javafx.util.Duration;
 import java.util.HashMap;
 import java.util.Map;
+
+import java.util.List;
 
 public class JeuOnlineController extends JeuController implements NetworkObserver {
 
@@ -54,6 +58,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
         NetworkManager.getInstance().send(new MoveMessage(playerId, pixelX, pixelY, direction, spriteId));
     }
+
 
     @Override
     public void onMessageReceived(Message message) {

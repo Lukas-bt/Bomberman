@@ -79,6 +79,9 @@
                         <id>default-cli</id>
                         <configuration>
                             <mainClass>iut.clientside/iut.clientside.HelloApplication</mainClass>
+                            <jvmArgs>
+                                <jvmArg>--enable-native-access=javafx.graphics,javafx.media</jvmArg>
+                            </jvmArgs>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>

@@ -21,6 +21,8 @@
 
                 <Label fx:id="labelTemps" text="Temps: 3:00"
                        style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-family: 'Monospaced';"/>
+                <Label fx:id="labelVies" text="Vies: 3"
+                       style="-fx-text-fill: white; -fx-font-size: 24px;"/>
             </HBox>
         </HBox>
     </top>

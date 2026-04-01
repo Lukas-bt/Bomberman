@@ -1,5 +1,16 @@
 # SAE4.01
 
+## JavaFX warnings on JDK 26
+
+If you launch `HelloApplication` from IntelliJ, add this in **Run Configuration > VM options**:
+
+```text
+--enable-native-access=javafx.graphics,javafx.media
+```
+
+This removes the restricted native access warnings for `javafx.graphics` and `javafx.media`.
+The `sun.misc.Unsafe` warning from JavaFX Marlin is currently upstream and non-blocking.
+
 
 
 ## Getting started

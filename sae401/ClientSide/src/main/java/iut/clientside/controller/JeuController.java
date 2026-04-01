@@ -1,41 +1,58 @@
 package iut.clientside.controller;
 
-import iut.*;
+import iut.Cell;
+import iut.Content;
+import iut.Direction;
+import iut.Map;
+import iut.PerfectMapFactory;
+import iut.PerfectMapWithBreakeableWallFactory;
 import iut.clientside.model.PlayerConfig;
 import iut.clientside.model.SoloGameConfig;
 import iut.clientside.model.OnlineGameConfig;
 import iut.messages.*;
+import iut.messages.BombExplodedMessage;
+import iut.messages.GridPosition;
 import javafx.application.Platform;
 import javafx.animation.AnimationTimer;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
+import javafx.geometry.Point2D;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.geometry.Pos;
 import javafx.scene.layout.Region;
+
+import java.io.IOException;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
-import iut.Content;
-import iut.Map;
-import iut.PerfectMapFactory;
-import iut.PerfectMapWithBreakeableWallFactory;
-import iut.Cell;
 
-public class JeuController {
+public abstract class JeuController {
 
     @FXML private GridPane plateauGrid;
     @FXML private Label labelScore;
     @FXML private Label labelTemps;
     @FXML private Label labelPseudo;
     private Label joueurNameLabel;
+    @FXML private Label labelVies;
 
     private final int NB_COLONNES = 15;
     private final int NB_LIGNES = 13;
@@ -54,6 +71,10 @@ public class JeuController {
     private double velocityX = 0;
     private double velocityY = 0;
     private String currentDirection = "";
+    private int sendCounter = 0;
+    private int playerLives = 3;
+    private boolean deathSequenceRunning = false;
+    private boolean endScreenDisplayed = false;
 
     private AnimationTimer movementTimer;
     private Timeline chrono;
@@ -66,6 +87,8 @@ public class JeuController {
         SoloGameConfig soloConfig = SoloGameConfig.getInstance();
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
         tempsRestant = soloConfig.getDurationMinutes() * 60;
+        playerLives = soloConfig.getPlayerLives();
+        labelVies.setText("Vies: " + playerLives);
 
         chargerSprites();
         genererPlateauProcedural();
@@ -267,7 +290,12 @@ public class JeuController {
         chrono.play();
     }
 
-    private void finDePartie() {
+    void finDePartie() {
+        if (endScreenDisplayed) {
+            return;
+        }
+        endScreenDisplayed = true;
+
         if (movementTimer != null) movementTimer.stop();
         if (chrono != null) chrono.stop();
 
@@ -278,7 +306,7 @@ public class JeuController {
             stage.setScene(scene);
 
             Platform.runLater(() -> stage.setFullScreen(PlayerConfig.getInstance().isFullscreen()));
-        } catch (Exception e) {
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
@@ -300,6 +328,9 @@ public class JeuController {
         AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
         anim.play();
 
+        Timeline explosionTimeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> exploserBombe(bombX, bombY, bombeView)));
+        explosionTimeline.play();
+
         // Send bomb placed message
         String playerId = PlayerConfig.getInstance().getPseudo();
         onBombPlaced(playerId, bombX, bombY);
@@ -307,9 +338,151 @@ public class JeuController {
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
 
+    private void exploserBombe(int bombX, int bombY, ImageView bombeView) {
+        plateauGrid.getChildren().remove(bombeView);
+        List<ImageView> explosionViews = new ArrayList<>();
+        List<GridPosition> fireCells = new ArrayList<>();
+
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                if (Math.abs(i) + Math.abs(j) <= 1) {
+                    int x = bombX + i;
+                    int y = bombY + j;
+
+                    if (x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
+                        Content cellContent = gameMap.getMap().get(y).get(x).getContent();
+                        if (cellContent == Content.WALL) {
+                            continue;
+                        }
+
+                        fireCells.add(new GridPosition(x, y));
+                        if (cellContent == Content.BREAKABLE_WALL) {
+                            gameMap.getMap().get(y).get(x).setContent(Content.EMPTY);
+                            Node node = getNodeAt(x, y);
+                            if (node instanceof ImageView) {
+                                ((ImageView) node).setImage(imgSolHerbe);
+                            }
+                        }
+
+                        ImageView explosionView = new ImageView();
+                        explosionView.setFitWidth(TAILLE_TUILE);
+                        explosionView.setFitHeight(TAILLE_TUILE);
+                        plateauGrid.add(explosionView, x, y);
+                        explosionViews.add(explosionView);
+
+                        AnimationClient anim = new AnimationClient(explosionView, "/iut/clientside/output/explosions/", "explosion_0_", 14);
+                        anim.play();
+                    }
+                }
+            }
+        }
+
+        checkPlayerCollision(fireCells);
+
+        Timeline clearExplosionTimeline = new Timeline(new KeyFrame(Duration.seconds(0.5), e -> {
+            for (ImageView explosionView : explosionViews) {
+                plateauGrid.getChildren().remove(explosionView);
+            }
+        }));
+        clearExplosionTimeline.play();
+    }
+
+    protected void checkPlayerCollision(List<GridPosition> fireCells) {
+        if (deathSequenceRunning) {
+            return;
+        }
+
+        int playerCellX = (int) ((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
+        int playerCellY = (int) ((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+
+        for (GridPosition fireCell : fireCells) {
+            if (fireCell.getX() == playerCellX && fireCell.getY() == playerCellY) {
+                playerLives--;
+                labelVies.setText("Vies: " + playerLives);
+                if (playerLives <= 0) {
+                    lancerSequenceMort();
+                }
+                break;
+            }
+        }
+    }
+
+    private void lancerSequenceMort() {
+        if (deathSequenceRunning || endScreenDisplayed) {
+            return;
+        }
+
+        deathSequenceRunning = true;
+        velocityX = 0;
+        velocityY = 0;
+
+        if (movementTimer != null) {
+            movementTimer.stop();
+        }
+        if (chrono != null) {
+            chrono.stop();
+        }
+
+        animationPerso.jouerAnimationMort(this::jouerTransitionMortVersFin);
+    }
+
+    private void jouerTransitionMortVersFin() {
+        Scene scene = plateauGrid.getScene();
+        if (scene == null) {
+            finDePartie();
+            return;
+        }
+
+        Parent root = scene.getRoot();
+        if (!(root instanceof Pane paneRoot)) {
+            finDePartie();
+            return;
+        }
+
+        Point2D playerCenterInScene = joueurView.localToScene(joueurView.getFitWidth() / 2.0, joueurView.getFitHeight() / 2.0);
+        Point2D playerCenterInRoot = paneRoot.sceneToLocal(playerCenterInScene);
+
+        Pane overlayPane = new Pane();
+        overlayPane.setManaged(false);
+        overlayPane.setMouseTransparent(true);
+        overlayPane.setPrefSize(scene.getWidth(), scene.getHeight());
+        overlayPane.setMinSize(scene.getWidth(), scene.getHeight());
+        overlayPane.setMaxSize(scene.getWidth(), scene.getHeight());
+
+        paneRoot.getChildren().add(overlayPane);
+        overlayPane.toFront();
+
+        double startRadius = Math.hypot(scene.getWidth(), scene.getHeight());
+        double finalRadius = TAILLE_TUILE * 0.7;
+        DoubleProperty radiusProperty = new SimpleDoubleProperty(startRadius);
+
+        Runnable refreshMask = () -> {
+            Rectangle fullScreenRect = new Rectangle(scene.getWidth(), scene.getHeight());
+            Circle hole = new Circle(playerCenterInRoot.getX(), playerCenterInRoot.getY(), radiusProperty.get());
+            Shape mask = Shape.subtract(fullScreenRect, hole);
+            mask.setFill(Color.BLACK);
+            overlayPane.getChildren().setAll(mask);
+        };
+
+        radiusProperty.addListener((obs, oldValue, newValue) -> refreshMask.run());
+        refreshMask.run();
+
+        Timeline irisOutTimeline = new Timeline(
+                new KeyFrame(Duration.ZERO, e -> radiusProperty.set(startRadius)),
+                new KeyFrame(Duration.seconds(1.1), e -> radiusProperty.set(finalRadius))
+        );
+
+        irisOutTimeline.setOnFinished(e -> {
+            PauseTransition holdOnDeath = new PauseTransition(Duration.seconds(1.6));
+            holdOnDeath.setOnFinished(event -> finDePartie());
+            holdOnDeath.play();
+        });
+        irisOutTimeline.play();
+    }
+
     public void initKeyboard(Scene scene) {
         scene.setOnKeyPressed(event -> {
-            if (tempsRestant <= 0) return;
+            if (tempsRestant <= 0 || deathSequenceRunning) return;
 
             switch (event.getCode()) {
                 case Z, UP -> {
@@ -337,6 +510,11 @@ public class JeuController {
             }
         });
         scene.setOnKeyReleased(event -> {
+            if (deathSequenceRunning) {
+                velocityX = 0;
+                velocityY = 0;
+                return;
+            }
             switch (event.getCode()) {
                 case Z, UP, S, DOWN -> velocityY = 0;
                 case Q, LEFT, D, RIGHT -> velocityX = 0;
@@ -372,6 +550,9 @@ public class JeuController {
 
     private void highlightFireCells(BombExplodedMessage bombMsg) {
         for (GridPosition fireCell : bombMsg.getFireCells()) {
+            if (isSolidWall(fireCell.getX(), fireCell.getY())) {
+                continue;
+            }
             Node tile = getNodeAt(fireCell.getX(), fireCell.getY());
             if (tile != null) {
                 tile.setStyle("-fx-effect: dropshadow(gaussian, rgba(255,120,0,0.9), 25, 0.6, 0, 0);");
@@ -380,6 +561,9 @@ public class JeuController {
 
         Timeline clearEffectTimeline = new Timeline(new KeyFrame(Duration.millis(450), event -> {
             for (GridPosition fireCell : bombMsg.getFireCells()) {
+                if (isSolidWall(fireCell.getX(), fireCell.getY())) {
+                    continue;
+                }
                 Node tile = getNodeAt(fireCell.getX(), fireCell.getY());
                 if (tile != null) {
                     tile.setStyle("");
@@ -496,4 +680,12 @@ public class JeuController {
     protected int getTileSize() {
         return TAILLE_TUILE;
     }
+    private boolean isSolidWall(int x, int y) {
+        if (gameMap != null && y >= 0 && y < gameMap.getMap().size() && x >= 0 && x < gameMap.getMap().get(y).size()) {
+            return gameMap.getMap().get(y).get(x).getContent() == Content.WALL;
+        }
+        return true;
+    }
+
+
 }
