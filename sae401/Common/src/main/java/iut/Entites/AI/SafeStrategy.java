@@ -132,7 +132,7 @@ public class SafeStrategy implements Strategy {
 
     private int safetyScore(int x, int y, Player me, Game game, BotDifficulty difficulty) {
         int score = 0;
-        score += minBombDistance(x, y, game.getBombs()) * 12;
+        score += minBombDistance(x, y, game.getBombs(), game) * 12;
         score += minEnemyDistance(x, y, me, game) * 6;
 
         Content c = game.getMap().getMap().get(y).get(x).getContent();
@@ -141,15 +141,15 @@ public class SafeStrategy implements Strategy {
         if (c == Content.EMPTY) score += 3;
 
         // Hard anticipe un peu plus les menaces
-        if (difficulty == BotDifficulty.HARD && isOnBombAxisSoon(x, y, game.getBombs(), 2)) {
+        if (difficulty == BotDifficulty.HARD && isOnBombAxisSoon(x, y, game.getBombs(), 2, game)) {
             score -= 40;
-        } else if (difficulty == BotDifficulty.MEDIUM && isOnBombAxisSoon(x, y, game.getBombs(), 1)) {
+        } else if (difficulty == BotDifficulty.MEDIUM && isOnBombAxisSoon(x, y, game.getBombs(), 1, game)) {
             score -= 20;
         }
         return score;
     }
 
-    private boolean isOnBombAxisSoon(int x, int y, ArrayList<Bomb> bombs, int extra) {
+    private boolean isOnBombAxisSoon(int x, int y, ArrayList<Bomb> bombs, int extra, Game game) {
         if (bombs == null) return false;
         for (Bomb b : bombs) {
             int[] bc = toCell(b.getPosX(), b.getPosY(), game);
@@ -162,7 +162,7 @@ public class SafeStrategy implements Strategy {
         return false;
     }
 
-    private int minBombDistance(int x, int y, ArrayList<Bomb> bombs) {
+    private int minBombDistance(int x, int y, ArrayList<Bomb> bombs, Game game) {
         if (bombs == null || bombs.isEmpty()) return 20;
         int best = Integer.MAX_VALUE;
         for (Bomb b : bombs) {
