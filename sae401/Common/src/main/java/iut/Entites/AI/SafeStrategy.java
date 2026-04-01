@@ -152,8 +152,9 @@ public class SafeStrategy implements Strategy {
     private boolean isOnBombAxisSoon(int x, int y, ArrayList<Bomb> bombs, int extra) {
         if (bombs == null) return false;
         for (Bomb b : bombs) {
-            int bx = b.getPosX() / Cell.length;
-            int by = b.getPosY() / Cell.width;
+            int[] bc = toCell(b.getPosX(), b.getPosY(), game);
+            int bx = bc[0];
+            int by = bc[1];
             int r = 1 + extra;
             if (x == bx && Math.abs(y - by) <= r) return true;
             if (y == by && Math.abs(x - bx) <= r) return true;
@@ -165,8 +166,9 @@ public class SafeStrategy implements Strategy {
         if (bombs == null || bombs.isEmpty()) return 20;
         int best = Integer.MAX_VALUE;
         for (Bomb b : bombs) {
-            int bx = b.getPosX() / Cell.length;
-            int by = b.getPosY() / Cell.width;
+            int[] bc = toCell(b.getPosX(), b.getPosY(), game);
+            int bx = bc[0];
+            int by = bc[1];
             best = Math.min(best, Math.abs(bx - x) + Math.abs(by - y));
         }
         return best;
@@ -244,7 +246,20 @@ public class SafeStrategy implements Strategy {
     }
 
     private int[] toCell(Player p) {
-        return new int[]{p.getPosX() / Cell.length, p.getPosY() / Cell.width};
+        return toCell(p.getPosX(), p.getPosY(), p.getMap());
+    }
+
+    private int[] toCell(int px, int py, Game game) {
+        return toCell(px, py, game.getMap());
+    }
+
+    private int[] toCell(int px, int py, iut.Map map) {
+        try {
+            int[] coords = map.getCoordonatesByPixel(px, py);
+            return new int[]{coords[0], coords[1]};
+        } catch (Exception e) {
+            return new int[]{0, 0};
+        }
     }
 
     private int[][] neighbors(int x, int y) {

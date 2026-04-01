@@ -180,8 +180,9 @@ public class AggressiveStrategy implements Strategy {
     private boolean isInBombDanger(Player me, ArrayList<Bomb> bombs, BotDifficulty difficulty) {
         int[] meCell = toCell(me);
         for (Bomb b : bombs) {
-            int bx = b.getPosX() / Cell.length;
-            int by = b.getPosY() / Cell.width;
+            int[] bc = toCell(b.getPosX(), b.getPosY(), game);
+            int bx = bc[0];
+            int by = bc[1];
             int r = Math.max(1, difficulty.dangerRadius / 2);
 
             if (meCell[0] == bx && Math.abs(meCell[1] - by) <= r) {
@@ -299,8 +300,9 @@ public class AggressiveStrategy implements Strategy {
         }
         int best = Integer.MAX_VALUE;
         for (Bomb b : bombs) {
-            int bx = b.getPosX() / Cell.length;
-            int by = b.getPosY() / Cell.width;
+            int[] bc = toCell(b.getPosX(), b.getPosY(), game);
+            int bx = bc[0];
+            int by = bc[1];
             best = Math.min(best, Math.abs(bx - x) + Math.abs(by - y));
         }
         return best;
@@ -323,7 +325,20 @@ public class AggressiveStrategy implements Strategy {
     }
 
     private int[] toCell(Player p) {
-        return new int[]{p.getPosX() / Cell.length, p.getPosY() / Cell.width};
+        return toCell(p.getPosX(), p.getPosY(), p.getMap());
+    }
+
+    private int[] toCell(int px, int py, Game game) {
+        return toCell(px, py, game.getMap());
+    }
+
+    private int[] toCell(int px, int py, iut.Map map) {
+        try {
+            int[] coords = map.getCoordonatesByPixel(px, py);
+            return new int[]{coords[0], coords[1]};
+        } catch (Exception e) {
+            return new int[]{0, 0};
+        }
     }
 
     private int[][] neighbors(int x, int y) {
