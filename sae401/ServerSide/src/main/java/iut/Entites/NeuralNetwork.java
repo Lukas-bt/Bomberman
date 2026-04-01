@@ -5,7 +5,7 @@ import java.util.Random;
 
 /**
  * Réseau de neurones pour un bot IA intelligent avec apprentissage génétique
- * Architecture : 6 capteurs → 5 neurones cachés → 5 sorties (4 directions + 1 bombe)
+ * Architecture : 6 capteurs → 5 neurones cachés → 5 sorties
  *
  * CAPTEURS (6):
  *   - sensorBombDistance: Distance à la bombe la plus proche
