@@ -2,6 +2,7 @@ package iut.clientside.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import iut.BotDifficulty;
 
 public class SoloGameConfig {
     public static final int MAX_BOTS = 3;
@@ -9,12 +10,6 @@ public class SoloGameConfig {
     public static final int MAX_PLAYER_LIVES = 3;
     public static final int MIN_DURATION_MINUTES = 2;
     public static final int MAX_DURATION_MINUTES = 20;
-
-    public enum BotDifficultyOption {
-        EASY,
-        MEDIUM,
-        HARD
-    }
 
     public enum BotTypeOption {
         SAFE,
@@ -30,19 +25,19 @@ public class SoloGameConfig {
     }
 
     public static class BotConfig {
-        private BotDifficultyOption difficulty;
+        private BotDifficulty difficulty;
         private BotTypeOption type;
 
-        public BotConfig(BotDifficultyOption difficulty, BotTypeOption type) {
+        public BotConfig(BotDifficulty difficulty, BotTypeOption type) {
             this.difficulty = difficulty;
             this.type = type;
         }
 
-        public BotDifficultyOption getDifficulty() {
+        public BotDifficulty getDifficulty() {
             return difficulty;
         }
 
-        public void setDifficulty(BotDifficultyOption difficulty) {
+        public void setDifficulty(BotDifficulty difficulty) {
             this.difficulty = difficulty;
         }
 
@@ -65,7 +60,7 @@ public class SoloGameConfig {
 
     private SoloGameConfig() {
         for (int i = 0; i < MAX_BOTS; i++) {
-            botConfigs.add(new BotConfig(BotDifficultyOption.MEDIUM, BotTypeOption.SAFE));
+            botConfigs.add(new BotConfig(BotDifficulty.MEDIUM, BotTypeOption.SAFE));
         }
     }
 

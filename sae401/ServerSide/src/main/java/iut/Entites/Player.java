@@ -2,6 +2,7 @@ package iut.Entites;
 
 import iut.Map;
 import iut.Content;
+import iut.BotDifficulty;
 
 
 public class Player {

@@ -4,10 +4,10 @@ import iut.Cell;
 import iut.Content;
 import iut.Game;
 import iut.Map;
+import iut.BotDifficulty;
 import iut.Entites.Player;
 import iut.Entites.Strategy;
 import iut.Entites.PlayerState;
-import iut.Entites.BotDifficulty;
 
 import java.util.Random;
 

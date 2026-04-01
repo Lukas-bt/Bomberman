@@ -1,4 +1,4 @@
-package iut.Entites;
+package iut;
 
 /**
  * Énumération des difficultés de bot
@@ -24,4 +24,3 @@ public enum BotDifficulty {
         this.aggressiveness = aggressiveness;
     }
 }
-

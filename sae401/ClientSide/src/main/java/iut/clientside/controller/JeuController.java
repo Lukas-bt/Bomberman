@@ -6,6 +6,14 @@ import iut.Direction;
 import iut.Map;
 import iut.PerfectMapFactory;
 import iut.PerfectMapWithBreakeableWallFactory;
+import iut.Game;
+import iut.BotDifficulty;
+import iut.Entites.Player;
+import iut.Entites.PlayerState;
+import iut.Entites.AI.AggressiveStrategy;
+import iut.Entites.AI.SafeStrategy;
+import iut.Entites.AI.StealerStrategy;
+import iut.Entites.AI.QLearningStrategy;
 import iut.clientside.model.PlayerConfig;
 import iut.clientside.model.SoloGameConfig;
 import iut.messages.BombExplodedMessage;
@@ -77,6 +85,11 @@ public abstract class JeuController {
     private int spawnCellX = 1;
     private int spawnCellY = 1;
 
+    // === Gestion des bots ===
+    private Game gameEngine;
+    private List<Player> bots;
+    private List<ImageView> botViews;
+
     @FXML
     public void initialize() {
         SoloGameConfig soloConfig = SoloGameConfig.getInstance();
@@ -88,6 +101,7 @@ public abstract class JeuController {
         chargerSprites();
         genererPlateauProcedural();
         creerJoueur();
+        creerBots();
         startMovementTimer();
         demarrerChrono();
     }
@@ -211,6 +225,82 @@ public abstract class JeuController {
         joueurView.setTranslateX(playerX);
         joueurView.setTranslateY(playerY);
         joueurView.toFront();
+    }
+
+    /**
+     * Crée les bots configurés dans SoloGameConfig
+     */
+    private void creerBots() {
+        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
+        bots = new ArrayList<>();
+        botViews = new ArrayList<>();
+        gameEngine = new Game(gameMap);
+
+        // Récupérer les configurations des bots
+        List<SoloGameConfig.BotConfig> botConfigs = soloConfig.getBotConfigs();
+        
+        int botId = 1; // Le joueur humain est l'ID 0
+        for (SoloGameConfig.BotConfig config : botConfigs) {
+            // Trouver une position de spawn valide pour le bot
+            int botSpawnX = spawnCellX + (botId % 3) * 3;
+            int botSpawnY = spawnCellY + (botId / 3) * 3;
+            
+            // Créer le joueur bot avec la stratégie correspondante
+            Player bot = new Player(botId, "Bot_" + botId, botSpawnX * TAILLE_TUILE, botSpawnY * TAILLE_TUILE, gameMap);
+            bot.setBotDifficulty(config.getDifficulty());
+            bot.setState(PlayerState.STOPPED);
+            
+            // Assigner la stratégie selon le type
+            assignBotStrategy(bot, config.getType());
+            
+            bots.add(bot);
+            gameEngine.addPlayer(bot);
+            
+            // Créer la vue du bot
+            ImageView botView = new ImageView();
+            botView.setFitWidth(TAILLE_TUILE);
+            botView.setFitHeight(TAILLE_TUILE);
+            
+            // Utiliser une couleur simple pour le bot (cercle coloré temporairement)
+            plateauGrid.add(botView, 0, 0);
+            botView.setTranslateX(botSpawnX * TAILLE_TUILE);
+            botView.setTranslateY(botSpawnY * TAILLE_TUILE);
+            botView.toFront();
+            
+            botViews.add(botView);
+            
+            botId++;
+        }
+    }
+
+    /**
+     * Assigne la stratégie d'IA au bot selon son type
+     */
+    private void assignBotStrategy(Player bot, SoloGameConfig.BotTypeOption type) {
+        switch (type) {
+            case AGGRESSIVE:
+                bot.setStrategy(new AggressiveStrategy());
+                break;
+            case SAFE:
+                bot.setStrategy(new SafeStrategy());
+                break;
+            case STEALER:
+                bot.setStrategy(new StealerStrategy());
+                break;
+            case Q_LEARNING:
+                bot.setStrategy(new QLearningStrategy());
+                break;
+            case RANDOM:
+                // Choisir une stratégie aléatoire
+                int random = (int)(Math.random() * 4);
+                switch (random) {
+                    case 0 -> bot.setStrategy(new AggressiveStrategy());
+                    case 1 -> bot.setStrategy(new SafeStrategy());
+                    case 2 -> bot.setStrategy(new StealerStrategy());
+                    case 3 -> bot.setStrategy(new QLearningStrategy());
+                }
+                break;
+        }
     }
 
     private void demarrerChrono() {
@@ -465,6 +555,7 @@ public abstract class JeuController {
             @Override
             public void handle(long now) {
                 updateMovement();
+                updateBots();
             }
         };
         movementTimer.start();
@@ -531,6 +622,33 @@ public abstract class JeuController {
             }
         }
         return null;
+    }
+
+    /**
+     * Met à jour les positions et actions des bots
+     */
+    private void updateBots() {
+        if (bots == null || bots.isEmpty() || gameEngine == null) {
+            return;
+        }
+
+        // Exécuter la stratégie de chaque bot
+        for (Player bot : bots) {
+            if (bot.getStrategy() != null && bot.getState() != PlayerState.DEAD) {
+                // Exécuter la stratégie du bot (décide mouvement et bombes)
+                bot.getStrategy().execute(bot, gameEngine);
+            }
+        }
+
+        // Mettre à jour les vues des bots
+        for (int i = 0; i < bots.size() && i < botViews.size(); i++) {
+            Player bot = bots.get(i);
+            ImageView botView = botViews.get(i);
+            
+            // Mettre à jour la position visuelle du bot
+            botView.setTranslateX(bot.getPosX());
+            botView.setTranslateY(bot.getPosY());
+        }
     }
 
     private void updateMovement() {
