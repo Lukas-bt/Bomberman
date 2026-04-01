@@ -35,7 +35,7 @@ public class AggressiveStrategy implements Strategy {
             return;
         }
 
-        boolean inBombDanger = isInBombDanger(player, game.getBombs(), difficulty);
+        boolean inBombDanger = isInBombDanger(player, game.getBombs(), difficulty, game);
         if (inBombDanger) {
             String escapeDir = findEscapeDirection(player, game);
             if (escapeDir != null) {
@@ -68,7 +68,7 @@ public class AggressiveStrategy implements Strategy {
             return;
         }
 
-        if (shouldPlaceBombToKill(player, target, game) || shouldPlaceBombToOpenPath(player, target, game)) {
+        if (shouldPlaceBombToKill(player, target, game) || shouldPlaceBombToOpenPath(player, target, game) || shouldPressureTarget(player, target, game)) {
             if (hasEscapeAfterBomb(player, game)) {
                 player.setWantsToPutBomb(true);
             }
@@ -79,12 +79,18 @@ public class AggressiveStrategy implements Strategy {
         Player nearest = null;
         int best = Integer.MAX_VALUE;
         int[] meCell = toCell(me);
+        if (meCell == null) {
+            return null;
+        }
 
         for (Player other : game.getPlayers()) {
             if (other == me || other.getState() == PlayerState.DEAD) {
                 continue;
             }
             int[] oc = toCell(other);
+            if (oc == null) {
+                continue;
+            }
             int d = manhattan(meCell, oc);
             if (d < best) {
                 best = d;
@@ -97,6 +103,9 @@ public class AggressiveStrategy implements Strategy {
     private boolean shouldPlaceBombToKill(Player me, Player target, Game game) {
         int[] meCell = toCell(me);
         int[] tgCell = toCell(target);
+        if (meCell == null || tgCell == null) {
+            return false;
+        }
         int radius = 1;
 
         if (meCell[0] == tgCell[0]) {
@@ -127,8 +136,27 @@ public class AggressiveStrategy implements Strategy {
         return isBreakable(c.getContent()) && manhattan(start, next) == 1;
     }
 
+    private boolean shouldPressureTarget(Player me, Player target, Game game) {
+        int[] meCell = toCell(me);
+        int[] tgCell = toCell(target);
+        if (meCell == null || tgCell == null) {
+            return false;
+        }
+
+        int dist = manhattan(meCell, tgCell);
+        if (dist > 4) {
+            return false;
+        }
+
+        // Si on est proche et dans un couloir (même axe), on force plus facilement la bombe.
+        return meCell[0] == tgCell[0] || meCell[1] == tgCell[1];
+    }
+
     private boolean hasEscapeAfterBomb(Player me, Game game) {
         int[] start = toCell(me);
+        if (start == null) {
+            return false;
+        }
         boolean[][] visited = new boolean[height(game)][width(game)];
         Deque<int[]> q = new ArrayDeque<>();
         q.add(start);
@@ -156,6 +184,9 @@ public class AggressiveStrategy implements Strategy {
 
     private String findEscapeDirection(Player me, Game game) {
         int[] start = toCell(me);
+        if (start == null) {
+            return null;
+        }
         String bestDir = null;
         int bestScore = Integer.MIN_VALUE;
 
@@ -164,7 +195,7 @@ public class AggressiveStrategy implements Strategy {
                 continue;
             }
 
-            int score = minBombDistance(n[0], n[1], game.getBombs()) * 10;
+            int score = minBombDistance(n[0], n[1], game.getBombs(), game) * 10;
             if (isThreatenedByPlayers(n[0], n[1], me, game)) {
                 score -= 20;
             }
@@ -177,10 +208,13 @@ public class AggressiveStrategy implements Strategy {
         return bestDir;
     }
 
-    private boolean isInBombDanger(Player me, ArrayList<Bomb> bombs, BotDifficulty difficulty) {
+    private boolean isInBombDanger(Player me, ArrayList<Bomb> bombs, BotDifficulty difficulty, Game game) {
         int[] meCell = toCell(me);
         for (Bomb b : bombs) {
             int[] bc = toCell(b.getPosX(), b.getPosY(), game);
+            if (bc == null) {
+                continue;
+            }
             int bx = bc[0];
             int by = bc[1];
             int r = Math.max(1, difficulty.dangerRadius / 2);
@@ -198,6 +232,9 @@ public class AggressiveStrategy implements Strategy {
     private ArrayList<int[]> shortestPath(Player me, Player target, Game game, boolean allowBreakableAsPassable) {
         int[] start = toCell(me);
         int[] goal = toCell(target);
+        if (start == null || goal == null) {
+            return null;
+        }
         int w = width(game);
         int h = height(game);
 
@@ -289,23 +326,29 @@ public class AggressiveStrategy implements Strategy {
                 continue;
             }
             int[] pc = toCell(p);
+            if (pc == null) {
+                continue;
+            }
             min = Math.min(min, Math.abs(pc[0] - x) + Math.abs(pc[1] - y));
         }
         return min <= 2;
     }
 
-    private int minBombDistance(int x, int y, ArrayList<Bomb> bombs) {
+    private int minBombDistance(int x, int y, ArrayList<Bomb> bombs, Game game) {
         if (bombs == null || bombs.isEmpty()) {
             return 99;
         }
         int best = Integer.MAX_VALUE;
         for (Bomb b : bombs) {
             int[] bc = toCell(b.getPosX(), b.getPosY(), game);
+            if (bc == null) {
+                continue;
+            }
             int bx = bc[0];
             int by = bc[1];
             best = Math.min(best, Math.abs(bx - x) + Math.abs(by - y));
         }
-        return best;
+        return best == Integer.MAX_VALUE ? 99 : best;
     }
 
     private boolean isWalkableForBot(Game game, int x, int y) {
@@ -325,11 +368,19 @@ public class AggressiveStrategy implements Strategy {
     }
 
     private int[] toCell(Player p) {
-        return toCell(p.getPosX(), p.getPosY(), p.getMap());
+        int[] c = toCell(p.getPosX(), p.getPosY(), p.getMap());
+        if (c != null) {
+            return c;
+        }
+        return fallbackCellFromMapCenter(p.getMap());
     }
 
     private int[] toCell(int px, int py, Game game) {
-        return toCell(px, py, game.getMap());
+        int[] c = toCell(px, py, game.getMap());
+        if (c != null) {
+            return c;
+        }
+        return fallbackCellFromMapCenter(game.getMap());
     }
 
     private int[] toCell(int px, int py, iut.Map map) {
@@ -337,8 +388,17 @@ public class AggressiveStrategy implements Strategy {
             int[] coords = map.getCoordonatesByPixel(px, py);
             return new int[]{coords[0], coords[1]};
         } catch (Exception e) {
-            return new int[]{0, 0};
+            return null;
         }
+    }
+
+    private int[] fallbackCellFromMapCenter(iut.Map map) {
+        int h = map.getMap().size();
+        int w = map.getMap().isEmpty() ? 0 : map.getMap().get(0).size();
+        if (w <= 0 || h <= 0) {
+            return new int[]{1, 1};
+        }
+        return new int[]{Math.max(1, w / 2), Math.max(1, h / 2)};
     }
 
     private int[][] neighbors(int x, int y) {

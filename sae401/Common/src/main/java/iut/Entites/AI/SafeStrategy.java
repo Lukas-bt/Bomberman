@@ -181,6 +181,9 @@ public class SafeStrategy implements Strategy {
                 continue;
             }
             int[] pc = toCell(p);
+            if (pc == null) {
+                continue;
+            }
             best = Math.min(best, Math.abs(pc[0] - x) + Math.abs(pc[1] - y));
         }
         return best == Integer.MAX_VALUE ? 20 : best;
@@ -246,11 +249,19 @@ public class SafeStrategy implements Strategy {
     }
 
     private int[] toCell(Player p) {
-        return toCell(p.getPosX(), p.getPosY(), p.getMap());
+        int[] c = toCell(p.getPosX(), p.getPosY(), p.getMap());
+        if (c != null) {
+            return c;
+        }
+        return fallbackCellFromMapCenter(p.getMap());
     }
 
     private int[] toCell(int px, int py, Game game) {
-        return toCell(px, py, game.getMap());
+        int[] c = toCell(px, py, game.getMap());
+        if (c != null) {
+            return c;
+        }
+        return fallbackCellFromMapCenter(game.getMap());
     }
 
     private int[] toCell(int px, int py, iut.Map map) {
@@ -258,8 +269,17 @@ public class SafeStrategy implements Strategy {
             int[] coords = map.getCoordonatesByPixel(px, py);
             return new int[]{coords[0], coords[1]};
         } catch (Exception e) {
-            return new int[]{0, 0};
+            return null;
         }
+    }
+
+    private int[] fallbackCellFromMapCenter(iut.Map map) {
+        int h = map.getMap().size();
+        int w = map.getMap().isEmpty() ? 0 : map.getMap().get(0).size();
+        if (w <= 0 || h <= 0) {
+            return new int[]{1, 1};
+        }
+        return new int[]{Math.max(1, w / 2), Math.max(1, h / 2)};
     }
 
     private int[][] neighbors(int x, int y) {
