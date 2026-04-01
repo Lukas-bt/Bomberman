@@ -46,10 +46,12 @@ final class BotGridUtils {
     }
 
     static boolean isCentered(Player player, int[] cell) {
-        int centerX = cell[0] * cellWidth() + (cellWidth() / 2);
-        int centerY = cell[1] * cellHeight() + (cellHeight() / 2);
-        return Math.abs(player.getPosX() - centerX) <= CENTER_TOLERANCE_PIXELS
-            && Math.abs(player.getPosY() - centerY) <= CENTER_TOLERANCE_PIXELS;
+        int w = cellWidth();
+        int h = cellHeight();
+        int expectedX = cell[0] * w;
+        int expectedY = cell[1] * h;
+        return Math.abs(player.getPosX() - expectedX) <= CENTER_TOLERANCE_PIXELS
+            && Math.abs(player.getPosY() - expectedY) <= CENTER_TOLERANCE_PIXELS;
     }
 
     static boolean inBounds(ArrayList<ArrayList<Cell>> map, int x, int y) {

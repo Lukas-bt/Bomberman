@@ -95,6 +95,7 @@ public abstract class JeuController {
     private List<Integer> botStrategyCounters; // Compteur pour exécuter stratégie moins souvent
     private Set<Integer> deadBotIndices = new HashSet<>(); // Indices des bots morts
     private java.util.Map<iut.Entites.Bomb, ImageView> activeBombViews = new java.util.HashMap<>(); // Suivi des bombes visuelles
+    private java.util.Map<iut.Entites.Bomb, Player> activeBombOwners = new java.util.HashMap<>(); // Propriétaires des bombes
 
     @FXML
     public void initialize() {
@@ -324,6 +325,8 @@ public abstract class JeuController {
             // Créer le joueur bot avec la stratégie correspondante
             Player bot = new Player(botId, "Bot_" + botId, botPixelX, botPixelY, gameMap);
             bot.setBotDifficulty(config.getDifficulty());
+            bot.setStockBombeMax(2);
+            bot.setStockBombe(2);
             bot.setState(PlayerState.STOPPED);
             
             // Assigner la stratégie selon le type
@@ -484,9 +487,15 @@ public abstract class JeuController {
      * Gère l'explosion d'une bombe de bot
      */
     private void exploserBombeBot(Bomb bomb, int bombX, int bombY, ImageView bombeView) {
+        Player owner = activeBombOwners.get(bomb);
+
         plateauGrid.getChildren().remove(bombeView);
         activeBombViews.remove(bomb);
+        activeBombOwners.remove(bomb);
         gameEngine.getBombs().remove(bomb);
+        if (owner != null && owner.getStockBombe() < owner.getStockBombeMax()) {
+            owner.setStockBombe(owner.getStockBombe() + 1);
+        }
         
         List<ImageView> explosionViews = new ArrayList<>();
         List<GridPosition> fireCells = new ArrayList<>();
@@ -895,6 +904,7 @@ public abstract class JeuController {
                             if (bomb != null) {
                                 // Ajouter la bombe au moteur de jeu
                                 gameEngine.getBombs().add(bomb);
+                                activeBombOwners.put(bomb, bot);
                                 // Afficher visuellement la bombe
                                 afficherBombeBot(bomb);
                             }
