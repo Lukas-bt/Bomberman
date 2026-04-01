@@ -9,6 +9,7 @@ import iut.PerfectMapWithBreakeableWallFactory;
 import iut.Game;
 import iut.Entites.Player;
 import iut.Entites.PlayerState;
+import iut.Entites.Bomb;
 import iut.Entites.AI.AggressiveStrategy;
 import iut.Entites.AI.SafeStrategy;
 import iut.Entites.AI.StealerStrategy;
@@ -93,6 +94,7 @@ public abstract class JeuController {
     private List<AnimationJoueur> botAnimations;
     private List<Integer> botStrategyCounters; // Compteur pour exécuter stratégie moins souvent
     private Set<Integer> deadBotIndices = new HashSet<>(); // Indices des bots morts
+    private java.util.Map<iut.Entites.Bomb, ImageView> activeBombViews = new java.util.HashMap<>(); // Suivi des bombes visuelles
 
     @FXML
     public void initialize() {
@@ -446,6 +448,140 @@ public abstract class JeuController {
 
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
+    
+    /**
+     * Affiche visuellement une bombe posée par un bot
+     */
+    private void afficherBombeBot(Bomb bomb) {
+        if (activeBombViews.containsKey(bomb)) {
+            return; // Déjà affichée
+        }
+        
+        int bombX = bomb.getPosX() / TAILLE_TUILE;
+        int bombY = bomb.getPosY() / TAILLE_TUILE;
+        
+        ImageView bombeView = new ImageView();
+        bombeView.setFitWidth(TAILLE_TUILE);
+        bombeView.setFitHeight(TAILLE_TUILE);
+        
+        plateauGrid.add(bombeView, bombX, bombY);
+        bombeView.toFront();
+        
+        String folder = "/iut/clientside/output/bomb/";
+        AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
+        anim.play();
+        
+        activeBombViews.put(bomb, bombeView);
+        
+        // Programmer l'explosion (2 secondes)
+        Timeline explosionTimeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+            exploserBombeBot(bomb, bombX, bombY, bombeView);
+        }));
+        explosionTimeline.play();
+    }
+    
+    /**
+     * Gère l'explosion d'une bombe de bot
+     */
+    private void exploserBombeBot(Bomb bomb, int bombX, int bombY, ImageView bombeView) {
+        plateauGrid.getChildren().remove(bombeView);
+        activeBombViews.remove(bomb);
+        gameEngine.getBombs().remove(bomb);
+        
+        List<ImageView> explosionViews = new ArrayList<>();
+        List<GridPosition> fireCells = new ArrayList<>();
+        
+        int radius = bomb.getRadius();
+        
+        // Explosion en croix selon le rayon de la bombe
+        for (int i = -radius; i <= radius; i++) {
+            // Horizontal
+            int x = bombX + i;
+            int y = bombY;
+            if (x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
+                Content cellContent = gameMap.getMap().get(y).get(x).getContent();
+                if (cellContent != Content.WALL) {
+                    fireCells.add(new GridPosition(x, y));
+                    if (cellContent == Content.BREAKABLE_WALL) {
+                        gameMap.getMap().get(y).get(x).setContent(Content.EMPTY);
+                        Node node = getNodeAt(x, y);
+                        if (node instanceof ImageView) {
+                            ((ImageView) node).setImage(imgSolHerbe);
+                        }
+                    }
+                    
+                    ImageView explosionView = new ImageView();
+                    explosionView.setFitWidth(TAILLE_TUILE);
+                    explosionView.setFitHeight(TAILLE_TUILE);
+                    plateauGrid.add(explosionView, x, y);
+                    explosionViews.add(explosionView);
+                    
+                    AnimationClient animExp = new AnimationClient(explosionView, "/iut/clientside/output/explosions/", "explosion_0_", 14);
+                    animExp.play();
+                }
+            }
+            
+            // Vertical
+            x = bombX;
+            y = bombY + i;
+            if (i != 0 && x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
+                Content cellContent = gameMap.getMap().get(y).get(x).getContent();
+                if (cellContent != Content.WALL) {
+                    fireCells.add(new GridPosition(x, y));
+                    if (cellContent == Content.BREAKABLE_WALL) {
+                        gameMap.getMap().get(y).get(x).setContent(Content.EMPTY);
+                        Node node = getNodeAt(x, y);
+                        if (node instanceof ImageView) {
+                            ((ImageView) node).setImage(imgSolHerbe);
+                        }
+                    }
+                    
+                    ImageView explosionView = new ImageView();
+                    explosionView.setFitWidth(TAILLE_TUILE);
+                    explosionView.setFitHeight(TAILLE_TUILE);
+                    plateauGrid.add(explosionView, x, y);
+                    explosionViews.add(explosionView);
+                    
+                    AnimationClient animExp = new AnimationClient(explosionView, "/iut/clientside/output/explosions/", "explosion_0_", 14);
+                    animExp.play();
+                }
+            }
+        }
+        
+        checkPlayerCollision(fireCells);
+        checkBotCollision(fireCells);
+        
+        Timeline clearExplosionTimeline = new Timeline(new KeyFrame(Duration.seconds(0.5), e -> {
+            for (ImageView explosionView : explosionViews) {
+                plateauGrid.getChildren().remove(explosionView);
+            }
+        }));
+        clearExplosionTimeline.play();
+    }
+    
+    /**
+     * Vérifie si des bots sont touchés par l'explosion
+     */
+    private void checkBotCollision(List<GridPosition> fireCells) {
+        if (bots == null) return;
+        
+        for (int i = 0; i < bots.size(); i++) {
+            Player bot = bots.get(i);
+            if (bot.getState() == PlayerState.DEAD) continue;
+            
+            int botCellX = bot.getPosX() / TAILLE_TUILE;
+            int botCellY = bot.getPosY() / TAILLE_TUILE;
+            
+            for (GridPosition fire : fireCells) {
+                if (fire.x() == botCellX && fire.y() == botCellY) {
+                    bot.setState(PlayerState.DEAD);
+                    deadBotIndices.add(i);
+                    System.out.println("Bot " + i + " touché par explosion !");
+                    break;
+                }
+            }
+        }
+    }
 
     private void exploserBombe(int bombX, int bombY, ImageView bombeView) {
         plateauGrid.getChildren().remove(bombeView);
@@ -759,8 +895,8 @@ public abstract class JeuController {
                                 if (bomb != null) {
                                     // Ajouter la bombe au moteur de jeu
                                     gameEngine.getBombs().add(bomb);
-                                    // Ajouter la représentation visuelle de la bombe
-                                    poserBombeGraphique(bomb);
+                                    // Afficher visuellement la bombe
+                                    afficherBombeBot(bomb);
                                 }
                                 // Réinitialiser le flag
                                 bot.setWantsToPutBomb(false);
