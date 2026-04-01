@@ -5,6 +5,8 @@ public class OnlineGameConfig {
 
     private long mapSeed;
     private boolean withBreakableWalls;
+    private int spawnCellX;
+    private int spawnCellY;
 
     private OnlineGameConfig() {
     }
@@ -30,5 +32,21 @@ public class OnlineGameConfig {
 
     public void setWithBreakableWalls(boolean withBreakableWalls) {
         this.withBreakableWalls = withBreakableWalls;
+    }
+
+    public int getSpawnCellX() {
+        return spawnCellX;
+    }
+
+    public void setSpawnCellX(int spawnCellX) {
+        this.spawnCellX = spawnCellX;
+    }
+
+    public int getSpawnCellY() {
+        return spawnCellY;
+    }
+
+    public void setSpawnCellY(int spawnCellY) {
+        this.spawnCellY = spawnCellY;
     }
 }

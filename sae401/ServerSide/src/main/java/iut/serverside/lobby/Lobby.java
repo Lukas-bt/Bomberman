@@ -7,7 +7,7 @@ import iut.messages.GameStartMessage;
 import iut.serverside.ClientHandler;
 import iut.messages.ChatMessage;
 import iut.messages.Message;
-
+import iut.messages.GridPosition;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -137,14 +137,16 @@ public class Lobby {
     }
 
     private synchronized void startGame(int localVersion) {
-        if (!isCountdownStillValid(localVersion)) return;
+        if (!isCountdownStillValid(localVersion)) {
+            return;
+        }
+
         currentState = State.RUNNING;
 
         long mapSeed = System.currentTimeMillis();
         boolean withBreakableWalls = true;
 
         iut.Map map;
-
         if (withBreakableWalls) {
             PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
             map = factory.createMap(6, 7);
@@ -159,12 +161,51 @@ public class Lobby {
         game = new Game(map);
         game.setOnBombExploded(this::broadcast);
 
-        // TODO : ajouter les joueurs à la game
+        // TODO : ajouter les joueurs à la game plus tard si besoin
+
+        synchronized (players) {
+            int playerCount = players.size();
+
+            for (int i = 0; i < playerCount; i++) {
+                ClientHandler player = players.get(i);
+                GridPosition spawn = getSpawnForPlayerIndex(i, playerCount);
+
+                player.send(new GameStartMessage(
+                        name,
+                        mapSeed,
+                        withBreakableWalls,
+                        spawn.getX(),
+                        spawn.getY()
+                ));
+            }
+        }
 
         new Thread(() -> game.start()).start();
 
-        broadcast(new GameStartMessage(name, mapSeed, withBreakableWalls));
-        System.out.println("Partie lancée dans le lobby " + name + " avec seed " + mapSeed);
+        System.out.println("Partie lancée dans le lobby " + name + " avec spawns personnalisés.");
+    }
+
+    private GridPosition getSpawnForPlayerIndex(int index, int playerCount) {
+        return switch (playerCount) {
+            case 2 -> switch (index) {
+                case 0 -> new GridPosition(1, 1);     // haut-gauche
+                case 1 -> new GridPosition(13, 11);   // bas-droit
+                default -> new GridPosition(1, 1);
+            };
+            case 3 -> switch (index) {
+                case 0 -> new GridPosition(1, 1);     // haut-gauche
+                case 1 -> new GridPosition(13, 11);   // bas-droit
+                case 2 -> new GridPosition(13, 1);    // haut-droit
+                default -> new GridPosition(1, 1);
+            };
+            default -> switch (index) {
+                case 0 -> new GridPosition(1, 1);     // haut-gauche
+                case 1 -> new GridPosition(13, 11);   // bas-droit
+                case 2 -> new GridPosition(13, 1);    // haut-droit
+                case 3 -> new GridPosition(1, 11);    // bas-gauche
+                default -> new GridPosition(1, 1);
+            };
+        };
     }
 
     private void cancelCountdown() {

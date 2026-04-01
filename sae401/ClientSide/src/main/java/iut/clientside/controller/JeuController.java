@@ -20,6 +20,7 @@ import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.geometry.Pos;
+import javafx.scene.layout.Region;
 import java.net.URL;
 
 import iut.Content;
@@ -88,6 +89,16 @@ public class JeuController {
     }
 
     private void genererPlateauProcedural() {
+        plateauGrid.getChildren().clear();
+
+        double mapWidth = NB_COLONNES * TAILLE_TUILE;
+        double mapHeight = NB_LIGNES * TAILLE_TUILE;
+
+        plateauGrid.setMinSize(mapWidth, mapHeight);
+        plateauGrid.setPrefSize(mapWidth, mapHeight);
+        plateauGrid.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        plateauGrid.setAlignment(Pos.TOP_LEFT);
+
         boolean online = this instanceof JeuOnlineController;
 
         boolean withBreakableWalls;
@@ -139,9 +150,22 @@ public class JeuController {
 
 
     private void findValidSpawnPosition() {
+        if (this instanceof JeuOnlineController) {
+            OnlineGameConfig onlineConfig = OnlineGameConfig.getInstance();
+
+            if (onlineConfig.getSpawnCellX() > 0 && onlineConfig.getSpawnCellY() > 0) {
+                spawnCellX = onlineConfig.getSpawnCellX();
+                spawnCellY = onlineConfig.getSpawnCellY();
+                playerX = spawnCellX * TAILLE_TUILE;
+                playerY = spawnCellY * TAILLE_TUILE;
+                return;
+            }
+        }
+
         if (gameMap != null) {
             var mapData = gameMap.getMap();
             boolean found = false;
+
             for (int y = 1; y < mapData.size() - 1 && y < NB_LIGNES; y++) {
                 var row = mapData.get(y);
                 for (int x = 1; x < row.size() - 1 && x < NB_COLONNES; x++) {
@@ -157,23 +181,7 @@ public class JeuController {
                 }
                 if (found) break;
             }
-            if (!found) {
-                for (int y = 1; y < mapData.size() - 1 && y < NB_LIGNES; y++) {
-                    var row = mapData.get(y);
-                    for (int x = 1; x < row.size() - 1 && x < NB_COLONNES; x++) {
-                        Cell cell = row.get(x);
-                        if (cell.getContent() == Content.EMPTY) {
-                            spawnCellX = x;
-                            spawnCellY = y;
-                            playerX = x * TAILLE_TUILE;
-                            playerY = y * TAILLE_TUILE;
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (found) break;
-                }
-            }
+
             if (!found) {
                 spawnCellX = NB_COLONNES / 2;
                 spawnCellY = NB_LIGNES / 2;
@@ -182,6 +190,7 @@ public class JeuController {
             }
             return;
         }
+
         spawnCellX = NB_COLONNES / 2;
         spawnCellY = NB_LIGNES / 2;
         playerX = spawnCellX * TAILLE_TUILE;

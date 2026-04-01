@@ -146,8 +146,13 @@ public class WaitingRoomController implements NetworkObserver {
                     break;
                 case GAME_START:
                     GameStartMessage startMsg = (GameStartMessage) message;
-                    OnlineGameConfig.getInstance().setMapSeed(startMsg.getMapSeed());
-                    OnlineGameConfig.getInstance().setWithBreakableWalls(startMsg.isWithBreakableWalls());
+
+                    OnlineGameConfig onlineConfig = OnlineGameConfig.getInstance();
+                    onlineConfig.setMapSeed(startMsg.getMapSeed());
+                    onlineConfig.setWithBreakableWalls(startMsg.isWithBreakableWalls());
+                    onlineConfig.setSpawnCellX(startMsg.getSpawnCellX());
+                    onlineConfig.setSpawnCellY(startMsg.getSpawnCellY());
+
                     changerDeScene("/iut/clientside/jeuOnlineView.fxml");
                     break;
                 default:
