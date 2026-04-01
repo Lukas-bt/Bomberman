@@ -45,8 +45,9 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-
+import java.util.Set;
 
 public abstract class JeuController {
 
@@ -91,6 +92,7 @@ public abstract class JeuController {
     private List<ImageView> botViews;
     private List<AnimationJoueur> botAnimations;
     private List<Integer> botStrategyCounters; // Compteur pour exécuter stratégie moins souvent
+    private Set<Integer> deadBotIndices = new HashSet<>(); // Indices des bots morts
 
     @FXML
     public void initialize() {
@@ -530,11 +532,8 @@ public abstract class JeuController {
                             // Mettre à jour l'état du bot si mort
                             if (bot.getHealth() <= 0) {
                                 bot.setState(PlayerState.DEAD);
-                                // L'animer s'il meurt
-                                if (i < botAnimations.size()) {
-                                    AnimationJoueur botAnim = botAnimations.get(i);
-                                    botAnim.changerEtat("DEAD");
-                                }
+                                lancerAnimationMortBot(i);
+                                verifierVictoire();
                             }
                             break;
                         }
@@ -834,10 +833,10 @@ public abstract class JeuController {
             
             // Vérifier si le bot est mort
             if (bot.getState() == PlayerState.DEAD) {
-                // Animer la mort du bot
-                botAnim.changerEtat("DEAD");
-                // Optionnel : enlever la vue après l'animation
-                botView.setOpacity(0.5); // Rendre semi-transparent pour indiquer qu'il est mort
+                // Bot mort, ne rien faire (sera supprimé du plateau après l'animation)
+                if (!deadBotIndices.contains(i)) {
+                    lancerAnimationMortBot(i);
+                }
             } else {
                 // Mettre à jour la position visuelle du bot
                 botView.setTranslateX(bot.getPosX());
@@ -857,6 +856,104 @@ public abstract class JeuController {
                 }
             }
         }
+    }
+
+    /**
+     * Lance l'animation de mort d'un bot et le supprime du plateau
+     */
+    private void lancerAnimationMortBot(int botIndex) {
+        if (botIndex < 0 || botIndex >= bots.size() || botIndex >= botAnimations.size() || botIndex >= botViews.size()) {
+            return;
+        }
+        
+        deadBotIndices.add(botIndex);
+        AnimationJoueur botAnim = botAnimations.get(botIndex);
+        ImageView botView = botViews.get(botIndex);
+        
+        // Jouer l'animation de mort
+        botAnim.changerEtat("DEAD");
+        
+        // Après 1 seconde, enlever le bot du plateau
+        Timeline removeBotTimeline = new Timeline(new KeyFrame(Duration.seconds(1.0), e -> {
+            plateauGrid.getChildren().remove(botView);
+        }));
+        removeBotTimeline.play();
+    }
+    
+    /**
+     * Vérifie si le joueur est le dernier en vie = Victoire !
+     */
+    private void verifierVictoire() {
+        if (bots == null || bots.isEmpty()) {
+            return;
+        }
+        
+        // Compter les bots vivants
+        long botsVivants = bots.stream()
+            .filter(bot -> bot.getState() != PlayerState.DEAD)
+            .count();
+        
+        // Si aucun bot vivant et joueur vivant = Victoire !
+        if (botsVivants == 0 && playerLives > 0) {
+            lancerSequenceVictoire();
+        }
+    }
+    
+    /**
+     * Lance la séquence de victoire quand tous les bots sont morts
+     */
+    private void lancerSequenceVictoire() {
+        if (endScreenDisplayed) {
+            return;
+        }
+        
+        if (movementTimer != null) {
+            movementTimer.stop();
+        }
+        if (chrono != null) {
+            chrono.stop();
+        }
+        
+        endScreenDisplayed = true;
+        
+        // Afficher un message de victoire après 2 secondes
+        Timeline victoryTimeline = new Timeline(new KeyFrame(Duration.seconds(2.0), e -> {
+            afficherEcranVictoire();
+        }));
+        victoryTimeline.play();
+    }
+    
+    /**
+     * Affiche l'écran de victoire
+     */
+    private void afficherEcranVictoire() {
+        Scene scene = plateauGrid.getScene();
+        if (scene == null) {
+            return;
+        }
+
+        Parent root = scene.getRoot();
+        if (!(root instanceof Pane paneRoot)) {
+            return;
+        }
+
+        // Créer une pane pour l'écran de victoire
+        Pane victoryPane = new Pane();
+        victoryPane.setManaged(false);
+        victoryPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+        victoryPane.setPrefSize(scene.getWidth(), scene.getHeight());
+        victoryPane.setMinSize(scene.getWidth(), scene.getHeight());
+        victoryPane.setMaxSize(scene.getWidth(), scene.getHeight());
+        
+        // Label de victoire
+        Label victoryLabel = new Label("VICTOIRE !");
+        victoryLabel.setStyle("-fx-font-size: 48px; -fx-text-fill: gold; -fx-font-weight: bold;");
+        victoryLabel.setPrefWidth(scene.getWidth());
+        victoryLabel.setStyle(victoryLabel.getStyle() + "-fx-text-alignment: center;");
+        victoryLabel.setTranslateY(scene.getHeight() / 2 - 50);
+        
+        victoryPane.getChildren().add(victoryLabel);
+        paneRoot.getChildren().add(victoryPane);
     }
 
     private void updateMovement() {
