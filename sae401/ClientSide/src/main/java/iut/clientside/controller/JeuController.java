@@ -978,8 +978,20 @@ public abstract class JeuController {
                 chrono.stop();
             }
             
-            // Charger la scène du menu
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/hello-view.fxml"));
+            // Charger la scène du menu avec gestion d'erreur
+            FXMLLoader loader = new FXMLLoader();
+            URL resource = getClass().getResource("/iut/clientside/helloView.fxml");
+            
+            if (resource == null) {
+                System.err.println("FXML non trouvé: /iut/clientside/helloView.fxml");
+                // Charger simplement une scène vide comme fallback
+                Scene emptyScene = new Scene(new Pane(), 800, 600);
+                Stage stage = (Stage) plateauGrid.getScene().getWindow();
+                stage.setScene(emptyScene);
+                return;
+            }
+            
+            loader.setLocation(resource);
             Parent menuRoot = loader.load();
             Scene menuScene = new Scene(menuRoot);
             
@@ -988,6 +1000,7 @@ public abstract class JeuController {
             stage.setScene(menuScene);
         } catch (IOException e) {
             System.err.println("Erreur lors du retour au menu: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
