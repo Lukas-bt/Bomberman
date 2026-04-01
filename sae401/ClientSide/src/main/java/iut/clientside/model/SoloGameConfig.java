@@ -71,6 +71,10 @@ public class SoloGameConfig {
         return instance;
     }
 
+    public static void resetInstance() {
+        instance = null;
+    }
+
     public int getBotCount() {
         return botCount;
     }

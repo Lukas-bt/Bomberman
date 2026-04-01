@@ -184,6 +184,9 @@ public class HelloController {
 
     @FXML
     protected void openSoloConfig() {
+        // Réinitialiser la configuration si on revient à la config
+        SoloGameConfig.resetInstance();
+        
         initSoloUiIfNeeded();
 
         if (soloConfigPanel.isVisible()) {
