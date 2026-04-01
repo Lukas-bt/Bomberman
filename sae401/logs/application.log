@@ -54,6 +54,7 @@
 [2026-03-31 11:53:32] [ERROR] [Client] Erreur de connexion ou de réception
 [2026-03-31 11:53:32] [INFO] [Serveur] Client #4 déconnecté
 [2026-03-31 11:53:32] [INFO] [Client] Déconnecté du serveur
+<<<<<<< HEAD
 [2026-03-31 13:28:23] [INFO] [#1] Client déconnecté ou erreur de flux.
 [2026-03-31 13:28:23] [INFO] [Serveur] Client #1 déconnecté
 [2026-03-31 13:28:31] [INFO] [Serveur] Démarrage du serveur...
@@ -63,3 +64,402 @@
 [2026-03-31 13:32:30] [INFO] [Serveur] Client #1 déconnecté
 [2026-03-31 13:32:33] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
 [2026-03-31 13:32:33] [INFO] [Serveur] Client #2 créé
+=======
+[2026-03-31 12:35:15] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 12:49:35] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 12:54:32] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 12:54:33] [INFO] [Serveur] Client #1 créé
+[2026-03-31 12:57:03] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 12:57:03] [INFO] [Serveur] Client #2 créé
+[2026-03-31 12:57:03] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:05:31] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-03-31 13:05:31] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-03-31 13:05:31] [INFO] [Serveur] Client #2 déconnecté
+[2026-03-31 13:05:31] [INFO] [Serveur] Client #1 déconnecté
+[2026-03-31 13:05:36] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:05:36] [INFO] [Serveur] Client #3 créé
+[2026-03-31 13:05:38] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:05:38] [INFO] [Serveur] Client #4 créé
+[2026-03-31 13:05:38] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:16:58] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 13:17:10] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:17:11] [INFO] [Serveur] Client #1 créé
+[2026-03-31 13:17:13] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:17:13] [INFO] [Serveur] Client #2 créé
+[2026-03-31 13:17:14] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:17:38] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-03-31 13:17:38] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 13:17:38] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 13:17:38] [INFO] [Serveur] Client #2 déconnecté
+[2026-03-31 13:17:38] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 13:17:39] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:17:39] [INFO] [Serveur] Client #3 créé
+[2026-03-31 13:17:39] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:41:25] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 13:41:39] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:41:39] [INFO] [Serveur] Client #1 créé
+[2026-03-31 13:41:42] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:41:42] [INFO] [Serveur] Client #2 créé
+[2026-03-31 13:41:43] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:41:51] [INFO] [#2] A créé le salon : entre copain
+[2026-03-31 13:42:17] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-03-31 13:42:17] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-03-31 13:42:17] [INFO] [Serveur] Client #2 déconnecté
+[2026-03-31 13:42:17] [INFO] [Serveur] Client #1 déconnecté
+[2026-03-31 13:42:20] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:42:20] [INFO] [Serveur] Client #3 créé
+[2026-03-31 13:42:21] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:42:21] [INFO] [Serveur] Client #4 créé
+[2026-03-31 13:42:22] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:42:31] [INFO] [#4] A créé le salon : dazda
+[2026-03-31 13:44:33] [INFO] [#4] Client déconnecté ou erreur de flux.
+[2026-03-31 13:44:33] [INFO] [#3] Client déconnecté ou erreur de flux.
+[2026-03-31 13:44:33] [INFO] [Serveur] Client #4 déconnecté
+[2026-03-31 13:44:33] [INFO] [Serveur] Client #3 déconnecté
+[2026-03-31 13:44:36] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:44:36] [INFO] [Serveur] Client #5 créé
+[2026-03-31 13:44:54] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:44:54] [INFO] [Serveur] Client #6 créé
+[2026-03-31 13:44:55] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:45:06] [INFO] [#6] A créé le salon : test gemini
+[2026-03-31 13:47:21] [INFO] [#6] A créé le salon : ilhan
+[2026-03-31 13:47:51] [INFO] [#6] Client déconnecté ou erreur de flux.
+[2026-03-31 13:47:51] [INFO] [#5] Client déconnecté ou erreur de flux.
+[2026-03-31 13:47:51] [INFO] [Serveur] Client #6 déconnecté
+[2026-03-31 13:47:51] [INFO] [Serveur] Client #5 déconnecté
+[2026-03-31 13:47:54] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:47:54] [INFO] [Serveur] Client #7 créé
+[2026-03-31 13:47:57] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:47:57] [INFO] [Serveur] Client #8 créé
+[2026-03-31 13:47:58] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:48:22] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 13:48:22] [INFO] [#8] Client déconnecté ou erreur de flux.
+[2026-03-31 13:48:22] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 13:48:22] [INFO] [Serveur] Client #8 déconnecté
+[2026-03-31 13:48:22] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 13:48:59] [INFO] [#7] Client déconnecté ou erreur de flux.
+[2026-03-31 13:48:59] [INFO] [Serveur] Client #7 déconnecté
+[2026-03-31 13:50:16] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:50:16] [INFO] [Serveur] Client #9 créé
+[2026-03-31 13:50:27] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 13:50:27] [INFO] [Serveur] Client #10 créé
+[2026-03-31 13:50:28] [INFO] [Client] Connecté au serveur
+[2026-03-31 13:50:37] [INFO] [#10] A créé le salon : la vrai verité
+[2026-03-31 14:18:57] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 14:19:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:19:08] [INFO] [Serveur] Client #1 créé
+[2026-03-31 14:19:09] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:19:09] [INFO] [Serveur] Client #2 créé
+[2026-03-31 14:19:10] [INFO] [Client] Connecté au serveur
+[2026-03-31 14:19:26] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:19:26] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-03-31 14:19:26] [INFO] [Serveur] Client #2 déconnecté
+[2026-03-31 14:19:26] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 14:19:26] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:19:28] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:19:28] [INFO] [Serveur] Client #3 créé
+[2026-03-31 14:19:28] [INFO] [Client] Connecté au serveur
+[2026-03-31 14:19:33] [INFO] [#3] A créé le salon : azdaz
+[2026-03-31 14:19:59] [INFO] [#3] A créé le salon : azd
+[2026-03-31 14:20:01] [INFO] [#3] Client déconnecté ou erreur de flux.
+[2026-03-31 14:20:01] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:20:01] [INFO] [Serveur] Client #3 déconnecté
+[2026-03-31 14:20:01] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 14:20:01] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:20:02] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:20:02] [INFO] [Serveur] Client #4 créé
+[2026-03-31 14:20:02] [INFO] [Client] Connecté au serveur
+[2026-03-31 14:33:29] [INFO] [#4] Client déconnecté ou erreur de flux.
+[2026-03-31 14:33:29] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:33:29] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 14:33:29] [INFO] [Serveur] Client #4 déconnecté
+[2026-03-31 14:33:29] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:33:30] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:33:30] [INFO] [Serveur] Client #5 créé
+[2026-03-31 14:33:30] [INFO] [Client] Connecté au serveur
+[2026-03-31 14:33:45] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:33:45] [INFO] [#5] Client déconnecté ou erreur de flux.
+[2026-03-31 14:33:45] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 14:33:45] [INFO] [Serveur] Client #5 déconnecté
+[2026-03-31 14:33:45] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:33:46] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:33:46] [INFO] [Serveur] Client #6 créé
+[2026-03-31 14:33:46] [INFO] [Client] Connecté au serveur
+[2026-03-31 14:34:04] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:34:04] [INFO] [#6] Client déconnecté ou erreur de flux.
+[2026-03-31 14:34:04] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 14:34:04] [INFO] [Serveur] Client #6 déconnecté
+[2026-03-31 14:34:04] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:34:06] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:34:06] [INFO] [Serveur] Client #7 créé
+[2026-03-31 14:34:06] [INFO] [Client] Connecté au serveur
+[2026-03-31 14:48:50] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:48:50] [INFO] [#7] Client déconnecté ou erreur de flux.
+[2026-03-31 14:48:50] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 14:48:50] [INFO] [Serveur] Client #7 déconnecté
+[2026-03-31 14:48:50] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:48:52] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:48:52] [INFO] [Serveur] Client #8 créé
+[2026-03-31 14:48:52] [INFO] [Client] Connecté au serveur
+[2026-03-31 14:48:55] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:48:55] [INFO] [#8] Client déconnecté ou erreur de flux.
+[2026-03-31 14:48:55] [INFO] [Serveur] Client #8 déconnecté
+[2026-03-31 14:48:55] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 14:48:55] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 14:48:56] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 14:48:56] [INFO] [Serveur] Client #9 créé
+[2026-03-31 14:48:56] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:00:08] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:00:08] [INFO] [#9] Client déconnecté ou erreur de flux.
+[2026-03-31 15:00:08] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:00:08] [INFO] [Serveur] Client #9 déconnecté
+[2026-03-31 15:00:08] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:00:10] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-03-31 15:00:10] [INFO] [Serveur] Client #1 déconnecté
+[2026-03-31 15:20:36] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 15:20:48] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:20:49] [INFO] [Serveur] Client #1 créé
+[2026-03-31 15:20:57] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-03-31 15:20:57] [INFO] [Serveur] Client #1 déconnecté
+[2026-03-31 15:21:00] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:21:00] [INFO] [Serveur] Client #2 créé
+[2026-03-31 15:21:02] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:21:02] [INFO] [Serveur] Client #3 créé
+[2026-03-31 15:21:02] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:21:08] [INFO] [#3] A créé le salon : dazda
+[2026-03-31 15:21:42] [INFO] [#3] A créé le salon : adazd
+[2026-03-31 15:21:43] [INFO] [#3] Client déconnecté ou erreur de flux.
+[2026-03-31 15:21:43] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:21:43] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:21:43] [INFO] [Serveur] Client #3 déconnecté
+[2026-03-31 15:21:43] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:21:45] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:21:45] [INFO] [Serveur] Client #4 créé
+[2026-03-31 15:21:45] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:22:07] [INFO] [#4] Client déconnecté ou erreur de flux.
+[2026-03-31 15:22:07] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:22:07] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:22:07] [INFO] [Serveur] Client #4 déconnecté
+[2026-03-31 15:22:07] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:22:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:22:08] [INFO] [Serveur] Client #5 créé
+[2026-03-31 15:22:08] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:22:12] [INFO] [#5] A créé le salon : daz
+[2026-03-31 15:27:58] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-03-31 15:27:58] [INFO] [#5] Client déconnecté ou erreur de flux.
+[2026-03-31 15:27:58] [INFO] [Serveur] Client #2 déconnecté
+[2026-03-31 15:27:58] [INFO] [Serveur] Client #5 déconnecté
+[2026-03-31 15:28:05] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:28:05] [INFO] [Serveur] Client #6 créé
+[2026-03-31 15:28:07] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:28:07] [INFO] [Serveur] Client #7 créé
+[2026-03-31 15:28:08] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:28:24] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:28:24] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:28:24] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:28:24] [INFO] [#7] Client déconnecté ou erreur de flux.
+[2026-03-31 15:28:24] [INFO] [Serveur] Client #7 déconnecté
+[2026-03-31 15:28:25] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:28:25] [INFO] [Serveur] Client #8 créé
+[2026-03-31 15:28:25] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:32:15] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:32:15] [INFO] [#8] Client déconnecté ou erreur de flux.
+[2026-03-31 15:32:15] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:32:15] [INFO] [Serveur] Client #8 déconnecté
+[2026-03-31 15:32:15] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:32:16] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:32:16] [INFO] [Serveur] Client #9 créé
+[2026-03-31 15:32:16] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:38:39] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 15:38:50] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:38:50] [INFO] [Serveur] Client #1 créé
+[2026-03-31 15:38:53] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:38:53] [INFO] [Serveur] Client #2 créé
+[2026-03-31 15:38:53] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:39:10] [INFO] [#2] A créé le salon : zadaz
+[2026-03-31 15:39:11] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:39:11] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-03-31 15:39:11] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:39:11] [INFO] [Serveur] Client #2 déconnecté
+[2026-03-31 15:39:11] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:39:12] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:39:12] [INFO] [Serveur] Client #3 créé
+[2026-03-31 15:39:12] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:49:16] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 15:49:30] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:49:30] [INFO] [Serveur] Client #1 créé
+[2026-03-31 15:49:32] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:49:32] [INFO] [Serveur] Client #2 créé
+[2026-03-31 15:49:33] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:49:36] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-03-31 15:49:36] [INFO] [#2 (Player)] A rejoint le salon : Arena-0
+[2026-03-31 15:50:06] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:50:06] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:50:06] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:50:06] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-03-31 15:50:06] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-03-31 15:50:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:50:08] [INFO] [Serveur] Client #3 créé
+[2026-03-31 15:50:08] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:50:11] [INFO] [Serveur] Client #3 s'appelle : Player
+[2026-03-31 15:50:11] [INFO] [#3 (Player)] A rejoint le salon : Arena-0
+[2026-03-31 15:50:16] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:50:16] [INFO] [#3 (Player)] Client déconnecté ou erreur de flux.
+[2026-03-31 15:50:16] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:50:16] [INFO] [Serveur] Client #3 (Player) déconnecté
+[2026-03-31 15:50:16] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:50:17] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:50:17] [INFO] [Serveur] Client #4 créé
+[2026-03-31 15:50:18] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:50:24] [INFO] [#4] A créé le salon : cqsq
+[2026-03-31 15:50:27] [INFO] [Serveur] Client #4 s'appelle : Player
+[2026-03-31 15:50:27] [INFO] [#4 (Player)] A rejoint le salon : cqsq
+[2026-03-31 15:50:37] [INFO] [#4 (Player)] Client déconnecté ou erreur de flux.
+[2026-03-31 15:50:37] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:50:37] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:50:37] [INFO] [Serveur] Client #4 (Player) déconnecté
+[2026-03-31 15:50:37] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:50:38] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:50:38] [INFO] [Serveur] Client #5 créé
+[2026-03-31 15:50:38] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:50:42] [INFO] [Serveur] Client #5 s'appelle : Player
+[2026-03-31 15:50:42] [INFO] [#5 (Player)] A rejoint le salon : cqsq
+[2026-03-31 15:50:44] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:50:44] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:50:44] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:50:44] [INFO] [#5 (Player)] Client déconnecté ou erreur de flux.
+[2026-03-31 15:50:44] [INFO] [Serveur] Client #5 (Player) déconnecté
+[2026-03-31 15:50:45] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:50:45] [INFO] [Serveur] Client #6 créé
+[2026-03-31 15:50:45] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:51:15] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:51:15] [INFO] [#6] Client déconnecté ou erreur de flux.
+[2026-03-31 15:51:15] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 15:51:15] [INFO] [Serveur] Client #6 déconnecté
+[2026-03-31 15:51:15] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 15:53:34] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 15:53:34] [INFO] [Serveur] Client #7 créé
+[2026-03-31 15:53:34] [INFO] [Client] Connecté au serveur
+[2026-03-31 15:53:40] [INFO] [#7] A créé le salon : dazd
+[2026-03-31 15:53:42] [INFO] [Serveur] Client #7 s'appelle : Player
+[2026-03-31 15:53:42] [INFO] [#7 (Player)] A rejoint le salon : dazd
+[2026-03-31 16:01:30] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:01:30] [INFO] [#7 (Player)] Client déconnecté ou erreur de flux.
+[2026-03-31 16:01:30] [INFO] [Serveur] Client #7 (Player) déconnecté
+[2026-03-31 16:01:30] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:01:30] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:01:31] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:01:31] [INFO] [Serveur] Client #8 créé
+[2026-03-31 16:01:31] [INFO] [Client] Connecté au serveur
+[2026-03-31 16:01:32] [INFO] [Serveur] Client #8 s'appelle : Player
+[2026-03-31 16:01:32] [INFO] [#8 (Player)] A rejoint le salon : dazd
+[2026-03-31 16:12:59] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 16:13:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:13:08] [INFO] [Serveur] Client #1 créé
+[2026-03-31 16:13:47] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:13:47] [INFO] [Serveur] Client #2 créé
+[2026-03-31 16:13:48] [INFO] [Client] Connecté au serveur
+[2026-03-31 16:13:50] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-03-31 16:13:50] [INFO] [#2 (Player)] A rejoint le salon : Arena-0
+[2026-03-31 16:13:57] [INFO] [#2 (Player)] A quitté le salon : Arena-0
+[2026-03-31 16:13:59] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-03-31 16:13:59] [INFO] [#2 (Player)] A rejoint le salon : Arena-0
+[2026-03-31 16:19:02] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 16:19:11] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:19:12] [INFO] [Serveur] Client #1 créé
+[2026-03-31 16:19:13] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:19:13] [INFO] [Serveur] Client #2 créé
+[2026-03-31 16:19:14] [INFO] [Client] Connecté au serveur
+[2026-03-31 16:19:16] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-03-31 16:19:16] [INFO] [#2 (Player)] A rejoint le salon : Arena-0
+[2026-03-31 16:19:22] [INFO] [#2 (Player)] A quitté le salon : Arena-0
+[2026-03-31 16:19:24] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-03-31 16:19:24] [INFO] [#2 (Player)] A rejoint le salon : Arena-0
+[2026-03-31 16:19:33] [INFO] [#2 (Player)] A quitté le salon : Arena-0
+[2026-03-31 16:19:35] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:19:35] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:19:35] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:19:35] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-03-31 16:19:35] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-03-31 16:19:37] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-03-31 16:19:37] [INFO] [Serveur] Client #1 déconnecté
+[2026-03-31 16:19:46] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:19:46] [INFO] [Serveur] Client #3 créé
+[2026-03-31 16:19:47] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:19:47] [INFO] [Serveur] Client #4 créé
+[2026-03-31 16:19:47] [INFO] [Client] Connecté au serveur
+[2026-03-31 16:19:49] [INFO] [Serveur] Client #4 s'appelle : Player
+[2026-03-31 16:19:49] [INFO] [#4 (Player)] A rejoint le salon : Arena-0
+[2026-03-31 16:26:21] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 16:26:31] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:26:31] [INFO] [Serveur] Client #1 créé
+[2026-03-31 16:26:33] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:26:33] [INFO] [Serveur] Client #2 créé
+[2026-03-31 16:26:33] [INFO] [Client] Connecté au serveur
+[2026-03-31 16:26:35] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-03-31 16:26:35] [INFO] [#2 (Player)] A rejoint le salon : Arena-0
+[2026-03-31 16:26:50] [INFO] [#2 (Player)] A quitté le salon : Arena-0
+[2026-03-31 16:26:51] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:26:51] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:26:51] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:26:51] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-03-31 16:26:52] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-03-31 16:34:16] [INFO] [Serveur] Démarrage du serveur...
+[2026-03-31 16:34:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:34:41] [INFO] [Serveur] Client #1 créé
+[2026-03-31 16:35:02] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-03-31 16:35:03] [INFO] [Serveur] Client #2 créé
+[2026-03-31 16:35:03] [INFO] [Client] Connecté au serveur
+[2026-03-31 16:35:23] [INFO] [Serveur] Client #2 s'appelle : Alex
+[2026-03-31 16:35:24] [INFO] [#2 (Alex)] A rejoint le salon : Arena-0
+[2026-03-31 16:44:32] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-03-31 16:44:32] [INFO] [Serveur] Client #2 déconnecté
+[2026-03-31 16:44:52] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:44:52] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:45:01] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:45:03] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:45:03] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:45:23] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:45:38] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:45:38] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:45:41] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:45:49] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:45:49] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:48:00] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:48:00] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:48:52] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:48:54] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:48:54] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:48:56] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:52:40] [INFO] [Client] Connecté au serveur
+[2026-03-31 16:54:15] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:54:15] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:54:15] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:54:17] [INFO] [Client] Connecté au serveur
+[2026-03-31 16:59:06] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:59:06] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 16:59:06] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 16:59:07] [INFO] [Client] Connecté au serveur
+[2026-03-31 17:00:42] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:00:42] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 17:00:42] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:00:50] [INFO] [Client] Connecté au serveur
+[2026-03-31 17:00:51] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:00:51] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 17:00:51] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:00:54] [INFO] [Client] Connecté au serveur
+[2026-03-31 17:01:04] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:01:04] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 17:01:04] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:01:07] [INFO] [Client] Connecté au serveur
+[2026-03-31 17:01:10] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:01:10] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 17:01:10] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:01:17] [INFO] [Client] Connecté au serveur
+[2026-03-31 17:01:57] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:01:57] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 17:01:57] [INFO] [Client] Déconnecté du serveur
+[2026-03-31 17:01:58] [INFO] [Client] Connecté au serveur
+[2026-03-31 17:05:08] [ERROR] [Client] Erreur de connexion ou de réception
+[2026-03-31 17:05:08] [INFO] [Client] Déconnecté du serveur
+>>>>>>> LobbyV2

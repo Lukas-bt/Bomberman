@@ -1,11 +1,12 @@
 package iut.serverside.lobby;
 
-
 import iut.Game;
 import iut.PerfectMapFactory;
 import iut.messages.GameStartMessage;
 import iut.serverside.ClientHandler;
-
+import iut.messages.ChatMessage;
+import iut.messages.GameStartMessage;
+import iut.messages.Message;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,11 +17,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public class Lobby {
     private final String name;
     private final int maxPlayers;
+    private static final int COUNTDOWN_SECONDS = 5;
 
-    public enum State { PENDING, COUNTDOWN, RUNNING }
+    public enum State {
+        PENDING, COUNTDOWN, RUNNING
+    }
 
     private State currentState = State.PENDING;
-    static public final int COUNTDOWN_SECONDS = 5;
+    private int countdownVersion = 0;
+    private Thread countdownThread;
 
     private final List<ClientHandler> players = Collections.synchronizedList(new ArrayList<>());
     private final Map<ClientHandler, Boolean> readyStatus = new ConcurrentHashMap<>();
@@ -60,7 +65,8 @@ public class Lobby {
     }
 
     public synchronized void setPlayerReady(ClientHandler player, boolean isReady) {
-        if (!players.contains(player)) return;
+        if (!players.contains(player))
+            return;
 
         readyStatus.put(player, isReady);
         System.out.println(player.getNickname() + " est maintenant " + (isReady ? "Prêt" : "Pas prêt"));
@@ -70,7 +76,12 @@ public class Lobby {
 
     private void checkLobbyStart() {
         // Règle du sujet : Un salon se lance quand il possède au moins deux joueurs...
-        if (players.size() < 2) return;
+        if (players.size() < 2) {
+            if (currentState == State.COUNTDOWN) {
+                cancelCountdown();
+            }
+            return;
+        }
 
         // ...et que chaque joueur présent aura indiqué être prêt.
         boolean allReady = true;
@@ -89,53 +100,79 @@ public class Lobby {
     }
 
     private void startCountdown() {
+        if (currentState != State.PENDING) {
+            return;
+        }
+        countdownVersion++;
+        int localVersion = countdownVersion;
         currentState = State.COUNTDOWN;
         System.out.println("Tous les joueurs sont prêts ! Lancement du compte à rebours...");
 
-        new Thread(() -> {
+        countdownThread = new Thread(() -> {
             try {
-                // Compte à rebours
-                for (int i = COUNTDOWN_SECONDS; i > 0; i--) {
-                    // TODO : broadcast le compte à rebours aux clients
+                for (int remaining = COUNTDOWN_SECONDS; remaining > 0; remaining--) {
+                    synchronized (Lobby.this) {
+                        if (!isCountdownStillValid(localVersion)) {
+                            return;
+                        }
+                    }
+                    broadcast(new ChatMessage("SERVEUR", "La partie démarre dans " + remaining + "..."));
                     Thread.sleep(1000);
                 }
 
-                // Lancer la partie
-                startGame();
+                synchronized (Lobby.this) {
+                    if (!isCountdownStillValid(localVersion)) {
+                        return;
+                    }
+                }
+
+                startGame(localVersion);
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-        }).start();
+        }, "countdown-" + name + "-" + localVersion);
+
+        countdownThread.start();
     }
 
-    private synchronized void startGame() {
-        // Vérifier que personne s'est déconnecté pendant le countdown
-        if (currentState != State.COUNTDOWN) return;
-
+    private synchronized void startGame(int localVersion) {
+        if (!isCountdownStillValid(localVersion))
+            return;
         currentState = State.RUNNING;
 
-        // TODO : créer la vraie map via la Fabrique quand elle sera prête
         PerfectMapFactory mf = new PerfectMapFactory();
         iut.Map map = mf.createMap(15, 15);
         game = new Game(map);
         game.setOnBombExploded(this::broadcast);
 
         // TODO : ajouter les joueurs à la game
-        // for (ClientHandler client : players) {
-        //     game.addPlayer(new Player(...));
-        // }
 
-        // Lancer la boucle de jeu dans un thread dédié (Thread de jeu section 6.3)
         new Thread(() -> game.start()).start();
-
-        // Broadcaster le démarrage aux clients
         broadcast(new GameStartMessage(name));
+        System.out.println("Partie lancée dans le lobby " + name);
     }
 
     private void cancelCountdown() {
+        countdownVersion++;
         currentState = State.PENDING;
+        if (countdownThread != null && countdownThread.isAlive()) {
+            countdownThread.interrupt();
+        }
         System.out.println("Un joueur n'est plus prêt, compte à rebours annulé.");
+        broadcast(new ChatMessage("SERVEUR", "Compte à rebours annulé."));
+    }
+
+    private boolean isCountdownStillValid(int localVersion) {
+        return currentState == State.COUNTDOWN && countdownVersion == localVersion;
+    }
+
+    public void broadcast(Message message) {
+        synchronized (players) {
+            for (ClientHandler player : players) {
+                player.send(message);
+            }
+        }
     }
 
     public void broadcastMessage(ClientHandler sender, String messageContent) {
@@ -143,7 +180,8 @@ public class Lobby {
         String formattedMessage = "[" + java.time.LocalTime.now().withNano(0) + "] "
                 + sender.getNickname() + " : " + messageContent;
 
-        // Règle d'or : On synchronise la liste pendant l'itération pour éviter les crashs
+        // Règle d'or : On synchronise la liste pendant l'itération pour éviter les
+        // crashs
         synchronized (players) {
             for (ClientHandler player : players) {
                 player.send(formattedMessage);
@@ -153,10 +191,21 @@ public class Lobby {
         System.out.println("Chat [" + this.name + "] " + sender.getNickname() + " : " + messageContent);
     }
 
-    public String getName() { return name; }
-    public State getCurrentState() { return currentState; }
-    public int getPlayerCount() { return players.size(); }
-    public int getMaxPlayers() { return maxPlayers; }
+    public String getName() {
+        return name;
+    }
+
+    public State getCurrentState() {
+        return currentState;
+    }
+
+    public int getPlayerCount() {
+        return players.size();
+    }
+
+    public int getMaxPlayers() {
+        return maxPlayers;
+    }
 
     public List<String> getPlayerNicknames() {
         synchronized (players) {
@@ -170,6 +219,7 @@ public class Lobby {
 
     /**
      * Vérifie si un joueur peut rejoindre ce lobby
+     * 
      * @return true si le lobby n'est pas plein et n'a pas commencé
      */
     public synchronized boolean canJoin() {
@@ -186,5 +236,23 @@ public class Lobby {
                 player.send(message);
             }
         }
+    }
+
+
+    public List<String> getFormattedPlayerList() {
+        List<String> formattedList = new ArrayList<>();
+
+        synchronized (players) {
+            for (int i = 0; i < players.size(); i++) {
+                ClientHandler player = players.get(i);
+                // On vérifie si le joueur est prêt
+                boolean isReady = readyStatus.getOrDefault(player, false);
+
+                // On crée le texte final
+                String etat = isReady ? " - [ PRÊT ]" : "";
+                formattedList.add("Joueur " + (i + 1) + " : " + player.getNickname() + etat);
+            }
+        }
+        return formattedList;
     }
 }
