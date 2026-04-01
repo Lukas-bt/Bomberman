@@ -31,8 +31,12 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     @Override
     public void onMessageReceived(Message message) {
         Platform.runLater(() -> {
-            if (message.getType() == iut.messages.MessageType.BOMB_EXPLODED && message instanceof BombExplodedMessage bombMsg) {
-                applyBombExplosionState(bombMsg);
+            switch (message.getType()) {
+                case BOMB_EXPLODED -> {
+                    if (message instanceof BombExplodedMessage bombMsg) {
+                        applyBombExplosionState(bombMsg);
+                    }
+                }
             }
         });
     }

@@ -561,3 +561,26 @@
 [2026-04-01 10:58:54] [INFO] [Serveur] Démarrage du serveur...
 [2026-04-01 11:02:15] [INFO] [Serveur] Démarrage du serveur...
 [2026-04-01 11:02:41] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 11:14:06] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 11:14:43] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 11:14:43] [INFO] [Serveur] Client #1 créé
+[2026-04-01 11:14:51] [INFO] [#1] A créé le salon : fgfdg
+[2026-04-01 11:14:52] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 11:14:52] [INFO] [#1 (Player)] A rejoint le salon : fgfdg
+[2026-04-01 11:14:59] [INFO] [#1 (Player)] A quitté le salon : fgfdg
+[2026-04-01 11:15:37] [INFO] [#1 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 11:15:37] [INFO] [Serveur] Client #1 (Player) déconnecté
+[2026-04-01 11:16:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 11:16:08] [INFO] [Serveur] Client #2 créé
+[2026-04-01 11:16:33] [INFO] [#2] A créé le salon : fdfs
+[2026-04-01 11:17:00] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 11:17:00] [INFO] [Serveur] Client #3 créé
+[2026-04-01 11:17:19] [INFO] [#3] A créé le salon : azdaz
+[2026-04-01 11:17:40] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 11:17:40] [INFO] [#2 (Player)] A rejoint le salon : azdaz
+[2026-04-01 11:17:41] [INFO] [Serveur] Client #3 s'appelle : péteur de cul
+[2026-04-01 11:17:41] [INFO] [#3 (péteur de cul)] A rejoint le salon : azdaz
+[2026-04-01 11:17:53] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-04-01 11:17:57] [INFO] [#3 (péteur de cul)] A quitté le salon : azdaz
+[2026-04-01 11:18:19] [INFO] [#3 (péteur de cul)] Client déconnecté ou erreur de flux.
+[2026-04-01 11:18:19] [INFO] [Serveur] Client #3 (péteur de cul) déconnecté
