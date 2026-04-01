@@ -7,7 +7,6 @@ import iut.Map;
 import iut.PerfectMapFactory;
 import iut.PerfectMapWithBreakeableWallFactory;
 import iut.Game;
-import iut.BotDifficulty;
 import iut.Entites.Player;
 import iut.Entites.PlayerState;
 import iut.Entites.AI.AggressiveStrategy;
@@ -246,14 +245,40 @@ public abstract class JeuController {
         
         int botId = 1; // Le joueur humain est l'ID 0
         int botIndex = 0;
+        
+        // Zones de recherche pour les 3 bots dans les 3 autres coins
+        int[][] cornerSearchAreas = {
+            {NB_COLONNES - 3, 0, NB_COLONNES, 3},        // Coin haut-droit
+            {0, NB_LIGNES - 3, 3, NB_LIGNES},            // Coin bas-gauche
+            {NB_COLONNES - 3, NB_LIGNES - 3, NB_COLONNES, NB_LIGNES} // Coin bas-droit
+        };
+        
         for (SoloGameConfig.BotConfig config : botConfigs) {
-            // Trouver une position de spawn valide pour le bot
-            int botSpawnCellX = spawnCellX + (botIndex % 3) * 2;
-            int botSpawnCellY = spawnCellY + (botIndex / 3) * 2;
+            // Trouver une position de spawn valide dans la zone du coin
+            int[] area = cornerSearchAreas[botIndex];
+            int botSpawnCellX = 1;
+            int botSpawnCellY = 1;
+            boolean foundValidSpawn = false;
             
-            // Vérifier que les coordonnées sont valides
-            if (botSpawnCellX >= NB_COLONNES) botSpawnCellX = NB_COLONNES - 1;
-            if (botSpawnCellY >= NB_LIGNES) botSpawnCellY = NB_LIGNES - 1;
+            // Chercher une cellule valide (pas de mur) dans la zone du coin
+            for (int x = area[0]; x < area[2] && !foundValidSpawn; x++) {
+                for (int y = area[1]; y < area[3] && !foundValidSpawn; y++) {
+                    if (x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
+                        double pixelX = x * TAILLE_TUILE + TAILLE_TUILE / 2;
+                        double pixelY = y * TAILLE_TUILE + TAILLE_TUILE / 2;
+                        try {
+                            Cell cell = gameMap.getCellByPixel(pixelX, pixelY);
+                            if (cell != null && cell.getContent() == Content.EMPTY) {
+                                botSpawnCellX = x;
+                                botSpawnCellY = y;
+                                foundValidSpawn = true;
+                            }
+                        } catch (Exception e) {
+                            // Ignorer les exceptions et continuer la recherche
+                        }
+                    }
+                }
+            }
             
             int botPixelX = botSpawnCellX * TAILLE_TUILE;
             int botPixelY = botSpawnCellY * TAILLE_TUILE;
@@ -654,11 +679,20 @@ public abstract class JeuController {
         // Exécuter la stratégie de chaque bot
         for (Player bot : bots) {
             if (bot.getStrategy() != null && bot.getState() != PlayerState.DEAD) {
-                // Exécuter la stratégie du bot (décide mouvement et bombes)
-                bot.getStrategy().execute(bot, gameEngine);
-                
-                // Appliquer le mouvement (deplacer utilise la direction définie par la stratégie)
-                bot.deplacer(bot.getDirection());
+                try {
+                    // Exécuter la stratégie du bot (décide mouvement et bombes)
+                    bot.getStrategy().execute(bot, gameEngine);
+                    
+                    // Vérifier que la position est valide avant de bouger
+                    if (bot.getPosX() >= 0 && bot.getPosX() < NB_COLONNES * TAILLE_TUILE &&
+                        bot.getPosY() >= 0 && bot.getPosY() < NB_LIGNES * TAILLE_TUILE) {
+                        // Appliquer le mouvement (deplacer utilise la direction définie par la stratégie)
+                        bot.deplacer(bot.getDirection());
+                    }
+                } catch (Exception e) {
+                    // Si erreur, ignorer le mouvement de ce bot ce frame
+                    System.err.println("Erreur mouvement bot " + bot.getName() + ": " + e.getMessage());
+                }
             }
         }
 
