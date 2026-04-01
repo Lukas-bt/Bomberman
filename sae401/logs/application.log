@@ -1271,3 +1271,14 @@
 [2026-04-01 16:59:37] [INFO] [#6 (Player2)] A rejoint le salon : dsd
 >>>>>>> interfaceMulti
 >>>>>>> bombesExplosion
+[2026-04-01 17:39:21] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 17:45:04] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 17:45:37] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:45:37] [INFO] [Serveur] Client #1 créé
+[2026-04-01 17:45:43] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:45:43] [INFO] [Serveur] Client #2 créé
+[2026-04-01 17:45:51] [INFO] [#2] A créé le salon : zde
+[2026-04-01 17:45:53] [INFO] [Serveur] Client #2 s'appelle : Player3
+[2026-04-01 17:45:53] [INFO] [#2 (Player3)] A rejoint le salon : zde
+[2026-04-01 17:45:55] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 17:45:55] [INFO] [#1 (Player)] A rejoint le salon : zde

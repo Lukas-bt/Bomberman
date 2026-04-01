@@ -2,8 +2,7 @@ package iut.clientside.controller;
 
 import iut.Direction;
 import iut.clientside.model.PlayerConfig;
-import iut.messages.GridPosition;
-import iut.clientside.ClientManager;
+import iut.clientside.model.OnlineGameConfig;
 import iut.messages.GameEndMessage;
 import iut.clientside.network.NetworkManager;
 import iut.clientside.network.NetworkObserver;
@@ -42,6 +41,26 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         );
         syncSpawnTimeline.setCycleCount(1);
         syncSpawnTimeline.play();
+    }
+
+    @Override
+    protected boolean useBreakableWalls() {
+        return OnlineGameConfig.getInstance().isWithBreakableWalls();
+    }
+
+    @Override
+    protected Long getForcedMapSeed() {
+        return OnlineGameConfig.getInstance().getMapSeed();
+    }
+
+    @Override
+    protected int[] getConfiguredSpawnCell() {
+        int spawnX = OnlineGameConfig.getInstance().getSpawnCellX();
+        int spawnY = OnlineGameConfig.getInstance().getSpawnCellY();
+        if (spawnX <= 0 || spawnY <= 0) {
+            return null;
+        }
+        return new int[] {spawnX, spawnY};
     }
 
     @Override

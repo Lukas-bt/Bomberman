@@ -62,7 +62,9 @@ public class NetworkManager {
                 }
             }
         } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Connexion perdue");
+            System.out.println("Connexion perdue : " + e.getMessage());
+            e.printStackTrace();
+
         }
     }
 

@@ -7,8 +7,6 @@ import iut.Map;
 import iut.PerfectMapFactory;
 import iut.PerfectMapWithBreakeableWallFactory;
 import iut.clientside.model.PlayerConfig;
-import iut.clientside.model.SoloGameConfig;
-import iut.clientside.model.OnlineGameConfig;
 import iut.messages.*;
 import iut.messages.BombExplodedMessage;
 import iut.messages.GridPosition;
@@ -114,10 +112,9 @@ public abstract class JeuController {
 
     @FXML
     public void initialize() {
-        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
-        tempsRestant = soloConfig.getDurationMinutes() * 60;
-        playerLives = soloConfig.getPlayerLives();
+        tempsRestant = getConfiguredDurationMinutes() * 60;
+        playerLives = getConfiguredPlayerLives();
         String coeurs = "❤ ".repeat(Math.max(0, playerLives)).trim();
         labelVies.setText(coeurs.isEmpty() ? "💀" : coeurs);
 
@@ -126,6 +123,26 @@ public abstract class JeuController {
         creerJoueur();
         startMovementTimer();
         demarrerChrono();
+    }
+
+    protected int getConfiguredDurationMinutes() {
+        return 3;
+    }
+
+    protected int getConfiguredPlayerLives() {
+        return 3;
+    }
+
+    protected boolean useBreakableWalls() {
+        return true;
+    }
+
+    protected Long getForcedMapSeed() {
+        return null;
+    }
+
+    protected int[] getConfiguredSpawnCell() {
+        return null;
     }
 
     private void chargerSprites() {
@@ -153,19 +170,8 @@ public abstract class JeuController {
         plateauGrid.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         plateauGrid.setAlignment(Pos.TOP_LEFT);
 
-        boolean online = this instanceof JeuOnlineController;
-
-        boolean withBreakableWalls;
-        Long forcedSeed = null;
-
-        if (online) {
-            OnlineGameConfig onlineConfig = OnlineGameConfig.getInstance();
-            withBreakableWalls = onlineConfig.isWithBreakableWalls();
-            forcedSeed = onlineConfig.getMapSeed();
-        } else {
-            SoloGameConfig soloConfig = SoloGameConfig.getInstance();
-            withBreakableWalls = soloConfig.getMapType() == SoloGameConfig.MapTypeOption.WITH_BREAKABLE_WALLS;
-        }
+        boolean withBreakableWalls = useBreakableWalls();
+        Long forcedSeed = getForcedMapSeed();
 
         if (withBreakableWalls) {
             PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
@@ -204,12 +210,11 @@ public abstract class JeuController {
 
 
     private void findValidSpawnPosition() {
-        if (this instanceof JeuOnlineController) {
-            OnlineGameConfig onlineConfig = OnlineGameConfig.getInstance();
-
-            if (onlineConfig.getSpawnCellX() > 0 && onlineConfig.getSpawnCellY() > 0) {
-                spawnCellX = onlineConfig.getSpawnCellX();
-                spawnCellY = onlineConfig.getSpawnCellY();
+        int[] configuredSpawn = getConfiguredSpawnCell();
+        if (configuredSpawn != null && configuredSpawn.length == 2) {
+            if (configuredSpawn[0] > 0 && configuredSpawn[1] > 0) {
+                spawnCellX = configuredSpawn[0];
+                spawnCellY = configuredSpawn[1];
                 playerX = spawnCellX * TAILLE_TUILE;
                 playerY = spawnCellY * TAILLE_TUILE;
                 return;
@@ -421,26 +426,14 @@ public abstract class JeuController {
         activeBombs.put(bombKey, activeBomb);
         // Le joueur peut sortir de la case de sa bombe juste après la pose.
         passThroughBombKey = bombKey;
-        Timeline explosionTimeline = new Timeline(
-                new KeyFrame(Duration.seconds(2), e -> exploserBombe(bombX, bombY, bombeView))
-        );
         explosionTimeline.play();
 
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
 
-<<<<<<< HEAD
     private void exploserBombe(ActiveBomb bomb) {
         plateauGrid.getChildren().remove(bomb.view);
         SoundEffectManager.playBombExplosion();
-=======
-    protected boolean isServerAuthoritativeBombs() {
-        return false;
-    }
-
-    private void exploserBombe(int bombX, int bombY, ImageView bombeView) {
-        plateauGrid.getChildren().remove(bombeView);
->>>>>>> bombesExplosion
         List<ImageView> explosionViews = new ArrayList<>();
         List<GridPosition> fireCells = new ArrayList<>();
         Set<String> chainedBombKeys = new LinkedHashSet<>();
@@ -841,7 +834,6 @@ public abstract class JeuController {
         return true;
     }
 
-<<<<<<< HEAD
     private void updatePassThroughBombState() {
         if (passThroughBombKey == null) {
             return;
@@ -874,7 +866,10 @@ public abstract class JeuController {
         }
     }
 
-=======
+    protected boolean isServerAuthoritativeBombs() {
+        return false;
+    }
+
     protected GridPane getPlateauGrid() {
         return plateauGrid;
     }
@@ -882,7 +877,7 @@ public abstract class JeuController {
     protected int getTileSize() {
         return TAILLE_TUILE;
     }
->>>>>>> bombesExplosion
+
     private boolean isSolidWall(int x, int y) {
         if (gameMap != null && y >= 0 && y < gameMap.getMap().size() && x >= 0 && x < gameMap.getMap().get(y).size()) {
             return gameMap.getMap().get(y).get(x).getContent() == Content.WALL;
