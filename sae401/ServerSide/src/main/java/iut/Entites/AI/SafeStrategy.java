@@ -7,6 +7,7 @@ import iut.Map;
 import iut.Entites.Player;
 import iut.Entites.Strategy;
 import iut.Entites.PlayerState;
+import iut.Entites.BotDifficulty;
 
 import java.util.Random;
 
