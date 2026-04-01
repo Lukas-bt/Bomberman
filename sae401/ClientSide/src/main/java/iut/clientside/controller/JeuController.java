@@ -86,6 +86,7 @@ public abstract class JeuController {
 
     // === Gestion des bots ===
     private Game gameEngine;
+    private Player joueur; // Le joueur humain comme Player dans le game engine
     private List<Player> bots;
     private List<ImageView> botViews;
     private List<AnimationJoueur> botAnimations;
@@ -236,7 +237,18 @@ public abstract class JeuController {
         botViews = new ArrayList<>();
         botAnimations = new ArrayList<>();
         gameEngine = new Game(gameMap);
+        
+        // Créer le joueur humain comme Player dans le game engine (ID 0)
+        joueur = new Player(0, PlayerConfig.getInstance().getPseudo(), (int)playerX, (int)playerY, gameMap);
+        joueur.setState(PlayerState.STOPPED);
+        gameEngine.addPlayer(joueur);
 
+        // Récupérer le nombre de bots à créer
+        int botCountToCreate = soloConfig.getBotCount();
+        if (botCountToCreate <= 0) {
+            return; // Pas de bots à créer
+        }
+        
         // Récupérer les configurations des bots
         List<SoloGameConfig.BotConfig> botConfigs = soloConfig.getBotConfigs();
         
@@ -244,16 +256,20 @@ public abstract class JeuController {
         int[] availableSprites = {0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34};
         
         int botId = 1; // Le joueur humain est l'ID 0
-        int botIndex = 0;
         
-        // Zones de recherche pour les 3 bots dans les 3 autres coins
+        // Zones de recherche pour les bots dans les 3 autres coins
+        // Limiter à des zones réalistes (max 3 colonnes/lignes)
+        int searchSize = 3;
         int[][] cornerSearchAreas = {
-            {NB_COLONNES - 3, 0, NB_COLONNES, 3},        // Coin haut-droit
-            {0, NB_LIGNES - 3, 3, NB_LIGNES},            // Coin bas-gauche
-            {NB_COLONNES - 3, NB_LIGNES - 3, NB_COLONNES, NB_LIGNES} // Coin bas-droit
+            {Math.max(1, NB_COLONNES - searchSize), 1, Math.min(NB_COLONNES, NB_COLONNES), Math.min(searchSize + 1, NB_LIGNES)},        // Coin haut-droit
+            {1, Math.max(1, NB_LIGNES - searchSize), Math.min(searchSize + 1, NB_COLONNES), Math.min(NB_LIGNES, NB_LIGNES)},         // Coin bas-gauche
+            {Math.max(1, NB_COLONNES - searchSize), Math.max(1, NB_LIGNES - searchSize), Math.min(NB_COLONNES, NB_COLONNES), Math.min(NB_LIGNES, NB_LIGNES)} // Coin bas-droit
         };
         
-        for (SoloGameConfig.BotConfig config : botConfigs) {
+        // Créer seulement le nombre de bots demandé
+        for (int botIndex = 0; botIndex < botCountToCreate && botIndex < botConfigs.size(); botIndex++) {
+            SoloGameConfig.BotConfig config = botConfigs.get(botIndex);
+            
             // Trouver une position de spawn valide dans la zone du coin
             int[] area = cornerSearchAreas[botIndex];
             int botSpawnCellX = 1;
@@ -313,7 +329,6 @@ public abstract class JeuController {
             botViews.add(botView);
             
             botId++;
-            botIndex++;
         }
     }
 
@@ -749,6 +764,12 @@ public abstract class JeuController {
 
         joueurView.setTranslateX(playerX);
         joueurView.setTranslateY(playerY);
+        
+        // Synchroniser avec le Game engine
+        if (joueur != null) {
+            joueur.setPosX((int)playerX);
+            joueur.setPosY((int)playerY);
+        }
 
         sendCounter++;
         if (sendCounter % 10 == 0) {
