@@ -86,7 +86,7 @@ public class AggressiveStrategy implements Strategy {
         
         for (int i = 0; i < bombAttempts; i++) {
             if (Math.random() < bombProbability) {
-                player.putBomb();
+                player.setWantsToPutBomb(true);  // Signal au Game Engine pour poser bombe
             }
         }
         
@@ -94,7 +94,7 @@ public class AggressiveStrategy implements Strategy {
         if (difficulty == BotDifficulty.HARD) {
             double wallBreakProb = 0.10;  // 10% chance de casser les murs
             if (Math.random() < wallBreakProb) {
-                player.putBomb();
+                player.setWantsToPutBomb(true);  // Signal au Game Engine
             }
         }
         

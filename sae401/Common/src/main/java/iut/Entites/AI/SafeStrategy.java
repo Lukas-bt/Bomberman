@@ -112,7 +112,7 @@ public class SafeStrategy implements Strategy {
         // Essayer 2 fois pour avoir plus de bombes
         for (int i = 0; i < 2; i++) {
             if (Math.random() < bombProbability) {
-                player.putBomb();
+                player.setWantsToPutBomb(true);
             }
         }
     }
@@ -174,7 +174,7 @@ public class SafeStrategy implements Strategy {
                         case HARD -> 0.30;      // 30% - Très agressif
                     };
                     if (Math.random() < bombProb) {
-                        player.putBomb();
+                        player.setWantsToPutBomb(true);
                     }
                 }
                 
@@ -207,7 +207,7 @@ public class SafeStrategy implements Strategy {
         };
         
         if (Math.random() < exploreBombProb) {
-            player.putBomb();
+            player.setWantsToPutBomb(true);
         }
         
         lastPositionX = player.getPosX();

@@ -41,7 +41,6 @@ import javafx.scene.shape.Shape;
 import javafx.geometry.Point2D;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.scene.control.Button;
 
 import java.io.IOException;
 import java.net.URL;

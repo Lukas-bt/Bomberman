@@ -49,7 +49,7 @@ public class QLearningStrategy implements Strategy {
         };
         
         if (Math.random() < bombProbability) {
-            player.putBomb();
+            player.setWantsToPutBomb(true);
         }
     }
 }
