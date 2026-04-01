@@ -3,6 +3,7 @@ package iut.clientside.controller;
 import iut.*;
 import iut.clientside.model.PlayerConfig;
 import iut.messages.*;
+import iut.clientside.model.SoloGameConfig;
 import javafx.animation.AnimationTimer;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;

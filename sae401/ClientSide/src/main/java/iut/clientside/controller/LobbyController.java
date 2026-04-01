@@ -20,6 +20,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 
 public class LobbyController implements NetworkObserver {
 
@@ -45,6 +46,7 @@ public class LobbyController implements NetworkObserver {
     private List<Integer> maxPlayers;
     private List<Integer> currentPlayers;
 
+    private MediaPlayer mediaPlayer;
     @FXML
     public void initialize() {
         // 1. On désactive le bouton par défaut
@@ -154,10 +156,13 @@ public class LobbyController implements NetworkObserver {
             // On affiche la scène
             Stage stage = (Stage) racinePane.getScene().getWindow();
             stage.setScene(scene);
-        String selection = listeArenes.getSelectionModel().getSelectedItem();
-        if (selection != null && !selection.contains("Full")) {
-            changerDeScene("/iut/clientside/jeuView.fxml");
+            String selection = listeArenes.getSelectionModel().getSelectedItem();
+            if (selection != null && !selection.contains("Full")) {
+                changerDeScene("/iut/clientside/jeuView.fxml");
+            }
         }
+    }
+
 
     @FXML
     private void retourMenu() {

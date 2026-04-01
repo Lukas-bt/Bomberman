@@ -543,3 +543,15 @@
 [2026-04-01 10:01:54] [INFO] [#3 (Player)] Client déconnecté ou erreur de flux.
 [2026-04-01 10:01:54] [ERROR] [#3 (Player)] Erreur lors de l'envoi au client
 [2026-04-01 10:01:54] [INFO] [Serveur] Client #3 (Player) déconnecté
+[2026-04-01 10:12:09] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 10:14:48] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 10:15:46] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 10:22:16] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 10:22:16] [INFO] [Serveur] Client #1 créé
+[2026-04-01 10:45:09] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 10:45:19] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 10:45:19] [INFO] [Serveur] Client #1 créé
+[2026-04-01 10:45:31] [INFO] [#1] A créé le salon : fkpefpkefl
+[2026-04-01 10:45:34] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 10:45:34] [INFO] [#1 (Player)] A rejoint le salon : fkpefpkefl
+[2026-04-01 10:45:39] [INFO] [#1 (Player)] A quitté le salon : fkpefpkefl
