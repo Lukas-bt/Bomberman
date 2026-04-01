@@ -491,3 +491,55 @@
 [2026-04-01 09:40:56] [INFO] [Serveur] Client #3 s'appelle : Player
 [2026-04-01 09:41:08] [INFO] [#3 (Player)] A créé le salon : azda
 [2026-04-01 09:41:11] [INFO] [Serveur] Client #3 s'appelle : Player
+[2026-04-01 09:44:13] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 09:44:13] [ERROR] [#2 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 09:44:13] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-04-01 09:44:22] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 09:45:00] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 09:45:00] [INFO] [Serveur] Client #1 créé
+[2026-04-01 09:45:06] [INFO] [#1] A créé le salon : dfdffds
+[2026-04-01 09:45:12] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 09:45:12] [INFO] [#1 (Player)] A rejoint le salon : dfdffds
+[2026-04-01 09:45:24] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 09:45:24] [INFO] [Serveur] Client #2 créé
+[2026-04-01 09:45:32] [INFO] [#2] A créé le salon : zad
+[2026-04-01 09:45:34] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 09:45:34] [INFO] [#2 (Player)] A rejoint le salon : dfdffds
+[2026-04-01 09:46:28] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 09:46:28] [ERROR] [#2 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 09:46:28] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-04-01 09:46:52] [INFO] [#1 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 09:46:52] [ERROR] [#1 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 09:46:52] [INFO] [Serveur] Client #1 (Player) déconnecté
+[2026-04-01 09:46:55] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 09:46:55] [INFO] [Serveur] Client #3 créé
+[2026-04-01 09:47:03] [INFO] [#3] A créé le salon : fggf
+[2026-04-01 09:47:51] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 09:47:51] [INFO] [Serveur] Client #4 créé
+[2026-04-01 09:47:59] [INFO] [#4] A créé le salon : adazd
+[2026-04-01 09:48:07] [INFO] [Serveur] Client #4 s'appelle : Player
+[2026-04-01 09:48:07] [INFO] [Serveur] Client #3 s'appelle : Player
+[2026-04-01 09:48:20] [INFO] [#3 (Player)] A créé le salon : dsd
+[2026-04-01 09:48:28] [INFO] [#4 (Player)] A créé le salon : azd
+[2026-04-01 09:48:31] [INFO] [Serveur] Client #3 s'appelle : Player
+[2026-04-01 09:48:31] [INFO] [#3 (Player)] A rejoint le salon : dsd
+[2026-04-01 09:48:34] [INFO] [Serveur] Client #4 s'appelle : Player
+[2026-04-01 09:48:34] [INFO] [#4 (Player)] A rejoint le salon : dsd
+[2026-04-01 09:49:44] [INFO] [#4 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 09:49:44] [ERROR] [#4 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 09:49:44] [INFO] [Serveur] Client #4 (Player) déconnecté
+[2026-04-01 09:49:47] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 09:49:47] [INFO] [Serveur] Client #5 créé
+[2026-04-01 09:49:52] [INFO] [#5] A créé le salon : 14
+[2026-04-01 09:49:54] [INFO] [Serveur] Client #5 s'appelle : Player
+[2026-04-01 09:51:59] [INFO] [#5 (Player)] A créé le salon : dazd
+[2026-04-01 09:52:17] [INFO] [Serveur] Client #5 s'appelle : Player
+[2026-04-01 09:52:17] [INFO] [#5 (Player)] A rejoint le salon : adazd
+[2026-04-01 09:52:22] [INFO] [#5 (Player)] A quitté le salon : adazd
+[2026-04-01 09:52:26] [INFO] [#5 (Player)] A créé le salon : dazda
+[2026-04-01 09:52:29] [INFO] [Serveur] Client #5 s'appelle : Player
+[2026-04-01 09:52:29] [INFO] [#5 (Player)] A rejoint le salon : dazda
+[2026-04-01 09:52:36] [INFO] [#5 (Player)] A quitté le salon : dazda
+[2026-04-01 10:01:54] [INFO] [#3 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 10:01:54] [ERROR] [#3 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 10:01:54] [INFO] [Serveur] Client #3 (Player) déconnecté

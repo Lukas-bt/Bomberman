@@ -1,6 +1,5 @@
 package iut.clientside.controller;
 
-import iut.clientside.ClientManager;
 import iut.clientside.model.PlayerConfig;
 import iut.clientside.network.NetworkManager;
 import iut.clientside.network.NetworkObserver;
@@ -18,21 +17,28 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.stage.Stage;
+
 import java.io.IOException;
 import java.net.URL;
-import java.util.List;
 
 public class LobbyController implements NetworkObserver {
 
-    @FXML private StackPane racinePane;
-    @FXML private MediaView mediaViewFond;
-    @FXML private ListView<String> listeArenes;
-    @FXML private javafx.scene.control.TextField nomSalonField;
-    @FXML private javafx.scene.control.TextField maxJoueursField;
+    @FXML
+    private StackPane racinePane;
+    @FXML
+    private MediaView mediaViewFond;
+    @FXML
+    private ListView<String> listeArenes;
+    @FXML
+    private javafx.scene.control.TextField nomSalonField;
+    @FXML
+    private javafx.scene.control.TextField maxJoueursField;
 
-    @FXML private javafx.scene.control.Button btnRejoindre;
+    @FXML
+    private javafx.scene.control.Button btnRejoindre;
 
-    @FXML private javafx.scene.control.TextField pseudoField;
+    @FXML
+    private javafx.scene.control.TextField pseudoField;
     private ObservableList<String> lobbyItems = FXCollections.observableArrayList();
     private List<String> lobbyIds;
     private List<String> lobbyNames;
@@ -49,7 +55,7 @@ public class LobbyController implements NetworkObserver {
             if (newSelection != null) {
                 btnRejoindre.setDisable(false); // On a cliqué sur un salon -> On active
             } else {
-                btnRejoindre.setDisable(true);  // Rien n'est sélectionné -> On désactive
+                btnRejoindre.setDisable(true); // Rien n'est sélectionné -> On désactive
             }
         });
 
@@ -76,10 +82,12 @@ public class LobbyController implements NetworkObserver {
                     cellule.setText(item);
                     if (selected) {
                         // C'est SÉLECTIONNÉ : Fond bleu et texte blanc !
-                        cellule.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10;");
+                        cellule.setStyle(
+                                "-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10;");
                     } else {
                         // NON SÉLECTIONNÉ : Transparent
-                        cellule.setStyle("-fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.05); -fx-font-weight: bold; -fx-padding: 10;");
+                        cellule.setStyle(
+                                "-fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.05); -fx-font-weight: bold; -fx-padding: 10;");
                     }
                 }
             }
@@ -92,7 +100,6 @@ public class LobbyController implements NetworkObserver {
         configurerFondVideo();
     }
 
-
     private void updateLobbyDisplay() {
         lobbyItems.clear();
         for (int i = 0; i < lobbyNames.size(); i++) {
@@ -101,13 +108,14 @@ public class LobbyController implements NetworkObserver {
             String display = lobbyNames.get(i) + " (" + current + "/" + max + " joueurs)";
             lobbyItems.add(display);
         }
+        configurerFondVideo();
     }
 
     private void configurerFondVideo() {
         URL mediaUrl = getClass().getResource("/iut/clientside/media/MainPage.mp4");
         if (mediaUrl != null) {
             Media media = new Media(mediaUrl.toExternalForm());
-            MediaPlayer mediaPlayer = new MediaPlayer(media);
+            mediaPlayer = new MediaPlayer(media);
             mediaViewFond.setMediaPlayer(mediaPlayer);
 
             mediaViewFond.setPreserveRatio(true);
@@ -115,7 +123,7 @@ public class LobbyController implements NetworkObserver {
             mediaViewFond.fitHeightProperty().bind(racinePane.heightProperty());
 
             mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-            mediaPlayer.play();
+            mediaPlayer.setAutoPlay(true); // Lancement automatique propre
         }
     }
 
@@ -146,8 +154,10 @@ public class LobbyController implements NetworkObserver {
             // On affiche la scène
             Stage stage = (Stage) racinePane.getScene().getWindow();
             stage.setScene(scene);
+        String selection = listeArenes.getSelectionModel().getSelectedItem();
+        if (selection != null && !selection.contains("Full")) {
+            changerDeScene("/iut/clientside/jeuView.fxml");
         }
-    }
 
     @FXML
     private void retourMenu() {
@@ -168,7 +178,8 @@ public class LobbyController implements NetworkObserver {
 
                 System.out.println("CLIC : Demande de création du salon -> " + nom + " (" + maxJoueurs + " places)");
 
-                // On crée le message. Pour l'ID du salon, on peut utiliser le nom pour l'instant.
+                // On crée le message. Pour l'ID du salon, on peut utiliser le nom pour
+                // l'instant.
                 LobbyCreatedMessage createMsg = new LobbyCreatedMessage(nom, nom, pseudo, maxJoueurs);
 
                 // On l'envoie !
@@ -203,27 +214,24 @@ public class LobbyController implements NetworkObserver {
             stoperVideo();
             Stage stage = (Stage) racinePane.getScene().getWindow();
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
-
-            // On charge la nouvelle scène
             Scene scene = new Scene(loader.load());
             stage.setScene(scene);
-            stage.setFullScreen(PlayerConfig.getInstance().isFullscreen());
 
-            // CRUCIAL : Si on va vers le jeu, on initialise le clavier sinon ça plante ou on ne bouge pas
+            Platform.runLater(() -> stage.setFullScreen(PlayerConfig.getInstance().isFullscreen()));
+
             if (fxmlPath.contains("jeuView")) {
                 JeuController controller = loader.getController();
                 controller.initKeyboard(scene);
             }
         } catch (IOException e) {
-            System.err.println("Erreur de transition vers : " + fxmlPath);
             e.printStackTrace();
         }
     }
 
     private void stoperVideo() {
-        if (mediaViewFond != null && mediaViewFond.getMediaPlayer() != null) {
-            mediaViewFond.getMediaPlayer().stop();
-            mediaViewFond.getMediaPlayer().dispose();
+        if (mediaPlayer != null) {
+            mediaPlayer.stop();
+            mediaPlayer.dispose();
         }
     }
 

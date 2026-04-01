@@ -1,6 +1,5 @@
 package iut.clientside.controller;
 
-import iut.clientside.ClientManager;
 import iut.clientside.network.NetworkManager;
 import iut.clientside.network.NetworkObserver;
 import iut.messages.ChatMessage;
@@ -96,6 +95,13 @@ public class WaitingRoomController implements NetworkObserver {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Scene scene = new Scene(loader.load());
             stage.setScene(scene);
+
+            if (fxmlPath.contains("jeu")) {
+                Object controller = loader.getController();
+                if (controller instanceof JeuController jeuController) {
+                    jeuController.initKeyboard(scene);
+                }
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -134,7 +140,9 @@ public class WaitingRoomController implements NetworkObserver {
                     titreJoueursLabel.setText("Joueurs (" + nbActuel + "/" + nbMax + ")");
                     break;
                 case GAME_START :
-                    changerDeScene("/iut/clientside/jeuView.fxml");
+                    changerDeScene("/iut/clientside/jeuOnlineView.fxml");
+                    break;
+                default:
                     break;
             }
         });
