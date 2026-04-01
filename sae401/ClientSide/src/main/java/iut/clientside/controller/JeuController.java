@@ -3,6 +3,7 @@ package iut.clientside.controller;
 import iut.*;
 import iut.clientside.ClientManager;
 import iut.clientside.model.PlayerConfig;
+import iut.clientside.model.SoloGameConfig;
 import iut.messages.*;
 import javafx.application.Platform;
 import javafx.animation.AnimationTimer;
@@ -19,6 +20,12 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.net.URL;
+
+import iut.Content;
+import iut.Map;
+import iut.PerfectMapFactory;
+import iut.PerfectMapWithBreakeableWallFactory;
+import iut.Cell;
 
 public class JeuController {
 
@@ -54,7 +61,10 @@ public class JeuController {
 
     @FXML
     public void initialize() {
+        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
+        tempsRestant = soloConfig.getDurationMinutes() * 60;
+
         chargerSprites();
         genererPlateauProcedural();
         creerJoueur();
@@ -80,19 +90,32 @@ public class JeuController {
         PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
         gameMap = factory.createMap(NB_LIGNES / 2, NB_COLONNES / 2);
         gameMap.generateLabyrinthByAldousBroder();
+        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
 
+        if (soloConfig.getMapType() == SoloGameConfig.MapTypeOption.WITH_BREAKABLE_WALLS) {
+            PerfectMapWithBreakeableWallFactory factory = new PerfectMapWithBreakeableWallFactory();
+            gameMap = factory.createAndGenerateMapByRandomPathMerging(NB_LIGNES / 2, NB_COLONNES / 2);
+        } else {
+            PerfectMapFactory factory = new PerfectMapFactory();
+            gameMap = factory.createAndGenerateMapByRandomPathMerging(NB_LIGNES / 2, NB_COLONNES / 2);
+        }
+
+        // Convertir la map en visuels
         var mapData = gameMap.getMap();
         for (int y = 0; y < mapData.size() && y < NB_LIGNES; y++) {
             var row = mapData.get(y);
             for (int x = 0; x < row.size() && x < NB_COLONNES; x++) {
                 Cell cell = row.get(x);
                 ImageView viewTuile = new ImageView();
+
+                // Choisir l'image selon le contenu
                 switch (cell.getContent()) {
                     case WALL -> viewTuile.setImage(imgMurIndestructible);
                     case EMPTY -> viewTuile.setImage(imgSolHerbe);
                     case BREAKABLE_WALL -> viewTuile.setImage(imgMurCassable);
                     default -> viewTuile.setImage(imgSolHerbe);
                 }
+
                 viewTuile.setFitWidth(TAILLE_TUILE);
                 viewTuile.setFitHeight(TAILLE_TUILE);
                 plateauGrid.add(viewTuile, x, y);
@@ -219,6 +242,7 @@ public class JeuController {
         AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
         anim.play();
 
+        // Send bomb placed message
         String playerId = PlayerConfig.getInstance().getPseudo();
         BombPlacedMessage bombMsg = new BombPlacedMessage(playerId, bombX, bombY);
         ClientManager.sendMessage(bombMsg);
