@@ -13,13 +13,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.StackPane;
-import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.net.URL;
 import java.util.List;
 
 public class LobbyController implements NetworkObserver {
@@ -110,23 +108,15 @@ public class LobbyController implements NetworkObserver {
             String display = lobbyNames.get(i) + " (" + current + "/" + max + " joueurs)";
             lobbyItems.add(display);
         }
-        configurerFondVideo();
     }
 
     private void configurerFondVideo() {
-        URL mediaUrl = getClass().getResource("/iut/clientside/media/MainPage.mp4");
-        if (mediaUrl != null) {
-            Media media = new Media(mediaUrl.toExternalForm());
-            mediaPlayer = new MediaPlayer(media);
-            mediaViewFond.setMediaPlayer(mediaPlayer);
-
-            mediaViewFond.setPreserveRatio(true);
-            mediaViewFond.fitWidthProperty().bind(racinePane.widthProperty());
-            mediaViewFond.fitHeightProperty().bind(racinePane.heightProperty());
-
-            mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-            mediaPlayer.setAutoPlay(true); // Lancement automatique propre
-        }
+        mediaPlayer = ViewControllerHelper.configurerFondVideo(
+                this,
+                "/iut/clientside/media/MainPage.mp4",
+                mediaViewFond,
+                racinePane
+        );
     }
 
     @FXML
@@ -218,8 +208,10 @@ public class LobbyController implements NetworkObserver {
         try {
             stoperVideo();
             Stage stage = (Stage) racinePane.getScene().getWindow();
+            double targetWidth = Math.max(stage.getWidth(), 1280);
+            double targetHeight = Math.max(stage.getHeight(), 720);
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
-            Scene scene = new Scene(loader.load());
+            Scene scene = new Scene(loader.load(), targetWidth, targetHeight);
             stage.setScene(scene);
 
             Platform.runLater(() -> stage.setFullScreen(PlayerConfig.getInstance().isFullscreen()));
@@ -234,10 +226,8 @@ public class LobbyController implements NetworkObserver {
     }
 
     private void stoperVideo() {
-        if (mediaPlayer != null) {
-            mediaPlayer.stop();
-            mediaPlayer.dispose();
-        }
+        ViewControllerHelper.stoperVideo(mediaPlayer);
+        mediaPlayer = null;
     }
 
     @Override

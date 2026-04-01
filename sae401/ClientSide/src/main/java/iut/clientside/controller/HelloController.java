@@ -23,7 +23,6 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.stage.Stage;
@@ -100,22 +99,16 @@ public class HelloController {
     private boolean soloUiInitialized = false;
     private int soloBotCount = 0;
     private int soloLives = 3;
+    private MediaPlayer mediaPlayer;
 
     @FXML
     public void initialize() {
-        URL videoUrl = getClass().getResource("/iut/clientside/media/MainPage.mp4");
-        if (videoUrl != null) {
-            Media media = new Media(videoUrl.toString());
-            MediaPlayer mediaPlayer = new MediaPlayer(media);
-            mediaViewFond.setMediaPlayer(mediaPlayer);
-            mediaViewFond.fitWidthProperty().bind(racinePane.widthProperty());
-            mediaViewFond.fitHeightProperty().bind(racinePane.heightProperty());
-            mediaViewFond.setPreserveRatio(false);
-            mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-            mediaPlayer.play();
-        } else {
-            System.err.println("Erreur : MainPage.mp4 introuvable.");
-        }
+        mediaPlayer = ViewControllerHelper.configurerFondVideo(
+                this,
+                "/iut/clientside/media/MainPage.mp4",
+                mediaViewFond,
+                racinePane
+        );
     }
 
     private void initSoloUiIfNeeded() {
@@ -418,10 +411,8 @@ public class HelloController {
     }
 
     private void stoperVideo() {
-        if (mediaViewFond != null && mediaViewFond.getMediaPlayer() != null) {
-            mediaViewFond.getMediaPlayer().stop();
-            mediaViewFond.getMediaPlayer().dispose();
-        }
+        ViewControllerHelper.stoperVideo(mediaPlayer);
+        mediaPlayer = null;
     }
 
     private void changerScene(String fxmlPath) throws IOException {
@@ -430,8 +421,10 @@ public class HelloController {
         }
 
         Stage stage = (Stage) racinePane.getScene().getWindow();
+        double targetWidth = Math.max(stage.getWidth(), 1280);
+        double targetHeight = Math.max(stage.getHeight(), 720);
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(fxmlPath));
-        Scene scene = new Scene(fxmlLoader.load());
+        Scene scene = new Scene(fxmlLoader.load(), targetWidth, targetHeight);
         stage.setScene(scene);
         stage.setFullScreen(PlayerConfig.getInstance().isFullscreen());
 

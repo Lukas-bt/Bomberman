@@ -38,10 +38,34 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 
 public abstract class JeuController {
+
+    private enum EndGameCause {
+        TIME_UP,
+        PLAYER_DEAD
+    }
+
+    private static final class ActiveBomb {
+        private final int x;
+        private final int y;
+        private final ImageView view;
+        private final Timeline fuseTimeline;
+        private boolean exploded;
+
+        private ActiveBomb(int x, int y, ImageView view, Timeline fuseTimeline) {
+            this.x = x;
+            this.y = y;
+            this.view = view;
+            this.fuseTimeline = fuseTimeline;
+            this.exploded = false;
+        }
+    }
 
     @FXML private GridPane plateauGrid;
     @FXML private Label labelScore;
@@ -52,6 +76,9 @@ public abstract class JeuController {
     private final int NB_COLONNES = 15;
     private final int NB_LIGNES = 13;
     private final int TAILLE_TUILE = 48;
+    private static final double COLLISION_MARGIN_X = 10;
+    private static final double COLLISION_MARGIN_Y_TOP = 15;
+    private static final double COLLISION_MARGIN_Y_BOT = 5;
 
     private Image imgSolHerbe;
     private Image imgMurIndestructible;
@@ -70,6 +97,9 @@ public abstract class JeuController {
     private int playerLives = 3;
     private boolean deathSequenceRunning = false;
     private boolean endScreenDisplayed = false;
+    private EndGameCause endGameCause = EndGameCause.TIME_UP;
+    private final java.util.Map<String, ActiveBomb> activeBombs = new HashMap<>();
+    private String passThroughBombKey;
 
     private AnimationTimer movementTimer;
     private Timeline chrono;
@@ -221,26 +251,40 @@ public abstract class JeuController {
                 int secs = tempsRestant % 60;
                 labelTemps.setText(String.format("Temps: %d:%02d", mins, secs));
             } else {
-                finDePartie();
+                finDePartie(EndGameCause.TIME_UP);
             }
         }));
         chrono.setCycleCount(Timeline.INDEFINITE);
         chrono.play();
     }
 
-    void finDePartie() {
+    private String buildEndMessage(EndGameCause cause) {
+        return cause == EndGameCause.PLAYER_DEAD
+                ? "Vous êtes mort !"
+                : "Le temps de jeu est écoulé !";
+    }
+
+    void finDePartie(EndGameCause cause) {
         if (endScreenDisplayed) {
             return;
         }
         endScreenDisplayed = true;
+        endGameCause = cause;
 
         if (movementTimer != null) movementTimer.stop();
         if (chrono != null) chrono.stop();
 
         try {
             Stage stage = (Stage) plateauGrid.getScene().getWindow();
+            double targetWidth = Math.max(stage.getWidth(), 1280);
+            double targetHeight = Math.max(stage.getHeight(), 720);
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/endGameView.fxml"));
-            Scene scene = new Scene(loader.load());
+            Parent root = loader.load();
+            EndGameController controller = loader.getController();
+            if (controller != null) {
+                controller.setEndGameMessage(buildEndMessage(endGameCause));
+            }
+            Scene scene = new Scene(root, targetWidth, targetHeight);
             stage.setScene(scene);
 
             Platform.runLater(() -> stage.setFullScreen(PlayerConfig.getInstance().isFullscreen()));
@@ -249,11 +293,44 @@ public abstract class JeuController {
         }
     }
 
+    void finDePartie() {
+        finDePartie(endGameCause);
+    }
+
+    private String toBombKey(int x, int y) {
+        return x + ":" + y;
+    }
+
+    private boolean hasActiveBombAt(int x, int y) {
+        ActiveBomb bomb = activeBombs.get(toBombKey(x, y));
+        return bomb != null && !bomb.exploded;
+    }
+
+    private void triggerBombExplosion(int x, int y) {
+        String key = toBombKey(x, y);
+        ActiveBomb bomb = activeBombs.get(key);
+        if (bomb == null || bomb.exploded) {
+            return;
+        }
+
+        bomb.exploded = true;
+        activeBombs.remove(key);
+        if (key.equals(passThroughBombKey)) {
+            passThroughBombKey = null;
+        }
+        bomb.fuseTimeline.stop();
+        exploserBombe(bomb);
+    }
+
     private void poserBombeGraphique() {
         if (tempsRestant <= 0) return;
 
         int bombX = (int)((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
         int bombY = (int)((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+
+        if (hasActiveBombAt(bombX, bombY)) {
+            return;
+        }
 
         ImageView bombeView = new ImageView();
         bombeView.setFitWidth(TAILLE_TUILE);
@@ -265,8 +342,14 @@ public abstract class JeuController {
         String folder = "/iut/clientside/output/bomb/";
         AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
         anim.play();
+        SoundEffectManager.playBombPlaced();
 
-        Timeline explosionTimeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> exploserBombe(bombX, bombY, bombeView)));
+        Timeline explosionTimeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> triggerBombExplosion(bombX, bombY)));
+        ActiveBomb activeBomb = new ActiveBomb(bombX, bombY, bombeView, explosionTimeline);
+        String bombKey = toBombKey(bombX, bombY);
+        activeBombs.put(bombKey, activeBomb);
+        // Le joueur peut sortir de la case de sa bombe juste après la pose.
+        passThroughBombKey = bombKey;
         explosionTimeline.play();
 
         // Send bomb placed message
@@ -276,16 +359,18 @@ public abstract class JeuController {
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
 
-    private void exploserBombe(int bombX, int bombY, ImageView bombeView) {
-        plateauGrid.getChildren().remove(bombeView);
+    private void exploserBombe(ActiveBomb bomb) {
+        plateauGrid.getChildren().remove(bomb.view);
+        SoundEffectManager.playBombExplosion();
         List<ImageView> explosionViews = new ArrayList<>();
         List<GridPosition> fireCells = new ArrayList<>();
+        Set<String> chainedBombKeys = new LinkedHashSet<>();
 
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 if (Math.abs(i) + Math.abs(j) <= 1) {
-                    int x = bombX + i;
-                    int y = bombY + j;
+                    int x = bomb.x + i;
+                    int y = bomb.y + j;
 
                     if (x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
                         Content cellContent = gameMap.getMap().get(y).get(x).getContent();
@@ -310,6 +395,10 @@ public abstract class JeuController {
 
                         AnimationClient anim = new AnimationClient(explosionView, "/iut/clientside/output/explosions/", "explosion_0_", 14);
                         anim.play();
+
+                        if (!(x == bomb.x && y == bomb.y) && hasActiveBombAt(x, y)) {
+                            chainedBombKeys.add(toBombKey(x, y));
+                        }
                     }
                 }
             }
@@ -323,6 +412,13 @@ public abstract class JeuController {
             }
         }));
         clearExplosionTimeline.play();
+
+        for (String chainedBombKey : chainedBombKeys) {
+            String[] parts = chainedBombKey.split(":", 2);
+            int chainX = Integer.parseInt(parts[0]);
+            int chainY = Integer.parseInt(parts[1]);
+            triggerBombExplosion(chainX, chainY);
+        }
     }
 
     protected void checkPlayerCollision(List<GridPosition> fireCells) {
@@ -353,6 +449,7 @@ public abstract class JeuController {
         deathSequenceRunning = true;
         velocityX = 0;
         velocityY = 0;
+        SoundEffectManager.playPlayerDeath();
 
         if (movementTimer != null) {
             movementTimer.stop();
@@ -367,13 +464,13 @@ public abstract class JeuController {
     private void jouerTransitionMortVersFin() {
         Scene scene = plateauGrid.getScene();
         if (scene == null) {
-            finDePartie();
+            finDePartie(EndGameCause.PLAYER_DEAD);
             return;
         }
 
         Parent root = scene.getRoot();
         if (!(root instanceof Pane paneRoot)) {
-            finDePartie();
+            finDePartie(EndGameCause.PLAYER_DEAD);
             return;
         }
 
@@ -412,7 +509,7 @@ public abstract class JeuController {
 
         irisOutTimeline.setOnFinished(e -> {
             PauseTransition holdOnDeath = new PauseTransition(Duration.seconds(1.6));
-            holdOnDeath.setOnFinished(event -> finDePartie());
+            holdOnDeath.setOnFinished(event -> finDePartie(EndGameCause.PLAYER_DEAD));
             holdOnDeath.play();
         });
         irisOutTimeline.play();
@@ -536,6 +633,8 @@ public abstract class JeuController {
     private void updateMovement() {
         if (velocityX == 0 && velocityY == 0) return;
 
+        updatePassThroughBombState();
+
         double newX = playerX + velocityX;
         double newY = playerY + velocityY;
 
@@ -543,14 +642,10 @@ public abstract class JeuController {
             return;
         }
 
-        double marginX = 10;
-        double marginYTop = 15;
-        double marginYBot = 5;
-
-        int leftCell = (int) ((newX + marginX) / TAILLE_TUILE);
-        int rightCell = (int) ((newX + TAILLE_TUILE - marginX - 1) / TAILLE_TUILE);
-        int topCell = (int) ((newY + marginYTop) / TAILLE_TUILE);
-        int bottomCell = (int) ((newY + TAILLE_TUILE - marginYBot - 1) / TAILLE_TUILE);
+        int leftCell = (int) ((newX + COLLISION_MARGIN_X) / TAILLE_TUILE);
+        int rightCell = (int) ((newX + TAILLE_TUILE - COLLISION_MARGIN_X - 1) / TAILLE_TUILE);
+        int topCell = (int) ((newY + COLLISION_MARGIN_Y_TOP) / TAILLE_TUILE);
+        int bottomCell = (int) ((newY + TAILLE_TUILE - COLLISION_MARGIN_Y_BOT - 1) / TAILLE_TUILE);
 
         if (isSolid(leftCell, topCell) || isSolid(rightCell, topCell) ||
                 isSolid(leftCell, bottomCell) || isSolid(rightCell, bottomCell)) {
@@ -588,9 +683,49 @@ public abstract class JeuController {
     private boolean isSolid(int x, int y) {
         if (gameMap != null && y >= 0 && y < gameMap.getMap().size() && x >= 0 && x < gameMap.getMap().get(y).size()) {
             Content content = gameMap.getMap().get(y).get(x).getContent();
-            return content == Content.WALL || content == Content.BREAKABLE_WALL;
+            if (content == Content.WALL || content == Content.BREAKABLE_WALL) {
+                return true;
+            }
+
+            String bombKey = toBombKey(x, y);
+            if (hasActiveBombAt(x, y)) {
+                return !bombKey.equals(passThroughBombKey);
+            }
+            return false;
         }
         return true;
+    }
+
+    private void updatePassThroughBombState() {
+        if (passThroughBombKey == null) {
+            return;
+        }
+
+        ActiveBomb passThroughBomb = activeBombs.get(passThroughBombKey);
+        if (passThroughBomb == null || passThroughBomb.exploded) {
+            passThroughBombKey = null;
+            return;
+        }
+
+        double hitboxLeft = playerX + COLLISION_MARGIN_X;
+        double hitboxRight = playerX + TAILLE_TUILE - COLLISION_MARGIN_X;
+        double hitboxTop = playerY + COLLISION_MARGIN_Y_TOP;
+        double hitboxBottom = playerY + TAILLE_TUILE - COLLISION_MARGIN_Y_BOT;
+
+        double bombLeft = passThroughBomb.x * TAILLE_TUILE;
+        double bombRight = bombLeft + TAILLE_TUILE;
+        double bombTop = passThroughBomb.y * TAILLE_TUILE;
+        double bombBottom = bombTop + TAILLE_TUILE;
+
+        boolean stillOverlappingBomb = hitboxRight > bombLeft
+                && hitboxLeft < bombRight
+                && hitboxBottom > bombTop
+                && hitboxTop < bombBottom;
+
+        if (!stillOverlappingBomb) {
+            // Des que la hitbox ne chevauche plus la case, la bombe redevient bloquante.
+            passThroughBombKey = null;
+        }
     }
 
     private boolean isSolidWall(int x, int y) {

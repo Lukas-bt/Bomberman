@@ -92,8 +92,10 @@ public class WaitingRoomController implements NetworkObserver {
         try {
             NetworkManager.getInstance().removeObserver(this);
             Stage stage = (Stage) racinePane.getScene().getWindow();
+            double targetWidth = Math.max(stage.getWidth(), 1280);
+            double targetHeight = Math.max(stage.getHeight(), 720);
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
-            Scene scene = new Scene(loader.load());
+            Scene scene = new Scene(loader.load(), targetWidth, targetHeight);
             stage.setScene(scene);
 
             if (fxmlPath.contains("jeu")) {
