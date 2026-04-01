@@ -104,6 +104,7 @@ public class Server {
         List<String> lobbyNames = new ArrayList<>();
         List<Integer> maxPlayers = new ArrayList<>();
         List<Integer> currentPlayers = new ArrayList<>();
+        List<String> statuses = new ArrayList<>(); // <-- AJOUT DE LA LISTE
 
         // On récupère la liste à jour
         for (Lobby lobby : getAllLobbies()) {
@@ -111,9 +112,11 @@ public class Server {
             lobbyNames.add(lobby.getName());
             maxPlayers.add(lobby.getMaxPlayers());
             currentPlayers.add(lobby.getPlayerCount());
+            statuses.add(lobby.getStatus()); // <-- AJOUT DE L'ÉTAT
         }
 
-        LobbyListMessage msg = new LobbyListMessage(lobbyIds, lobbyNames, maxPlayers, currentPlayers);
+        // 🚨 NOUVEAU : On passe bien les 5 arguments !
+        LobbyListMessage msg = new LobbyListMessage(lobbyIds, lobbyNames, maxPlayers, currentPlayers, statuses);
 
         // On envoie le message à absolument tout le monde
         synchronized (clientsConnectes) {

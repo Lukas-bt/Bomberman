@@ -114,13 +114,18 @@ public class ClientHandler extends Thread {
         List<String> lobbyNames = new ArrayList<>();
         List<Integer> maxPlayers = new ArrayList<>();
         List<Integer> currentPlayers = new ArrayList<>();
+        List<String> statuses = new ArrayList<>(); // <-- NOUVEAU
+
         for (Lobby lobby : LobbyManager.getInstance().getAllLobbies()) {
             lobbyIds.add(lobby.getName());
             lobbyNames.add(lobby.getName());
             maxPlayers.add(lobby.getMaxPlayers());
             currentPlayers.add(lobby.getPlayerCount());
+            statuses.add(lobby.getStatus()); // <-- On récupère l'état calculé
         }
-        LobbyListMessage msg = new LobbyListMessage(lobbyIds, lobbyNames, maxPlayers, currentPlayers);
+
+        // On envoie le message mis à jour (pense aussi à modifier Server.broadcastLobbyList de la même façon !)
+        LobbyListMessage msg = new LobbyListMessage(lobbyIds, lobbyNames, maxPlayers, currentPlayers, statuses);
         send(msg);
     }
 
