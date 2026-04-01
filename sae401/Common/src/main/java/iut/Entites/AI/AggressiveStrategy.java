@@ -19,7 +19,7 @@ import java.util.Random;
  */
 public class AggressiveStrategy implements Strategy {
     private Random random = new Random();
-    private int changeDirectionCounter = 0;
+    private int changeDirectionCounter = 3;  // Initialiser à 3, pas 0 !
     private String currentDirection = "N";
     private double lastPositionX = 0;
     private double lastPositionY = 0;
@@ -53,34 +53,35 @@ public class AggressiveStrategy implements Strategy {
             stuckCounter = 0;
         }
         
-        // Changer de direction rapidement et agressivement
+        // Changer de direction - mais MOINS souvent pour éviter le chaos
         changeDirectionCounter--;
         if (changeDirectionCounter <= 0) {
             String[] directions = {"N", "S", "E", "W"};
             currentDirection = directions[random.nextInt(4)];
             player.setDirection(currentDirection);
             
+            // Durées plus longues pour un mouvement moins chaotique
             changeDirectionCounter = switch(difficulty) {
-                case EASY -> 2;       // Change souvent
-                case MEDIUM -> 1;     // Change très souvent
-                case HARD -> 1;       // Change ultra souvent
+                case EASY -> 5;       // 167ms à 30/sec
+                case MEDIUM -> 4;     // 133ms à 30/sec
+                case HARD -> 3;       // 100ms à 30/sec
             };
         } else {
             player.setDirection(currentDirection);
         }
         
-        // Poser ÉNORMÉMENT de bombes - Le cœur de l'agressivité
+        // Poser beaucoup de bombes - agressif mais pas excessif
         double bombProbability = switch(difficulty) {
-            case EASY -> 0.40;      // 40% - Très agressif
-            case MEDIUM -> 0.55;    // 55% - Extrêmement agressif
-            case HARD -> 0.70;      // 70% - ULTRA agressif !!!
+            case EASY -> 0.30;      // 30%
+            case MEDIUM -> 0.40;    // 40%
+            case HARD -> 0.50;      // 50%
         };
         
-        // Double/triple jet de dés pour rafales de bombes
+        // Double jet de dés pour rafales modérées de bombes
         int bombAttempts = switch(difficulty) {
-            case EASY -> 2;
-            case MEDIUM -> 3;
-            case HARD -> 4;
+            case EASY -> 1;
+            case MEDIUM -> 2;
+            case HARD -> 2;
         };
         
         for (int i = 0; i < bombAttempts; i++) {
@@ -91,7 +92,7 @@ public class AggressiveStrategy implements Strategy {
         
         // En HARD : casser les murs aussi
         if (difficulty == BotDifficulty.HARD) {
-            double wallBreakProb = 0.20;  // 20% chance de casser les murs
+            double wallBreakProb = 0.10;  // 10% chance de casser les murs
             if (Math.random() < wallBreakProb) {
                 player.putBomb();
             }
