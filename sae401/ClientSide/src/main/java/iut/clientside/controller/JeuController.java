@@ -89,6 +89,7 @@ public abstract class JeuController {
     private Game gameEngine;
     private List<Player> bots;
     private List<ImageView> botViews;
+    private List<AnimationJoueur> botAnimations;
 
     @FXML
     public void initialize() {
@@ -234,19 +235,31 @@ public abstract class JeuController {
         SoloGameConfig soloConfig = SoloGameConfig.getInstance();
         bots = new ArrayList<>();
         botViews = new ArrayList<>();
+        botAnimations = new ArrayList<>();
         gameEngine = new Game(gameMap);
 
         // Récupérer les configurations des bots
         List<SoloGameConfig.BotConfig> botConfigs = soloConfig.getBotConfigs();
         
+        // Sprites disponibles (0-34 sauf 6 et 9)
+        int[] availableSprites = {0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34};
+        
         int botId = 1; // Le joueur humain est l'ID 0
+        int botIndex = 0;
         for (SoloGameConfig.BotConfig config : botConfigs) {
             // Trouver une position de spawn valide pour le bot
-            int botSpawnX = spawnCellX + (botId % 3) * 3;
-            int botSpawnY = spawnCellY + (botId / 3) * 3;
+            int botSpawnCellX = spawnCellX + (botIndex % 3) * 2;
+            int botSpawnCellY = spawnCellY + (botIndex / 3) * 2;
+            
+            // Vérifier que les coordonnées sont valides
+            if (botSpawnCellX >= NB_COLONNES) botSpawnCellX = NB_COLONNES - 1;
+            if (botSpawnCellY >= NB_LIGNES) botSpawnCellY = NB_LIGNES - 1;
+            
+            int botPixelX = botSpawnCellX * TAILLE_TUILE;
+            int botPixelY = botSpawnCellY * TAILLE_TUILE;
             
             // Créer le joueur bot avec la stratégie correspondante
-            Player bot = new Player(botId, "Bot_" + botId, botSpawnX * TAILLE_TUILE, botSpawnY * TAILLE_TUILE, gameMap);
+            Player bot = new Player(botId, "Bot_" + botId, botPixelX, botPixelY, gameMap);
             bot.setBotDifficulty(config.getDifficulty());
             bot.setState(PlayerState.STOPPED);
             
@@ -256,20 +269,26 @@ public abstract class JeuController {
             bots.add(bot);
             gameEngine.addPlayer(bot);
             
-            // Créer la vue du bot
+            // Créer la vue du bot avec animation - sprite aléatoire
             ImageView botView = new ImageView();
             botView.setFitWidth(TAILLE_TUILE);
             botView.setFitHeight(TAILLE_TUILE);
             
-            // Utiliser une couleur simple pour le bot (cercle coloré temporairement)
+            // Choisir un sprite aléatoire pour le bot
+            int randomSpriteId = availableSprites[(int)(Math.random() * availableSprites.length)];
+            AnimationJoueur botAnimation = new AnimationJoueur(botView, randomSpriteId);
+            botAnimations.add(botAnimation);
+            
+            // Ajouter à la GridPane
             plateauGrid.add(botView, 0, 0);
-            botView.setTranslateX(botSpawnX * TAILLE_TUILE);
-            botView.setTranslateY(botSpawnY * TAILLE_TUILE);
+            botView.setTranslateX(botPixelX);
+            botView.setTranslateY(botPixelY);
             botView.toFront();
             
             botViews.add(botView);
             
             botId++;
+            botIndex++;
         }
     }
 
@@ -628,7 +647,7 @@ public abstract class JeuController {
      * Met à jour les positions et actions des bots
      */
     private void updateBots() {
-        if (bots == null || bots.isEmpty() || gameEngine == null) {
+        if (bots == null || bots.isEmpty() || gameEngine == null || botAnimations == null) {
             return;
         }
 
@@ -637,17 +656,33 @@ public abstract class JeuController {
             if (bot.getStrategy() != null && bot.getState() != PlayerState.DEAD) {
                 // Exécuter la stratégie du bot (décide mouvement et bombes)
                 bot.getStrategy().execute(bot, gameEngine);
+                
+                // Appliquer le mouvement (deplacer utilise la direction définie par la stratégie)
+                bot.deplacer(bot.getDirection());
             }
         }
 
         // Mettre à jour les vues des bots
-        for (int i = 0; i < bots.size() && i < botViews.size(); i++) {
+        for (int i = 0; i < bots.size() && i < botViews.size() && i < botAnimations.size(); i++) {
             Player bot = bots.get(i);
             ImageView botView = botViews.get(i);
+            AnimationJoueur botAnim = botAnimations.get(i);
             
             // Mettre à jour la position visuelle du bot
             botView.setTranslateX(bot.getPosX());
             botView.setTranslateY(bot.getPosY());
+            
+            // Mettre à jour l'animation selon l'état du bot
+            String direction = bot.getDirection();
+            if ("S".equals(direction)) {
+                botAnim.changerEtat("S");
+            } else if ("N".equals(direction)) {
+                botAnim.changerEtat("N");
+            } else if ("E".equals(direction)) {
+                botAnim.changerEtat("E");
+            } else if ("W".equals(direction)) {
+                botAnim.changerEtat("W");
+            }
         }
     }
 
