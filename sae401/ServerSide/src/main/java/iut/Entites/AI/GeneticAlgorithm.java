@@ -1,4 +1,4 @@
-package iut.Entites;
+package iut.Entites.AI;
 
 import java.util.*;
 

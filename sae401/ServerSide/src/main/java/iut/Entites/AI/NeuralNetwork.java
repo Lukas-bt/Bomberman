@@ -1,6 +1,7 @@
-package iut.Entites;
+package iut.Entites.AI;
 
 import iut.*;
+import iut.Entites.*;
 import java.util.Random;
 
 /**

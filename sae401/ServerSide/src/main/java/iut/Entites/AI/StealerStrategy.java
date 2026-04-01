@@ -1,9 +1,12 @@
-package iut.Entites;
+package iut.Entites.AI;
 
 import iut.Cell;
 import iut.Content;
 import iut.Game;
 import iut.Map;
+import iut.Entites.Player;
+import iut.Entites.Strategy;
+import iut.Entites.PlayerState;
 
 import java.util.Random;
 

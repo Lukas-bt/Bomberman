@@ -4,25 +4,6 @@ import iut.Map;
 import iut.Content;
 
 
-/**
- * Énumération des niveaux de difficulté pour les bots.
- */
-enum BotDifficulty {
-    EASY(2, 2, 0.5),      // Vision réduite, réaction lente, peu de stratégie
-    MEDIUM(3, 3, 0.7),    // Vision normale, réaction normale, bonne stratégie
-    HARD(5, 4, 0.9);      // Vision large, réaction rapide, stratégie avancée
-
-    public final int visionRadius;
-    public final int dangerRadius;
-    public final double aggressiveness; // 0.0 à 1.0
-
-    BotDifficulty(int dangerRadius, int visionRadius, double aggressiveness) {
-        this.dangerRadius = dangerRadius;
-        this.visionRadius = visionRadius;
-        this.aggressiveness = aggressiveness;
-    }
-}
-
 public class Player {
 
 	private String name;

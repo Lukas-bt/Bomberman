@@ -20,7 +20,8 @@ public class SoloGameConfig {
         SAFE,
         AGGRESSIVE,
         STEALER,
-        RANDOM
+        RANDOM,
+        Q_LEARNING
     }
 
     public enum MapTypeOption {

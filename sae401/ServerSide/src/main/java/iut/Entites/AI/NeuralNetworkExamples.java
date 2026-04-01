@@ -1,4 +1,4 @@
-package iut.Entites;
+package iut.Entites.AI;
 
 /**
  * Classe d'exemples et de tests pour le réseau de neurones

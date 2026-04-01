@@ -1,9 +1,12 @@
-package iut.Entites;
+package iut.Entites.AI;
 
 import iut.Cell;
 import iut.Content;
 import iut.Game;
 import iut.Map;
+import iut.Entites.Player;
+import iut.Entites.Strategy;
+import iut.Entites.PlayerState;
 
 import java.util.Random;
 
@@ -310,12 +313,6 @@ public class SafeStrategy implements Strategy {
 
         return minDistance == Integer.MAX_VALUE ? 0 : minDistance;
     }
-
-    /**
-     * Gère la présence d'une menace : se cache ou pose une bombe.
-     * DÉPRÉCIÉ - Remplacé par avoidThreat() et attackThreat()
-     */
-    @Deprecated
 
     // ============================================================
     // NIVEAU 3 : RECHERCHE DE POWERUPS
