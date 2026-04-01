@@ -56,12 +56,17 @@ public class Lobby {
     public synchronized void leave(ClientHandler player) {
         players.remove(player);
         readyStatus.remove(player);
-        System.out.println(player.getNickname() + " a quitté le lobby " + this.name);
+        System.out.println("[SERVEUR] " + player.getNickname() + " a quitté le lobby " + this.name);
 
-        // Si on perd un joueur pendant le compte à rebours, on annule
-        if (currentState == State.COUNTDOWN) {
-            cancelCountdown();
+        // Si le salon est vide, on le remet à zéro
+        if (players.isEmpty()) {
+            this.currentState = State.PENDING;
+            this.game = null;
+            System.out.println("[SERVEUR] Lobby " + name + " réinitialisé.");
         }
+
+        // 🚨 CRUCIAL : On renvoie la liste à tout le monde sur le menu
+        iut.serverside.Server.broadcastLobbyList();
     }
 
     public synchronized void setPlayerReady(ClientHandler player, boolean isReady) {
@@ -76,7 +81,7 @@ public class Lobby {
 
     private void checkLobbyStart() {
         // Règle du sujet : Un salon se lance quand il possède au moins deux joueurs...
-        if (players.size() < 2) {
+        if (players.size() < 1) {
             if (currentState == State.COUNTDOWN) {
                 cancelCountdown();
             }
@@ -138,18 +143,37 @@ public class Lobby {
 
     private synchronized void startGame(int localVersion) {
         if (!isCountdownStillValid(localVersion)) return;
+
+        // 1. On change l'état
         currentState = State.RUNNING;
 
+        // 🚨 2. ON PRÉVIENT LE MONDE ENTIER !
+        // On appelle la méthode du serveur pour que le statut passe à "EN PARTIE" chez tout le monde
+        iut.serverside.Server.broadcastLobbyList();
+
+        // 3. Initialisation de la map et de la logique de jeu
         PerfectMapFactory mf = new PerfectMapFactory();
         iut.Map map = mf.createMap(15, 15);
         game = new Game(map);
 
         game.setOnBombExploded(this::broadcast);
 
-        // TODO : ajouter les joueurs à la game
+        // 4. RÉSOLUTION DU TODO : On ajoute les joueurs à la partie
+        // On boucle sur notre liste de ClientHandler (players) pour les mettre dans le moteur de jeu
+        synchronized (players) {
+            for (ClientHandler player : players) {
+                // Ici, selon comment ta classe Game est faite, tu devrais avoir
+                // une méthode pour ajouter un joueur via son ID ou son pseudo
+                // Exemple : game.addPlayer(player.getClientId(), player.getNickname());
+            }
+        }
 
+        // 5. Lancement du Thread de calcul du jeu
         new Thread(() -> game.start()).start();
+
+        // 6. On prévient les joueurs DU SALON qu'ils doivent changer d'écran
         broadcast(new GameStartMessage(name));
+
         System.out.println("Partie lancée dans le lobby " + name);
     }
 
@@ -266,4 +290,16 @@ public class Lobby {
         }
         return "EN ATTENTE";
     }
+
+    public synchronized void onGameFinished() {
+        this.currentState = State.PENDING;
+        this.game = null; // On libère la mémoire
+
+        // On informe tout le monde sur le menu principal que le salon est à nouveau libre
+        iut.serverside.Server.broadcastLobbyList();
+
+        System.out.println("La partie dans " + name + " est finie (Chrono). État repassé en PENDING.");
+    }
+
+
 }

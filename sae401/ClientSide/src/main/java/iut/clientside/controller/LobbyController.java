@@ -74,11 +74,22 @@ public class LobbyController implements NetworkObserver {
                     cellule.setStyle("-fx-background-color: transparent;");
                 } else {
                     cellule.setText(item);
+
+                    // 🎨 LOGIQUE DES COULEURS
+                    String styleBase = "-fx-font-weight: bold; -fx-padding: 10; -fx-text-fill: white; ";
+                    String couleurFond;
+
                     if (selected) {
-                        cellule.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10;");
+                        couleurFond = "-fx-background-color: #2196F3; "; // Bleu si sélectionné
+                    } else if (item.contains("[PLEIN]")) {
+                        couleurFond = "-fx-background-color: rgba(244, 67, 54, 0.3); "; // Rouge translucide si plein
+                    } else if (item.contains("[EN PARTIE]")) {
+                        couleurFond = "-fx-background-color: rgba(156, 39, 176, 0.3); "; // Violet translucide si en cours
                     } else {
-                        cellule.setStyle("-fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.05); -fx-font-weight: bold; -fx-padding: 10;");
+                        couleurFond = "-fx-background-color: rgba(255,255,255,0.05); "; // Gris par défaut
                     }
+
+                    cellule.setStyle(styleBase + couleurFond);
                 }
             }
         });

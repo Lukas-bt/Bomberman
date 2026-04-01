@@ -19,6 +19,7 @@ import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.IOException;
 import java.net.URL;
 
 import iut.Content;
@@ -45,7 +46,7 @@ public class JeuController {
 
     private ImageView joueurView;
     private AnimationJoueur animationPerso;
-    private int tempsRestant = 180;
+    private int tempsRestant = 10;
     private double playerX = 0;
     private double playerY = 0;
     private double velocityX = 0;
@@ -70,6 +71,23 @@ public class JeuController {
         creerJoueur();
         startMovementTimer();
         demarrerChrono();
+    }
+
+    @FXML
+    private void retourAuLobby() {
+        // 1. Prévenir le serveur
+        String pseudo = iut.clientside.model.PlayerConfig.getInstance().getPseudo();
+        iut.clientside.network.NetworkManager.getInstance().send(new iut.messages.PlayerLeaveMessage(pseudo));
+
+        try {
+            // 🚨 Utilise plateauGrid ici car racinePane n'existe pas dans ton controlleur
+            Stage stage = (Stage) plateauGrid.getScene().getWindow();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/lobbyView.fxml"));
+            Scene scene = new Scene(loader.load());
+            stage.setScene(scene);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private void chargerSprites() {
@@ -411,4 +429,6 @@ public class JeuController {
         }
         return true;
     }
+
+
 }

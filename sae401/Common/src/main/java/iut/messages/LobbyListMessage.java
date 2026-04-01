@@ -7,7 +7,7 @@ public class LobbyListMessage implements Message {
     private List<String> lobbyNames;
     private List<Integer> maxPlayers;
     private List<Integer> currentPlayers;
-    private List<String> statuses;
+    private List<String> statuses; // <-- NOUVEAU : Liste des états (En attente, Plein, etc.)
 
     public LobbyListMessage(List<String> lobbyIds, List<String> lobbyNames, List<Integer> maxPlayers, List<Integer> currentPlayers, List<String> statuses) {
         this.lobbyIds = lobbyIds;

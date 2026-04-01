@@ -99,4 +99,6 @@ public class LobbyManager {
     public synchronized List<Lobby> getAllLobbies() {
         return new ArrayList<>(lobbies);
     }
+
+
 }

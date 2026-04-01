@@ -1,6 +1,8 @@
 package iut.clientside.controller;
 
 import iut.clientside.model.PlayerConfig;
+import iut.clientside.network.NetworkManager;
+import iut.messages.PlayerLeaveMessage;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -43,9 +45,15 @@ public class EndGameController {
     @FXML
     private void retourMenu() {
         try {
+            // 1. On dit au serveur qu'on quitte le salon
+            String pseudo = PlayerConfig.getInstance().getPseudo();
+            NetworkManager.getInstance().send(new PlayerLeaveMessage(pseudo));
+
             stoperVideo();
+
+            // 2. On change vers lobbyView.fxml
             Stage stage = (Stage) racinePane.getScene().getWindow();
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/helloView.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/lobbyView.fxml"));
             Scene scene = new Scene(loader.load());
             stage.setScene(scene);
 

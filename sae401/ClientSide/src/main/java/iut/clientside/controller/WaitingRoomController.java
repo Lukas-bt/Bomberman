@@ -115,6 +115,7 @@ public class WaitingRoomController implements NetworkObserver {
             titreSalonLabel.setText("SALON : " + nomSalon.toUpperCase());
         }
 
+        // 🚨 CORRECTION 2 : La page est prête, on demande au serveur qui est dans le salon !
         NetworkManager.getInstance().send(new LobbyUpdateMessage(nomSalon, new java.util.ArrayList<>(), 0));
     }
 

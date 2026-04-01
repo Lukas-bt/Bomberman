@@ -629,3 +629,50 @@
 [2026-04-01 13:17:47] [INFO] [Serveur] Client #1 créé
 [2026-04-01 13:18:13] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
 [2026-04-01 13:18:13] [INFO] [Serveur] Client #2 créé
+[2026-04-01 15:57:26] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 15:57:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 15:57:41] [INFO] [Serveur] Client #1 créé
+[2026-04-01 16:22:33] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 16:22:46] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:22:46] [INFO] [Serveur] Client #1 créé
+[2026-04-01 16:22:53] [INFO] [#1] A créé le salon : dazd
+[2026-04-01 16:23:04] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:23:04] [INFO] [Serveur] Client #2 créé
+[2026-04-01 16:23:08] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 16:23:08] [INFO] [#1 (Player)] A rejoint le salon : dazd
+[2026-04-01 16:26:22] [INFO] [#1 (Player)] A quitté le salon : dazd
+[2026-04-01 16:30:10] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 16:30:19] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:30:19] [INFO] [Serveur] Client #1 créé
+[2026-04-01 16:30:45] [INFO] [#1] A créé le salon : test
+[2026-04-01 16:31:03] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:31:03] [INFO] [Serveur] Client #2 créé
+[2026-04-01 16:31:21] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 16:31:21] [INFO] [#1 (Player)] A rejoint le salon : test
+[2026-04-01 16:32:04] [INFO] [#1 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 16:32:04] [ERROR] [#1 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 16:32:04] [ERROR] [#1 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 16:32:05] [INFO] [Serveur] Client #1 (Player) déconnecté
+[2026-04-01 16:32:55] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-04-01 16:32:55] [INFO] [Serveur] Client #2 déconnecté
+[2026-04-01 16:39:50] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 16:39:58] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:39:58] [INFO] [Serveur] Client #1 créé
+[2026-04-01 16:40:13] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:40:13] [INFO] [Serveur] Client #2 créé
+[2026-04-01 16:40:22] [INFO] [#1] A créé le salon : test
+[2026-04-01 16:40:25] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 16:40:25] [INFO] [#1 (Player)] A rejoint le salon : test
+[2026-04-01 16:40:51] [INFO] [Serveur] Client #1 (Player) déconnecté
+[2026-04-01 16:41:22] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 16:41:22] [INFO] [#2 (Player)] A rejoint le salon : test
+[2026-04-01 16:41:23] [INFO] [#2 (Player)] A quitté le salon : test
+[2026-04-01 16:41:30] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 16:41:30] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-04-01 16:41:34] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:41:34] [INFO] [Serveur] Client #3 créé
+[2026-04-01 16:41:45] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:41:45] [INFO] [Serveur] Client #4 créé
+[2026-04-01 16:41:49] [INFO] [Serveur] Client #3 s'appelle : Player
+[2026-04-01 16:41:49] [INFO] [#3 (Player)] A rejoint le salon : test
+[2026-04-01 16:42:15] [INFO] [Serveur] Client #3 (Player) déconnecté
