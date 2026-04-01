@@ -4,6 +4,7 @@ import iut.Direction;
 import iut.clientside.model.PlayerConfig;
 import iut.messages.GridPosition;
 import iut.clientside.ClientManager;
+import iut.messages.GameEndMessage;
 import iut.clientside.network.NetworkManager;
 import iut.clientside.network.NetworkObserver;
 import iut.messages.BombExplodedMessage;
@@ -77,6 +78,13 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
                     if (message instanceof BombExplodedMessage bombMsg) {
                         removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
+                        handleRemoteDeaths(bombMsg.getDeadPlayerIds());
+                    }
+                }
+
+                case GAME_END -> {
+                    if (message instanceof GameEndMessage endMsg) {
+                        handleGameEnd(endMsg);
                     }
                 }
 
@@ -187,6 +195,35 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
         if (bombView != null) {
             getPlateauGrid().getChildren().remove(bombView);
+        }
+    }
+    private void handleRemoteDeaths(List<String> deadPlayerIds) {
+        String myId = PlayerConfig.getInstance().getPseudo();
+
+        for (String deadId : deadPlayerIds) {
+            if (deadId.equals(myId)) {
+                continue;
+            }
+
+            AnimationJoueur remoteAnim = otherPlayerAnimations.get(deadId);
+
+            if (remoteAnim != null) {
+                remoteAnim.jouerAnimationMort(() -> {
+                    // On laisse le corps affiché, on ne supprime pas le joueur ici
+                });
+            }
+        }
+    }
+
+    private void handleGameEnd(GameEndMessage msg) {
+        String myId = PlayerConfig.getInstance().getPseudo();
+
+        if (msg.getWinnerId() != null && msg.getWinnerId().equals(myId)) {
+            lancerSequenceVictoire();
+        } else {
+            // Le perdant a normalement déjà sa séquence de mort.
+            // Si jamais ce n'est pas le cas, on force la fin.
+            finDePartie();
         }
     }
 }

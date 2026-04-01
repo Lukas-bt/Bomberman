@@ -517,3 +517,97 @@
 [2026-04-01 16:16:02] [INFO] [#2 (Player2)] A rejoint le salon : jt
 [2026-04-01 16:16:08] [INFO] [Serveur] Client #1 s'appelle : Player
 [2026-04-01 16:16:08] [INFO] [#1 (Player)] A rejoint le salon : jt
+[2026-04-01 16:31:24] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 16:31:26] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 16:31:26] [ERROR] [Serveur] Erreur critique sur le ServerSocket
+[2026-04-01 16:31:29] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:31:29] [INFO] [Serveur] Client #1 créé
+[2026-04-01 16:31:32] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:31:32] [INFO] [Serveur] Client #2 créé
+[2026-04-01 16:31:47] [INFO] [#1] A créé le salon : GR
+[2026-04-01 16:31:49] [INFO] [Serveur] Client #1 s'appelle : Player2
+[2026-04-01 16:31:49] [INFO] [#1 (Player2)] A rejoint le salon : GR
+[2026-04-01 16:31:51] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 16:31:51] [INFO] [#2 (Player)] A rejoint le salon : GR
+[2026-04-01 16:32:27] [INFO] [#2 (Player)] A créé le salon : GER
+[2026-04-01 16:32:28] [INFO] [Serveur] Client #1 s'appelle : Player2
+[2026-04-01 16:32:28] [INFO] [#1 (Player2)] A rejoint le salon : GER
+[2026-04-01 16:32:32] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 16:32:32] [INFO] [#2 (Player)] A rejoint le salon : GER
+[2026-04-01 16:34:50] [INFO] [#1 (Player2)] Client déconnecté ou erreur de flux.
+[2026-04-01 16:34:50] [INFO] [Serveur] Client #1 (Player2) déconnecté
+[2026-04-01 16:34:51] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 16:34:51] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-04-01 16:35:37] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 16:35:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:35:41] [INFO] [Serveur] Client #1 créé
+[2026-04-01 16:35:47] [INFO] [#1] A créé le salon : fez
+[2026-04-01 16:35:48] [INFO] [Serveur] Client #1 s'appelle : Player2
+[2026-04-01 16:35:48] [INFO] [#1 (Player2)] A rejoint le salon : fez
+[2026-04-01 16:36:03] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:36:03] [INFO] [Serveur] Client #2 créé
+[2026-04-01 16:36:07] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 16:36:07] [INFO] [#2 (Player)] A rejoint le salon : fez
+[2026-04-01 16:38:56] [INFO] [#2 (Player)] A créé le salon : rt
+[2026-04-01 16:38:57] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 16:38:57] [INFO] [#2 (Player)] A rejoint le salon : rt
+[2026-04-01 16:39:00] [INFO] [Serveur] Client #1 s'appelle : Player2
+[2026-04-01 16:39:00] [INFO] [#1 (Player2)] A rejoint le salon : rt
+[2026-04-01 16:42:05] [INFO] [#2 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 16:42:05] [INFO] [Serveur] Client #2 (Player) déconnecté
+[2026-04-01 16:42:06] [INFO] [#1 (Player2)] Client déconnecté ou erreur de flux.
+[2026-04-01 16:42:06] [INFO] [Serveur] Client #1 (Player2) déconnecté
+[2026-04-01 16:42:15] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:42:15] [INFO] [Serveur] Client #3 créé
+[2026-04-01 16:42:29] [INFO] [#3] A créé le salon : j
+[2026-04-01 16:42:35] [INFO] [Serveur] Client #3 s'appelle : Player2
+[2026-04-01 16:42:35] [INFO] [#3 (Player2)] A rejoint le salon : j
+[2026-04-01 16:42:44] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:42:44] [INFO] [Serveur] Client #4 créé
+[2026-04-01 16:42:52] [INFO] [#4] Client déconnecté ou erreur de flux.
+[2026-04-01 16:42:52] [INFO] [Serveur] Client #4 déconnecté
+[2026-04-01 16:42:54] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 16:42:54] [INFO] [Serveur] Client #5 créé
+[2026-04-01 16:43:00] [INFO] [Serveur] Client #5 s'appelle : Player
+[2026-04-01 16:43:00] [INFO] [#5 (Player)] A rejoint le salon : j
+[2026-04-01 16:44:27] [INFO] [#3 (Player2)] A créé le salon : vds
+[2026-04-01 16:44:29] [INFO] [Serveur] Client #3 s'appelle : Player2
+[2026-04-01 16:44:29] [INFO] [#3 (Player2)] A rejoint le salon : vds
+[2026-04-01 16:44:31] [INFO] [Serveur] Client #5 s'appelle : Player
+[2026-04-01 16:44:31] [INFO] [#5 (Player)] A rejoint le salon : vds
+[2026-04-01 17:02:55] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 17:03:02] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:03:02] [INFO] [Serveur] Client #1 créé
+[2026-04-01 17:03:03] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:03:03] [INFO] [Serveur] Client #2 créé
+[2026-04-01 17:03:10] [INFO] [#2] A créé le salon : ed
+[2026-04-01 17:03:12] [INFO] [Serveur] Client #2 s'appelle : Player2
+[2026-04-01 17:03:12] [INFO] [#2 (Player2)] A rejoint le salon : ed
+[2026-04-01 17:03:19] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 17:03:19] [INFO] [#1 (Player)] A rejoint le salon : ed
+[2026-04-01 17:06:15] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 17:06:20] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:06:20] [INFO] [Serveur] Client #1 créé
+[2026-04-01 17:06:21] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:06:21] [INFO] [Serveur] Client #2 créé
+[2026-04-01 17:06:30] [INFO] [#2] A créé le salon : iju
+[2026-04-01 17:06:32] [INFO] [Serveur] Client #2 s'appelle : Player2
+[2026-04-01 17:06:32] [INFO] [#2 (Player2)] A rejoint le salon : iju
+[2026-04-01 17:06:38] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 17:06:38] [INFO] [#1 (Player)] A rejoint le salon : iju
+[2026-04-01 17:09:14] [INFO] [#2 (Player2)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:09:14] [ERROR] [#2 (Player2)] Erreur lors de l'envoi au client
+[2026-04-01 17:09:14] [INFO] [Serveur] Client #2 (Player2) déconnecté
+[2026-04-01 17:09:15] [INFO] [#1 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:09:15] [ERROR] [#1 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 17:09:15] [INFO] [Serveur] Client #1 (Player) déconnecté
+[2026-04-01 17:13:36] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 17:13:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:13:41] [INFO] [Serveur] Client #1 créé
+[2026-04-01 17:13:48] [INFO] [#1] A créé le salon : cs
+[2026-04-01 17:13:49] [INFO] [Serveur] Client #1 s'appelle : Player2
+[2026-04-01 17:13:49] [INFO] [#1 (Player2)] A rejoint le salon : cs
+[2026-04-01 17:13:56] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:13:56] [INFO] [Serveur] Client #2 créé
+[2026-04-01 17:13:59] [INFO] [Serveur] Client #2 s'appelle : Player
+[2026-04-01 17:13:59] [INFO] [#2 (Player)] A rejoint le salon : cs

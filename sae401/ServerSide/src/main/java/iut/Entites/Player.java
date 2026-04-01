@@ -125,12 +125,31 @@ public class Player {
         if (stockBombe <= 0) {
             return null;
         }
-        if (map.getCellByPixel(posX, posY).getContent() == Content.EMPTY) {
-            Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
-            map.getCellByPixel(posX, posY).setContent(Content.BOMB);
+
+        double centerX = posX + Cell.length / 2.0;
+        double centerY = posY + Cell.width / 2.0;
+
+        Cell bombCell = map.getCellByPixel(centerX, centerY);
+
+        if (bombCell.getContent() == Content.EMPTY) {
+            int[] bombCoords = map.getCoordonatesByPixel(centerX, centerY);
+            int bombPixelX = bombCoords[0] * Cell.length;
+            int bombPixelY = bombCoords[1] * Cell.width;
+
+            Bomb bomb = new Bomb(
+                    bombCell,
+                    this.bombRadius,
+                    3,
+                    destroyWalls,
+                    bombPixelX,
+                    bombPixelY
+            );
+
+            bombCell.setContent(Content.BOMB);
             stockBombe--;
             return bomb;
         }
+
         return null;
     }
 

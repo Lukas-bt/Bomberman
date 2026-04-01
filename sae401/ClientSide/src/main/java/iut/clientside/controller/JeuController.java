@@ -492,7 +492,7 @@ public abstract class JeuController {
 
     public void initKeyboard(Scene scene) {
         scene.setOnKeyPressed(event -> {
-            if (tempsRestant <= 0 || deathSequenceRunning) return;
+            if (tempsRestant <= 0 || deathSequenceRunning || endScreenDisplayed) return;
 
             switch (event.getCode()) {
                 case Z, UP -> {
@@ -520,7 +520,7 @@ public abstract class JeuController {
             }
         });
         scene.setOnKeyReleased(event -> {
-            if (deathSequenceRunning) {
+            if (deathSequenceRunning || endScreenDisplayed) {
                 velocityX = 0;
                 velocityY = 0;
                 return;
@@ -587,29 +587,45 @@ public abstract class JeuController {
     }
 
     private void highlightFireCells(BombExplodedMessage bombMsg) {
+        List<ImageView> explosionViews = new ArrayList<>();
+        List<AnimationClient> explosionAnims = new ArrayList<>();
+
         for (GridPosition fireCell : bombMsg.getFireCells()) {
             if (isSolidWall(fireCell.getX(), fireCell.getY())) {
                 continue;
             }
-            Node tile = getNodeAt(fireCell.getX(), fireCell.getY());
-            if (tile != null) {
-                tile.setStyle("-fx-effect: dropshadow(gaussian, rgba(255,120,0,0.9), 25, 0.6, 0, 0);");
-            }
+
+            ImageView explosionView = new ImageView();
+            explosionView.setFitWidth(TAILLE_TUILE);
+            explosionView.setFitHeight(TAILLE_TUILE);
+            explosionView.setMouseTransparent(true);
+
+            // IMPORTANT : surtout pas de setManaged(false) ici
+            plateauGrid.add(explosionView, fireCell.getX(), fireCell.getY());
+            explosionView.toFront();
+
+            AnimationClient anim = new AnimationClient(
+                    explosionView,
+                    "/iut/clientside/output/explosions/",
+                    "explosion_0_",
+                    14
+            );
+            anim.play();
+
+            explosionViews.add(explosionView);
+            explosionAnims.add(anim);
         }
 
-        Timeline clearEffectTimeline = new Timeline(new KeyFrame(Duration.millis(450), event -> {
-            for (GridPosition fireCell : bombMsg.getFireCells()) {
-                if (isSolidWall(fireCell.getX(), fireCell.getY())) {
-                    continue;
-                }
-                Node tile = getNodeAt(fireCell.getX(), fireCell.getY());
-                if (tile != null) {
-                    tile.setStyle("");
-                }
-            }
-        }));
-        clearEffectTimeline.setCycleCount(1);
-        clearEffectTimeline.play();
+        Timeline clearExplosionTimeline = new Timeline(
+                new KeyFrame(Duration.millis(500), event -> {
+                    for (AnimationClient anim : explosionAnims) {
+                        anim.stop();
+                    }
+                    plateauGrid.getChildren().removeAll(explosionViews);
+                })
+        );
+        clearExplosionTimeline.setCycleCount(1);
+        clearExplosionTimeline.play();
     }
 
     private void setGroundTile(int x, int y) {
@@ -623,10 +639,12 @@ public abstract class JeuController {
         for (Node node : plateauGrid.getChildren()) {
             Integer nodeCol = GridPane.getColumnIndex(node);
             Integer nodeRow = GridPane.getRowIndex(node);
-            int currentCol = nodeCol == null ? 0 : nodeCol;
-            int currentRow = nodeRow == null ? 0 : nodeRow;
 
-            if (currentCol == column && currentRow == row) {
+            if (nodeCol == null || nodeRow == null) {
+                continue;
+            }
+
+            if (nodeCol == column && nodeRow == row) {
                 return node;
             }
         }
@@ -724,6 +742,25 @@ public abstract class JeuController {
         }
         return true;
     }
+    protected void lancerSequenceVictoire() {
+        if (endScreenDisplayed) {
+            return;
+        }
 
+        velocityX = 0;
+        velocityY = 0;
 
+        if (movementTimer != null) {
+            movementTimer.stop();
+        }
+        if (chrono != null) {
+            chrono.stop();
+        }
+
+        animationPerso.changerEtat("V");
+
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(e -> finDePartie());
+        pause.play();
+    }
 }

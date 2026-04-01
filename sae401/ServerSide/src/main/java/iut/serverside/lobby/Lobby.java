@@ -8,7 +8,7 @@ import iut.serverside.ClientHandler;
 import iut.messages.ChatMessage;
 import iut.messages.Message;
 import iut.messages.GridPosition;
-
+import iut.messages.GameEndMessage;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import iut.Cell;
@@ -169,6 +169,7 @@ public class Lobby {
 
         game = new Game(map);
         game.setOnBombExploded(this::broadcast);
+        game.setOnGameEnded(winnerId -> broadcast(new GameEndMessage(name, winnerId)));
 
         synchronized (players) {
             int playerCount = players.size();

@@ -24,6 +24,7 @@ public class Game {
     private ArrayList<FireCell> fires;
     private Consumer<BombExplodedMessage> onBombExploded;
     private final ArrayList<Bomb> pendingBombs = new ArrayList<>();
+    private Consumer<String> onGameEnded;
 
     private static final int FPS = 60;
     private static final double DELTA_TIME = 1.0 / FPS;
@@ -201,6 +202,10 @@ public class Game {
         this.onBombExploded = callback;
     }
 
+    public void setOnGameEnded(Consumer<String> callback) {
+        this.onGameEnded = callback;
+    }
+
     /**
      * Gère l'explosion d'une bombe :
      * propage le feu dans les quatre directions en respectant les obstacles.
@@ -209,44 +214,53 @@ public class Game {
         ArrayList<GridPosition> fireCells = new ArrayList<>();
         ArrayList<GridPosition> destroyedWalls = new ArrayList<>();
 
+        GridPosition bombPosition = toGridPosition(bomb.getCell());
+        if (bombPosition.getX() < 0 || bombPosition.getY() < 0) {
+            return;
+        }
+
+        // La bombe n'est plus une bombe au moment de l'explosion
+        if (bomb.getCell().getContent() == Content.BOMB) {
+            bomb.getCell().setContent(Content.EMPTY);
+        }
+
         addFire(bomb.getCell());
-        addUniqueGridPosition(fireCells, toGridPositionFromPixel(bomb.getPosX(), bomb.getPosY()));
+        addUniqueGridPosition(fireCells, bombPosition);
 
         int[][] directions = {
-                {0, -Cell.length},
-                {0,  Cell.length},
-                {-Cell.width, 0},
-                { Cell.width, 0}
+                {0, -1},   // haut
+                {0,  1},   // bas
+                {-1, 0},   // gauche
+                {1,  0}    // droite
         };
 
         for (int[] dir : directions) {
             for (int step = 1; step <= bomb.getRadius(); step++) {
-                int px = bomb.getPosX() + dir[0] * step;
-                int py = bomb.getPosY() + dir[1] * step;
+                int x = bombPosition.getX() + dir[0] * step;
+                int y = bombPosition.getY() + dir[1] * step;
 
-                try {
-                    Cell current = map.getCellByPixel(px, py);
-                    Content content = current.getContent();
-
-                    if (content == Content.WALL) {
-                        break;
-                    }
-
-                    if (content == Content.BREAKABLE_WALL) {
-                        if (bomb.isDestroyWalls()) {
-                            addUniqueGridPosition(destroyedWalls, toGridPosition(current));
-                            addFire(current);
-                            addUniqueGridPosition(fireCells, toGridPosition(current));
-                        }
-                        break;
-                    }
-
-                    addFire(current);
-                    addUniqueGridPosition(fireCells, toGridPosition(current));
-
-                } catch (IndexOutOfBoundsException e) {
+                if (y < 0 || y >= map.getMap().size() || x < 0 || x >= map.getMap().get(y).size()) {
                     break;
                 }
+
+                Cell current = map.getMap().get(y).get(x);
+                Content content = current.getContent();
+
+                if (content == Content.WALL) {
+                    break;
+                }
+
+                if (content == Content.BREAKABLE_WALL) {
+                    if (bomb.isDestroyWalls()) {
+                        addUniqueGridPosition(destroyedWalls, new GridPosition(x, y));
+                        addFire(current);
+                        addUniqueGridPosition(fireCells, new GridPosition(x, y));
+                    }
+                    break;
+                }
+
+                addFire(current);
+                addUniqueGridPosition(fireCells, new GridPosition(x, y));
             }
         }
 
@@ -258,7 +272,9 @@ public class Game {
                 continue;
             }
 
-            Cell playerCell = map.getCellByPixel(player.getPosX(), player.getPosY());
+            double playerCenterX = player.getPosX() + Cell.length / 2.0;
+            double playerCenterY = player.getPosY() + Cell.width / 2.0;
+            Cell playerCell = map.getCellByPixel(playerCenterX, playerCenterY);
 
             if (containsCell(playerCell, fireCells)) {
                 affectedPlayers.add(player.getName());
@@ -274,7 +290,6 @@ public class Game {
         }
 
         if (onBombExploded != null) {
-            GridPosition bombPosition = toGridPositionFromPixel(bomb.getPosX(), bomb.getPosY());
             BombExplodedMessage explosionMessage = new BombExplodedMessage(
                     bombPosition.getX(),
                     bombPosition.getY(),
@@ -345,7 +360,16 @@ public class Game {
         if (aliveCount <= 1) {
             if (lastAlive != null) {
                 lastAlive.setState(PlayerState.WINNER);
+
+                if (onGameEnded != null) {
+                    onGameEnded.accept(lastAlive.getName());
+                }
+            } else {
+                if (onGameEnded != null) {
+                    onGameEnded.accept("");
+                }
             }
+
             stop();
         }
     }
