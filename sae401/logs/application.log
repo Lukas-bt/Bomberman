@@ -1321,3 +1321,59 @@
 [2026-04-01 18:09:36] [INFO] [Serveur] Démarrage du serveur...
 [2026-04-01 18:09:52] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
 [2026-04-01 18:09:52] [INFO] [Serveur] Client #1 créé
+[2026-04-01 18:11:51] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-04-01 18:11:51] [INFO] [Serveur] Client #1 déconnecté
+[2026-04-01 18:13:56] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:13:57] [INFO] [Serveur] Client #2 créé
+[2026-04-01 18:14:12] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:14:12] [INFO] [Serveur] Client #3 créé
+[2026-04-01 18:14:34] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 18:14:34] [INFO] [Serveur] Client #4 créé
+[2026-04-01 18:14:46] [INFO] [#3] A créé le salon : zez
+[2026-04-01 18:14:47] [INFO] [Serveur] Client #3 s'appelle : Player2
+[2026-04-01 18:14:47] [INFO] [#3 (Player2)] A rejoint le salon : zez
+[2026-04-01 18:14:51] [INFO] [Serveur] Client #2 s'appelle : Playereerrere
+[2026-04-01 18:14:51] [INFO] [#2 (Playereerrere)] A rejoint le salon : zez
+[2026-04-01 18:14:57] [INFO] [Serveur] Client #4 s'appelle : Playerdaz
+[2026-04-01 18:14:57] [INFO] [#4 (Playerdaz)] A rejoint le salon : zez
+[2026-04-01 18:26:01] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 18:26:10] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:26:10] [INFO] [Serveur] Client #1 créé
+[2026-04-01 18:26:18] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:26:18] [INFO] [Serveur] Client #2 créé
+[2026-04-01 18:26:30] [INFO] [#2] A créé le salon : dde
+[2026-04-01 18:26:32] [INFO] [Serveur] Client #2 s'appelle : Playerdededeededed
+[2026-04-01 18:26:33] [INFO] [#2 (Playerdededeededed)] A rejoint le salon : dde
+[2026-04-01 18:26:37] [INFO] [#2 (Playerdededeededed)] A quitté le salon : dde
+[2026-04-01 18:28:16] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:28:16] [INFO] [Serveur] Client #3 créé
+[2026-04-01 18:28:30] [INFO] [#2 (Playerdededeededed)] A créé le salon : ded
+[2026-04-01 18:28:31] [INFO] [Serveur] Client #2 s'appelle : Playerdededeededed
+[2026-04-01 18:28:31] [INFO] [#2 (Playerdededeededed)] A rejoint le salon : ded
+[2026-04-01 18:28:33] [INFO] [Serveur] Client #1 s'appelle : Playereee
+[2026-04-01 18:28:33] [INFO] [#1 (Playereee)] A rejoint le salon : ded
+[2026-04-01 18:28:34] [INFO] [Serveur] Client #3 s'appelle : Player
+[2026-04-01 18:28:34] [INFO] [#3 (Player)] A rejoint le salon : ded
+[2026-04-01 18:29:00] [INFO] [#2 (Playerdededeededed)] A quitté le salon : ded
+[2026-04-01 18:30:48] [INFO] [#1 (Playereee)] Client déconnecté ou erreur de flux.
+[2026-04-01 18:30:48] [ERROR] [#1 (Playereee)] Erreur lors de l'envoi au client
+[2026-04-01 18:30:48] [INFO] [Serveur] Client #1 (Playereee) déconnecté
+[2026-04-01 18:31:07] [INFO] [#3 (Player)] A créé le salon : xcv
+[2026-04-01 18:31:10] [INFO] [Serveur] Client #2 s'appelle : Playerdededeededed
+[2026-04-01 18:31:10] [INFO] [#2 (Playerdededeededed)] A rejoint le salon : xcv
+[2026-04-01 18:31:31] [INFO] [#2 (Playerdededeededed)] Client déconnecté ou erreur de flux.
+[2026-04-01 18:31:32] [ERROR] [#2 (Playerdededeededed)] Erreur lors de l'envoi au client
+[2026-04-01 18:31:32] [INFO] [Serveur] Client #2 (Playerdededeededed) déconnecté
+[2026-04-01 18:31:37] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:31:37] [INFO] [Serveur] Client #4 créé
+[2026-04-01 18:31:49] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:31:49] [INFO] [Serveur] Client #5 créé
+[2026-04-01 18:31:58] [INFO] [Serveur] Client #5 s'appelle : Playerdfef
+[2026-04-01 18:31:59] [INFO] [#5 (Playerdfef)] A rejoint le salon : xcv
+[2026-04-01 18:32:01] [INFO] [Serveur] Client #3 s'appelle : Playerfdf
+[2026-04-01 18:32:01] [INFO] [#3 (Playerfdf)] A rejoint le salon : xcv
+[2026-04-01 18:32:10] [INFO] [Serveur] Client #4 s'appelle : Player
+[2026-04-01 18:32:10] [INFO] [#4 (Player)] A rejoint le salon : xcv
+[2026-04-01 18:32:25] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:32:25] [INFO] [Serveur] Client #6 créé
+[2026-04-01 18:33:34] [INFO] [#5 (Playerdfef)] A quitté le salon : xcv

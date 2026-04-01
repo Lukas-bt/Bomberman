@@ -100,6 +100,7 @@ public abstract class JeuController {
     private int playerLives = 3;
     private boolean deathSequenceRunning = false;
     private boolean endScreenDisplayed = false;
+    private Pane deathOverlayPane;
     private EndGameCause endGameCause = EndGameCause.TIME_UP;
     private final java.util.Map<String, ActiveBomb> activeBombs = new HashMap<>();
     private String passThroughBombKey;
@@ -559,6 +560,7 @@ public abstract class JeuController {
 
         paneRoot.getChildren().add(overlayPane);
         overlayPane.toFront();
+        deathOverlayPane = overlayPane;
 
         double startRadius = Math.hypot(scene.getWidth(), scene.getHeight());
         double finalRadius = TAILLE_TUILE * 0.7;
@@ -581,14 +583,31 @@ public abstract class JeuController {
         );
 
         irisOutTimeline.setOnFinished(e -> {
-            PauseTransition holdOnDeath = new PauseTransition(Duration.seconds(1.6));
+            PauseTransition holdOnDeath = new PauseTransition(Duration.seconds(getDeathTransitionHoldDurationSeconds()));
             holdOnDeath.setOnFinished(event -> onLocalPlayerDeathSequenceFinished());
             holdOnDeath.play();
         });
         irisOutTimeline.play();
     }
 
+    protected double getDeathTransitionHoldDurationSeconds() {
+        return 1.6;
+    }
+
+    protected void clearDeathOverlay() {
+        if (deathOverlayPane == null) {
+            return;
+        }
+
+        Parent parent = deathOverlayPane.getParent();
+        if (parent instanceof Pane paneParent) {
+            paneParent.getChildren().remove(deathOverlayPane);
+        }
+        deathOverlayPane = null;
+    }
+
     protected void onLocalPlayerDeathSequenceFinished() {
+        clearDeathOverlay();
         finDePartie(EndGameCause.PLAYER_DEAD);
     }
 

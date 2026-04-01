@@ -36,6 +36,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     private final Map<String, ImageView> activeBombViews = new HashMap<>();
     @FXML private Button btnRetourMenus;
     private boolean spectating = false;
+    private boolean returningToMenu = false;
 
     @Override
     public void initialize() {
@@ -58,7 +59,13 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     @Override
     protected void onLocalPlayerDeathSequenceFinished() {
+        clearDeathOverlay();
         enableSpectatorMode();
+    }
+
+    @Override
+    protected double getDeathTransitionHoldDurationSeconds() {
+        return 0.9;
     }
 
     private void enableSpectatorMode() {
@@ -76,6 +83,11 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     @FXML
     private void retourAuxMenus() {
+        if (returningToMenu) {
+            return;
+        }
+        returningToMenu = true;
+
         String pseudo = PlayerConfig.getInstance().getPseudo();
         NetworkManager.getInstance().send(new PlayerLeaveMessage(pseudo));
         changerDeScene("/iut/clientside/lobbyView.fxml");
@@ -295,6 +307,11 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     }
 
     private void handleGameEnd(GameEndMessage msg) {
+        if (spectating) {
+            retourAuxMenus();
+            return;
+        }
+
         String myId = PlayerConfig.getInstance().getPseudo();
 
         if (msg.getWinnerId() != null && msg.getWinnerId().equals(myId)) {
