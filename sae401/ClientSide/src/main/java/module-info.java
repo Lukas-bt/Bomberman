@@ -3,7 +3,8 @@ module iut.clientside {
     requires javafx.fxml;
     requires javafx.media;
     requires transitive javafx.graphics;
-    requires iut.common; // Ajoutez 'transitive' ici
+    requires transitive iut.common; // Ajoutez 'transitive' ici
+    requires java.logging; // Ajoutez 'transitive' ici
 
 
     opens iut.clientside to javafx.fxml, javafx.graphics;

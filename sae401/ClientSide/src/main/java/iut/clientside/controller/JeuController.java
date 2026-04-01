@@ -2,8 +2,9 @@ package iut.clientside.controller;
 
 import iut.*;
 import iut.clientside.model.PlayerConfig;
-import iut.messages.*;
 import iut.clientside.model.SoloGameConfig;
+import iut.messages.*;
+import javafx.application.Platform;
 import javafx.animation.AnimationTimer;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -19,6 +20,12 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.net.URL;
+
+import iut.Content;
+import iut.Map;
+import iut.PerfectMapFactory;
+import iut.PerfectMapWithBreakeableWallFactory;
+import iut.Cell;
 
 public class JeuController {
 
@@ -38,7 +45,7 @@ public class JeuController {
 
     private ImageView joueurView;
     private AnimationJoueur animationPerso;
-    private int tempsRestant = 3;
+    private int tempsRestant = 180;
     private double playerX = 0;
     private double playerY = 0;
     private double velocityX = 0;
@@ -54,7 +61,9 @@ public class JeuController {
 
     @FXML
     public void initialize() {
+        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
+        tempsRestant = soloConfig.getDurationMinutes() * 60;
 
         chargerSprites();
         genererPlateauProcedural();
@@ -209,8 +218,7 @@ public class JeuController {
             Scene scene = new Scene(loader.load());
             stage.setScene(scene);
 
-            // Conservation du plein écran
-            stage.setFullScreen(PlayerConfig.getInstance().isFullscreen());
+            Platform.runLater(() -> stage.setFullScreen(PlayerConfig.getInstance().isFullscreen()));
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -233,6 +241,7 @@ public class JeuController {
         AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
         anim.play();
 
+        // Send bomb placed message
         String playerId = PlayerConfig.getInstance().getPseudo();
         onBombPlaced(playerId, bombX, bombY);
 
