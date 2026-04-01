@@ -573,7 +573,7 @@ public abstract class JeuController {
             int botCellY = bot.getPosY() / TAILLE_TUILE;
             
             for (GridPosition fire : fireCells) {
-                if (fire.x() == botCellX && fire.y() == botCellY) {
+                if (fire.getX() == botCellX && fire.getY() == botCellY) {
                     bot.setState(PlayerState.DEAD);
                     deadBotIndices.add(i);
                     System.out.println("Bot " + i + " touché par explosion !");
