@@ -13,15 +13,25 @@ import iut.messages.GridPosition;
 import javafx.application.Platform;
 import javafx.animation.AnimationTimer;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
+import javafx.geometry.Point2D;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -58,6 +68,8 @@ public abstract class JeuController {
     private String currentDirection = "";
     private int sendCounter = 0;
     private int playerLives = 3;
+    private boolean deathSequenceRunning = false;
+    private boolean endScreenDisplayed = false;
 
     private AnimationTimer movementTimer;
     private Timeline chrono;
@@ -217,6 +229,11 @@ public abstract class JeuController {
     }
 
     void finDePartie() {
+        if (endScreenDisplayed) {
+            return;
+        }
+        endScreenDisplayed = true;
+
         if (movementTimer != null) movementTimer.stop();
         if (chrono != null) chrono.stop();
 
@@ -309,6 +326,10 @@ public abstract class JeuController {
     }
 
     protected void checkPlayerCollision(List<GridPosition> fireCells) {
+        if (deathSequenceRunning) {
+            return;
+        }
+
         int playerCellX = (int) ((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
         int playerCellY = (int) ((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
 
@@ -317,16 +338,89 @@ public abstract class JeuController {
                 playerLives--;
                 labelVies.setText("Vies: " + playerLives);
                 if (playerLives <= 0) {
-                    finDePartie();
+                    lancerSequenceMort();
                 }
                 break;
             }
         }
     }
 
+    private void lancerSequenceMort() {
+        if (deathSequenceRunning || endScreenDisplayed) {
+            return;
+        }
+
+        deathSequenceRunning = true;
+        velocityX = 0;
+        velocityY = 0;
+
+        if (movementTimer != null) {
+            movementTimer.stop();
+        }
+        if (chrono != null) {
+            chrono.stop();
+        }
+
+        animationPerso.jouerAnimationMort(this::jouerTransitionMortVersFin);
+    }
+
+    private void jouerTransitionMortVersFin() {
+        Scene scene = plateauGrid.getScene();
+        if (scene == null) {
+            finDePartie();
+            return;
+        }
+
+        Parent root = scene.getRoot();
+        if (!(root instanceof Pane paneRoot)) {
+            finDePartie();
+            return;
+        }
+
+        Point2D playerCenterInScene = joueurView.localToScene(joueurView.getFitWidth() / 2.0, joueurView.getFitHeight() / 2.0);
+        Point2D playerCenterInRoot = paneRoot.sceneToLocal(playerCenterInScene);
+
+        Pane overlayPane = new Pane();
+        overlayPane.setManaged(false);
+        overlayPane.setMouseTransparent(true);
+        overlayPane.setPrefSize(scene.getWidth(), scene.getHeight());
+        overlayPane.setMinSize(scene.getWidth(), scene.getHeight());
+        overlayPane.setMaxSize(scene.getWidth(), scene.getHeight());
+
+        paneRoot.getChildren().add(overlayPane);
+        overlayPane.toFront();
+
+        double startRadius = Math.hypot(scene.getWidth(), scene.getHeight());
+        double finalRadius = TAILLE_TUILE * 0.7;
+        DoubleProperty radiusProperty = new SimpleDoubleProperty(startRadius);
+
+        Runnable refreshMask = () -> {
+            Rectangle fullScreenRect = new Rectangle(scene.getWidth(), scene.getHeight());
+            Circle hole = new Circle(playerCenterInRoot.getX(), playerCenterInRoot.getY(), radiusProperty.get());
+            Shape mask = Shape.subtract(fullScreenRect, hole);
+            mask.setFill(Color.BLACK);
+            overlayPane.getChildren().setAll(mask);
+        };
+
+        radiusProperty.addListener((obs, oldValue, newValue) -> refreshMask.run());
+        refreshMask.run();
+
+        Timeline irisOutTimeline = new Timeline(
+                new KeyFrame(Duration.ZERO, e -> radiusProperty.set(startRadius)),
+                new KeyFrame(Duration.seconds(1.1), e -> radiusProperty.set(finalRadius))
+        );
+
+        irisOutTimeline.setOnFinished(e -> {
+            PauseTransition holdOnDeath = new PauseTransition(Duration.seconds(1.6));
+            holdOnDeath.setOnFinished(event -> finDePartie());
+            holdOnDeath.play();
+        });
+        irisOutTimeline.play();
+    }
+
     public void initKeyboard(Scene scene) {
         scene.setOnKeyPressed(event -> {
-            if (tempsRestant <= 0) return;
+            if (tempsRestant <= 0 || deathSequenceRunning) return;
 
             switch (event.getCode()) {
                 case Z, UP -> {
@@ -354,6 +448,11 @@ public abstract class JeuController {
             }
         });
         scene.setOnKeyReleased(event -> {
+            if (deathSequenceRunning) {
+                velocityX = 0;
+                velocityY = 0;
+                return;
+            }
             switch (event.getCode()) {
                 case Z, UP, S, DOWN -> velocityY = 0;
                 case Q, LEFT, D, RIGHT -> velocityX = 0;
