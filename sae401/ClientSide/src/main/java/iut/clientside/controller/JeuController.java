@@ -877,15 +877,15 @@ public abstract class JeuController {
             return;
         }
 
-        // Exécuter la stratégie de chaque bot - THROTTLED (30 fois par seconde = 1 exécution tous les 2 frames à 60 FPS)
+        // Exécuter la stratégie de chaque bot - THROTTLED (~5 fois/s = 1 exécution tous les 12 frames à 60 FPS)
         for (int i = 0; i < bots.size(); i++) {
             Player bot = bots.get(i);
             if (bot.getStrategy() != null && bot.getState() != PlayerState.DEAD) {
                 try {
-                    // Exécuter la stratégie du bot SEULEMENT 30 fois par seconde (tous les 2 frames à 60 FPS)
+                    // Exécuter la stratégie du bot ~5 fois par seconde (tous les 12 frames à 60 FPS)
                     if (i < botStrategyCounters.size()) {
                         int counter = botStrategyCounters.get(i);
-                        if (counter % 2 == 0) {
+                        if (counter % 12 == 0) {
                             // Exécuter la stratégie du bot (décide mouvement et bombes)
                             bot.getStrategy().execute(bot, gameEngine);
                         }
