@@ -107,11 +107,16 @@ public class Player {
         if (stockBombe <= 0) {
             return null;
         }
-        if (map.getCellByPixel(posX, posY).getContent() == Content.EMPTY) {
-            Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
-            map.getCellByPixel(posX, posY).setContent(Content.BOMB);
-            stockBombe--;
-            return bomb;
+        try {
+            if (map.getCellByPixel(posX, posY).getContent() == Content.EMPTY) {
+                Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
+                map.getCellByPixel(posX, posY).setContent(Content.BOMB);
+                stockBombe--;
+                return bomb;
+            }
+        } catch (IndexOutOfBoundsException e) {
+            // Ignorer silencieusement si la bombe est hors de la map
+            // Cela peut arriver si le joueur/bot est à la limite de la map
         }
         return null;
     }

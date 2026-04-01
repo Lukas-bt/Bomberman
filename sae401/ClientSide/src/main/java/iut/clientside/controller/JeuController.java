@@ -512,7 +512,38 @@ public abstract class JeuController {
                 break;
             }
         }
+        
+        // Vérifier aussi les bots
+        if (bots != null && gameEngine != null) {
+            for (int i = 0; i < bots.size(); i++) {
+                Player bot = bots.get(i);
+                if (bot.getState() != PlayerState.DEAD) {
+                    int botCellX = (int) ((bot.getPosX() + TAILLE_TUILE / 2) / TAILLE_TUILE);
+                    int botCellY = (int) ((bot.getPosY() + TAILLE_TUILE / 2) / TAILLE_TUILE);
+                    
+                    for (GridPosition fireCell : fireCells) {
+                        if (fireCell.getX() == botCellX && fireCell.getY() == botCellY) {
+                            // Le bot est touché par le feu !
+                            // Réduire sa santé via le game engine
+                            bot.setHealth(bot.getHealth() - 1);
+                            
+                            // Mettre à jour l'état du bot si mort
+                            if (bot.getHealth() <= 0) {
+                                bot.setState(PlayerState.DEAD);
+                                // L'animer s'il meurt
+                                if (i < botAnimations.size()) {
+                                    AnimationJoueur botAnim = botAnimations.get(i);
+                                    botAnim.changerEtat("DEAD");
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
     }
+
 
     private void lancerSequenceMort() {
         if (deathSequenceRunning || endScreenDisplayed) {
@@ -789,8 +820,8 @@ public abstract class JeuController {
                         }
                     }
                 } catch (Exception e) {
-                    // Si erreur, ignorer le mouvement de ce bot ce frame
-                    System.err.println("Erreur mouvement bot " + bot.getName() + ": " + e.getMessage());
+                    // Ignorer silencieusement les erreurs de mouvement
+                    // (p.ex: coordonnées hors limites, collision avec mur)
                 }
             }
         }
@@ -801,20 +832,29 @@ public abstract class JeuController {
             ImageView botView = botViews.get(i);
             AnimationJoueur botAnim = botAnimations.get(i);
             
-            // Mettre à jour la position visuelle du bot
-            botView.setTranslateX(bot.getPosX());
-            botView.setTranslateY(bot.getPosY());
-            
-            // Mettre à jour l'animation selon l'état du bot
-            String direction = bot.getDirection();
-            if ("S".equals(direction)) {
-                botAnim.changerEtat("S");
-            } else if ("N".equals(direction)) {
-                botAnim.changerEtat("N");
-            } else if ("E".equals(direction)) {
-                botAnim.changerEtat("E");
-            } else if ("W".equals(direction)) {
-                botAnim.changerEtat("W");
+            // Vérifier si le bot est mort
+            if (bot.getState() == PlayerState.DEAD) {
+                // Animer la mort du bot
+                botAnim.changerEtat("DEAD");
+                // Optionnel : enlever la vue après l'animation
+                botView.setOpacity(0.5); // Rendre semi-transparent pour indiquer qu'il est mort
+            } else {
+                // Mettre à jour la position visuelle du bot
+                botView.setTranslateX(bot.getPosX());
+                botView.setTranslateY(bot.getPosY());
+                botView.setOpacity(1.0); // Assurer que c'est opaque
+                
+                // Mettre à jour l'animation selon l'état du bot
+                String direction = bot.getDirection();
+                if ("S".equals(direction)) {
+                    botAnim.changerEtat("S");
+                } else if ("N".equals(direction)) {
+                    botAnim.changerEtat("N");
+                } else if ("E".equals(direction)) {
+                    botAnim.changerEtat("E");
+                } else if ("W".equals(direction)) {
+                    botAnim.changerEtat("W");
+                }
             }
         }
     }
