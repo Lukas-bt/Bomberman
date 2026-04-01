@@ -152,6 +152,8 @@ public class LobbyController implements NetworkObserver {
 
             Stage stage = (Stage) racinePane.getScene().getWindow();
             stage.setScene(scene);
+
+            Platform.runLater(() -> stage.setFullScreen(PlayerConfig.getInstance().isFullscreen()));
         }
     }
 

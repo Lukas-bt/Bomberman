@@ -1,6 +1,10 @@
 package iut.messages;
 
-public class GridPosition {
+import java.io.Serializable;
+
+public class GridPosition implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private int x;
     private int y;
 

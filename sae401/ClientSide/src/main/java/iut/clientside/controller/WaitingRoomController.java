@@ -1,6 +1,8 @@
 package iut.clientside.controller;
 
 import iut.clientside.network.NetworkManager;
+import iut.clientside.model.OnlineGameConfig;
+import iut.messages.GameStartMessage;
 import iut.clientside.network.NetworkObserver;
 import iut.messages.ChatMessage;
 import iut.messages.LobbyUpdateMessage;
@@ -16,6 +18,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
 
 import java.io.IOException;
 
@@ -143,7 +146,15 @@ public class WaitingRoomController implements NetworkObserver {
 
                     titreJoueursLabel.setText("Joueurs (" + nbActuel + "/" + nbMax + ")");
                     break;
-                case GAME_START :
+                case GAME_START:
+                    GameStartMessage startMsg = (GameStartMessage) message;
+
+                    OnlineGameConfig onlineConfig = OnlineGameConfig.getInstance();
+                    onlineConfig.setMapSeed(startMsg.getMapSeed());
+                    onlineConfig.setWithBreakableWalls(startMsg.isWithBreakableWalls());
+                    onlineConfig.setSpawnCellX(startMsg.getSpawnCellX());
+                    onlineConfig.setSpawnCellY(startMsg.getSpawnCellY());
+
                     changerDeScene("/iut/clientside/jeuOnlineView.fxml");
                     break;
                 default:
