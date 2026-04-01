@@ -752,6 +752,19 @@ public abstract class JeuController {
                         if (counter % 2 == 0) {
                             // Exécuter la stratégie du bot (décide mouvement et bombes)
                             bot.getStrategy().execute(bot, gameEngine);
+                            
+                            // Placer la bombe si le bot en veut une
+                            if (bot.isWantsToPutBomb()) {
+                                Bomb bomb = bot.putBomb();
+                                if (bomb != null) {
+                                    // Ajouter la bombe au moteur de jeu
+                                    gameEngine.getBombs().add(bomb);
+                                    // Ajouter la représentation visuelle de la bombe
+                                    poserBombeGraphique(bomb);
+                                }
+                                // Réinitialiser le flag
+                                bot.setWantsToPutBomb(false);
+                            }
                         }
                         // Incrémenter le compteur
                         botStrategyCounters.set(i, counter + 1);

@@ -4,8 +4,10 @@ import iut.Game;
 import iut.Entites.Player;
 import iut.Entites.Strategy;
 import iut.Entites.PlayerState;
+import iut.Entites.Bomb;
 import iut.BotDifficulty;
 import java.util.Random;
+import java.util.ArrayList;
 
 /**
  * Stratégie agressive pour un bot en mode solo.
@@ -34,10 +36,25 @@ public class AggressiveStrategy implements Strategy {
             difficulty = BotDifficulty.MEDIUM;
         }
         
-        // Chercher le joueur ennemi le plus proche
-        findNearestEnemy(player, game);  // Pour simulation du tracking
+        // Chercher le joueur ennemi le plus proche dans la vision radius
+        Player nearestEnemy = findNearestEnemy(player, game, difficulty);
         
-        // Détection de blocage
+        // PRIORITÉ : Vérifier danger immédiat de bombes
+        boolean inImmediateDanger = isInImmediateDanger(player, game.getBombs());
+        
+        if (inImmediateDanger) {
+            // FUITE URGENTE - changer direction aléatoirement pour fuir
+            String[] directions = {"N", "S", "E", "W"};
+            currentDirection = directions[random.nextInt(4)];
+            player.setDirection(currentDirection);
+            changeDirectionCounter = 3;
+            
+            lastPositionX = player.getPosX();
+            lastPositionY = player.getPosY();
+            return; // Ne pas poser de bombe si en danger
+        }
+        
+        // Détection de blocage améliorée
         double positionDelta = Math.sqrt(
             Math.pow(player.getPosX() - lastPositionX, 2) + 
             Math.pow(player.getPosY() - lastPositionY, 2)
@@ -45,8 +62,16 @@ public class AggressiveStrategy implements Strategy {
         
         if (positionDelta < 1.0 && changeDirectionCounter > 0) {
             stuckCounter++;
-            if (stuckCounter > 5) {
-                changeDirectionCounter = 0;
+            if (stuckCounter > 10) {
+                // Essayer direction opposée
+                String oppositeDir = getOppositeDirection(currentDirection);
+                currentDirection = oppositeDir;
+                player.setDirection(oppositeDir);
+                changeDirectionCounter = 4;
+                stuckCounter = 0;
+            } else if (stuckCounter > 20 && player.getStockBombe() > 0) {
+                // Poser une bombe pour casser l'obstacle
+                player.setWantsToPutBomb(true);
                 stuckCounter = 0;
             }
         } else {
@@ -60,41 +85,28 @@ public class AggressiveStrategy implements Strategy {
             currentDirection = directions[random.nextInt(4)];
             player.setDirection(currentDirection);
             
-            // Durées plus longues pour un mouvement moins chaotique
+            // Durées selon difficulté - différences plus marquées
             changeDirectionCounter = switch(difficulty) {
-                case EASY -> 5;       // 167ms à 30/sec
-                case MEDIUM -> 4;     // 133ms à 30/sec
-                case HARD -> 3;       // 100ms à 30/sec
+                case EASY -> 8;       // 267ms - Lent et prévisible
+                case MEDIUM -> 4;     // 133ms - Normal
+                case HARD -> 2;       // 67ms - Rapide et réactif
             };
         } else {
             player.setDirection(currentDirection);
         }
         
-        // Poser beaucoup de bombes - agressif mais pas excessif
-        double bombProbability = switch(difficulty) {
-            case EASY -> 0.30;      // 30%
-            case MEDIUM -> 0.40;    // 40%
-            case HARD -> 0.50;      // 50%
-        };
-        
-        // Double jet de dés pour rafales modérées de bombes
-        int bombAttempts = switch(difficulty) {
-            case EASY -> 1;
-            case MEDIUM -> 2;
-            case HARD -> 2;
-        };
-        
-        for (int i = 0; i < bombAttempts; i++) {
+        // Poser des bombes - vérifier stock ET si pas de danger
+        // Probabilités ajustées pour différences marquées
+        if (player.getStockBombe() > 0 && !inImmediateDanger) {
+            double bombProbability = switch(difficulty) {
+                case EASY -> 0.20;      // 20% - Peu de bombes
+                case MEDIUM -> 0.35;    // 35% - Modéré
+                case HARD -> 0.55;      // 55% - Très agressif
+            };
+            
+            // Une tentative par frame
             if (Math.random() < bombProbability) {
-                player.setWantsToPutBomb(true);  // Signal au Game Engine pour poser bombe
-            }
-        }
-        
-        // En HARD : casser les murs aussi
-        if (difficulty == BotDifficulty.HARD) {
-            double wallBreakProb = 0.10;  // 10% chance de casser les murs
-            if (Math.random() < wallBreakProb) {
-                player.setWantsToPutBomb(true);  // Signal au Game Engine
+                player.setWantsToPutBomb(true);
             }
         }
         
@@ -103,11 +115,18 @@ public class AggressiveStrategy implements Strategy {
     }
     
     /**
-     * Trouve le joueur ennemi le plus proche
+     * Trouve le joueur ennemi le plus proche dans la vision radius
      */
-    private Player findNearestEnemy(Player player, Game game) {
+    private Player findNearestEnemy(Player player, Game game, BotDifficulty difficulty) {
         Player nearestEnemy = null;
         double minDistance = Double.MAX_VALUE;
+        
+        // Vision radius selon la difficulté (en pixels)
+        int visionRadius = switch(difficulty) {
+            case EASY -> 5 * 32;      // 5 cases = 160 pixels
+            case MEDIUM -> 8 * 32;    // 8 cases = 256 pixels
+            case HARD -> 12 * 32;     // 12 cases = 384 pixels
+        };
         
         for (Player other : game.getPlayers()) {
             if (other != player && other.getState() != PlayerState.DEAD) {
@@ -115,7 +134,8 @@ public class AggressiveStrategy implements Strategy {
                 double dy = other.getPosY() - player.getPosY();
                 double distance = Math.sqrt(dx * dx + dy * dy);
                 
-                if (distance < minDistance) {
+                // Appliquer la limite de vision
+                if (distance < minDistance && distance < visionRadius) {
                     minDistance = distance;
                     nearestEnemy = other;
                 }
@@ -123,6 +143,58 @@ public class AggressiveStrategy implements Strategy {
         }
         
         return nearestEnemy;
+    }
+    
+    /**
+     * Vérifie si le bot est en danger immédiat de bombe (2 cases)
+     */
+    private boolean isInImmediateDanger(Player player, ArrayList<Bomb> bombs) {
+        if (bombs == null || bombs.isEmpty()) {
+            return false;
+        }
+        
+        int playerCellX = player.getPosX() / 32;
+        int playerCellY = player.getPosY() / 32;
+        
+        for (Bomb bomb : bombs) {
+            int bombCellX = bomb.getPosX() / 32;
+            int bombCellY = bomb.getPosY() / 32;
+            int bombRadius = bomb.getRadius();
+            
+            // Danger zone = 2 cases pour réaction rapide
+            int dangerZone = 2;
+            
+            // Vérifier si dans la zone de danger horizontale
+            if (playerCellY == bombCellY) {
+                int distance = Math.abs(playerCellX - bombCellX);
+                if (distance <= dangerZone) {
+                    return true;
+                }
+            }
+            
+            // Vérifier si dans la zone de danger verticale
+            if (playerCellX == bombCellX) {
+                int distance = Math.abs(playerCellY - bombCellY);
+                if (distance <= dangerZone) {
+                    return true;
+                }
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Retourne la direction opposée
+     */
+    private String getOppositeDirection(String direction) {
+        return switch(direction) {
+            case "N" -> "S";
+            case "S" -> "N";
+            case "E" -> "W";
+            case "W" -> "E";
+            default -> "N";
+        };
     }
 }
 
