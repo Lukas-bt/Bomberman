@@ -52,7 +52,6 @@ public class JeuController {
     private double velocityX = 0;
     private double velocityY = 0;
     private String currentDirection = "";
-    private int sendCounter = 0;
 
     private AnimationTimer movementTimer;
     private Timeline chrono;
@@ -398,26 +397,41 @@ public class JeuController {
         joueurView.setTranslateX(playerX);
         joueurView.setTranslateY(playerY);
 
-        sendCounter++;
-        if (sendCounter % 10 == 0) {
-            Direction dir = switch (currentDirection) {
-                case "N" -> Direction.NORTH;
-                case "S" -> Direction.SOUTH;
-                case "W" -> Direction.WEST;
-                case "E" -> Direction.EAST;
-                default -> Direction.NORTH;
-            };
-            String playerId = PlayerConfig.getInstance().getPseudo();
-            int cellX = (int)((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
-            int cellY = (int)((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
-            onPlayerMove(playerId, cellX, cellY, dir);
-        }
+        Direction dir = switch (currentDirection) {
+            case "N" -> Direction.NORTH;
+            case "S" -> Direction.SOUTH;
+            case "W" -> Direction.WEST;
+            case "E" -> Direction.EAST;
+            default -> Direction.NORTH;
+        };
+
+        String playerId = PlayerConfig.getInstance().getPseudo();
+        int pixelX = (int) Math.round(playerX);
+        int pixelY = (int) Math.round(playerY);
+
+        onPlayerMove(playerId, pixelX, pixelY, dir);
     }
 
     protected void onBombPlaced(String playerId, int bombX, int bombY) {
     }
 
-    protected void onPlayerMove(String playerId, int cellX, int cellY, Direction direction) {
+    protected void onPlayerMove(String playerId, int pixelX, int pixelY, Direction direction) {
+    }
+
+    protected void envoyerPositionCourante() {
+        Direction dir = switch (currentDirection) {
+            case "N" -> Direction.NORTH;
+            case "S" -> Direction.SOUTH;
+            case "W" -> Direction.WEST;
+            case "E" -> Direction.EAST;
+            default -> Direction.SOUTH;
+        };
+
+        String playerId = PlayerConfig.getInstance().getPseudo();
+        int pixelX = (int) Math.round(playerX);
+        int pixelY = (int) Math.round(playerY);
+
+        onPlayerMove(playerId, pixelX, pixelY, dir);
     }
 
     private boolean isSolid(int x, int y) {
@@ -426,5 +440,13 @@ public class JeuController {
             return content == Content.WALL || content == Content.BREAKABLE_WALL;
         }
         return true;
+    }
+
+    protected GridPane getPlateauGrid() {
+        return plateauGrid;
+    }
+
+    protected int getTileSize() {
+        return TAILLE_TUILE;
     }
 }
