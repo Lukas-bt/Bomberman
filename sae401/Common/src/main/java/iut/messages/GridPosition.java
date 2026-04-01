@@ -16,4 +16,5 @@ public class GridPosition {
     public int getY() {
         return y;
     }
+
 }
