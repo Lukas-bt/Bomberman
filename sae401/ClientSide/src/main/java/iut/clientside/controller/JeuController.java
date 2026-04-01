@@ -257,40 +257,56 @@ public abstract class JeuController {
         
         int botId = 1; // Le joueur humain est l'ID 0
         
-        // Zones de recherche pour les bots dans les 3 autres coins
-        // Limiter à des zones réalistes (max 3 colonnes/lignes)
-        int searchSize = 3;
-        int[][] cornerSearchAreas = {
-            {Math.max(1, NB_COLONNES - searchSize), 1, Math.min(NB_COLONNES, NB_COLONNES), Math.min(searchSize + 1, NB_LIGNES)},        // Coin haut-droit
-            {1, Math.max(1, NB_LIGNES - searchSize), Math.min(searchSize + 1, NB_COLONNES), Math.min(NB_LIGNES, NB_LIGNES)},         // Coin bas-gauche
-            {Math.max(1, NB_COLONNES - searchSize), Math.max(1, NB_LIGNES - searchSize), Math.min(NB_COLONNES, NB_COLONNES), Math.min(NB_LIGNES, NB_LIGNES)} // Coin bas-droit
+        // Obtenir les vraies dimensions de la map
+        ArrayList<ArrayList<Cell>> mapData = gameMap.getMap();
+        int mapHeight = mapData.size();
+        int mapWidth = mapData.isEmpty() ? 0 : mapData.get(0).size();
+        
+        // Positions cibles pour les 3 bots dans les 3 autres coins
+        // Format: {centerX, centerY}
+        int[][] cornerTargets = {
+            {mapWidth - 2, 1},           // Coin haut-droit
+            {1, mapHeight - 2},             // Coin bas-gauche
+            {mapWidth - 2, mapHeight - 2} // Coin bas-droit
         };
         
         // Créer seulement le nombre de bots demandé
         for (int botIndex = 0; botIndex < botCountToCreate && botIndex < botConfigs.size(); botIndex++) {
             SoloGameConfig.BotConfig config = botConfigs.get(botIndex);
             
-            // Trouver une position de spawn valide dans la zone du coin
-            int[] area = cornerSearchAreas[botIndex];
+            // Trouver une position de spawn valide près du coin cible
+            int[] target = cornerTargets[botIndex];
+            int targetX = target[0];
+            int targetY = target[1];
+            
             int botSpawnCellX = 1;
             int botSpawnCellY = 1;
             boolean foundValidSpawn = false;
             
-            // Chercher une cellule valide (pas de mur) dans la zone du coin
-            for (int x = area[0]; x < area[2] && !foundValidSpawn; x++) {
-                for (int y = area[1]; y < area[3] && !foundValidSpawn; y++) {
-                    if (x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
-                        double pixelX = x * TAILLE_TUILE + TAILLE_TUILE / 2;
-                        double pixelY = y * TAILLE_TUILE + TAILLE_TUILE / 2;
-                        try {
-                            Cell cell = gameMap.getCellByPixel(pixelX, pixelY);
-                            if (cell != null && cell.getContent() == Content.EMPTY) {
-                                botSpawnCellX = x;
-                                botSpawnCellY = y;
-                                foundValidSpawn = true;
+            // Chercher une cellule valide (pas de mur) en spirale autour du coin cible
+            for (int radius = 0; radius <= 4 && !foundValidSpawn; radius++) {
+                for (int dx = -radius; dx <= radius && !foundValidSpawn; dx++) {
+                    for (int dy = -radius; dy <= radius && !foundValidSpawn; dy++) {
+                        // Chercher seulement les cellules à la bordure du carré (spirale)
+                        if (Math.abs(dx) != radius && Math.abs(dy) != radius) {
+                            continue;
+                        }
+                        
+                        int x = targetX + dx;
+                        int y = targetY + dy;
+                        
+                        if (x >= 1 && x < mapWidth - 1 && y >= 1 && y < mapHeight - 1) {
+                            try {
+                                // Accéder directement à la map par les coordonnées de case
+                                Cell cell = mapData.get(y).get(x);
+                                if (cell != null && cell.getContent() == Content.EMPTY) {
+                                    botSpawnCellX = x;
+                                    botSpawnCellY = y;
+                                    foundValidSpawn = true;
+                                }
+                            } catch (Exception e) {
+                                // Ignorer les exceptions et continuer la recherche
                             }
-                        } catch (Exception e) {
-                            // Ignorer les exceptions et continuer la recherche
                         }
                     }
                 }
