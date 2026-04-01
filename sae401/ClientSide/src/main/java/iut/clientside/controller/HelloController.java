@@ -1,5 +1,6 @@
 package iut.clientside.controller;
 
+import iut.BotDifficulty;
 import iut.clientside.model.PlayerConfig;
 import iut.clientside.model.SoloGameConfig;
 import javafx.application.Platform;
@@ -235,11 +236,11 @@ public class HelloController {
             config.setMapType(SoloGameConfig.MapTypeOption.WITH_BREAKABLE_WALLS);
         }
 
-        config.getBotConfigs().get(0).setDifficulty(SoloGameConfig.BotDifficultyOption.valueOf(bot1DifficultyCombo.getValue()));
+        config.getBotConfigs().get(0).setDifficulty(BotDifficulty.valueOf(bot1DifficultyCombo.getValue()));
         config.getBotConfigs().get(0).setType(SoloGameConfig.BotTypeOption.valueOf(bot1TypeCombo.getValue()));
-        config.getBotConfigs().get(1).setDifficulty(SoloGameConfig.BotDifficultyOption.valueOf(bot2DifficultyCombo.getValue()));
+        config.getBotConfigs().get(1).setDifficulty(BotDifficulty.valueOf(bot2DifficultyCombo.getValue()));
         config.getBotConfigs().get(1).setType(SoloGameConfig.BotTypeOption.valueOf(bot2TypeCombo.getValue()));
-        config.getBotConfigs().get(2).setDifficulty(SoloGameConfig.BotDifficultyOption.valueOf(bot3DifficultyCombo.getValue()));
+        config.getBotConfigs().get(2).setDifficulty(BotDifficulty.valueOf(bot3DifficultyCombo.getValue()));
         config.getBotConfigs().get(2).setType(SoloGameConfig.BotTypeOption.valueOf(bot3TypeCombo.getValue()));
     }
 
