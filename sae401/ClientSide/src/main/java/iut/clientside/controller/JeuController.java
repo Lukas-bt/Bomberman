@@ -957,8 +957,8 @@ public abstract class JeuController {
         javafx.scene.control.Button returnButton = new javafx.scene.control.Button("Retour au Menu");
         returnButton.setStyle("-fx-font-size: 18px; -fx-padding: 10px 20px;");
         returnButton.setPrefWidth(200);
-        returnButton.setTranslateX(scene.getWidth() / 2 - 100);
-        returnButton.setTranslateY(scene.getHeight() / 2 + 50);
+        returnButton.setLayoutX(scene.getWidth() / 2 - 100);
+        returnButton.setLayoutY(scene.getHeight() / 2 + 50);
         returnButton.setOnAction(e -> retournerAuMenu());
         
         victoryPane.getChildren().addAll(victoryLabel, returnButton);

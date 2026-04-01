@@ -28,6 +28,9 @@ public class SafeStrategy implements Strategy {
     private Random random = new Random();
     private int changeDirectionCounter = 0;
     private String currentDirection = "N";
+    private double lastPositionX = 0;
+    private double lastPositionY = 0;
+    private int stuckCounter = 0;
 
     @Override
     public void execute(Player player, Game game) {
@@ -74,16 +77,43 @@ public class SafeStrategy implements Strategy {
             
             // Si menace proche, FUIR !
             if (distanceCases < dangerRadius) {
-                String bestDirection = findBestEscapeDirection(player, nearestThreat, mapData, mapWidth, mapHeight, difficulty);
-                if (bestDirection != null) {
-                    player.setDirection(bestDirection);
-                    currentDirection = bestDirection;
-                    changeDirectionCounter = getDirectionDuration(difficulty); // Garder direction plus longtemps en HARD
+                // Vérifier si bloqué : si distance de position < 1 pixel après 10 frames
+                double positionDelta = Math.sqrt(
+                    Math.pow(player.getPosX() - lastPositionX, 2) + 
+                    Math.pow(player.getPosY() - lastPositionY, 2)
+                );
+                
+                if (positionDelta < 1.0 && changeDirectionCounter > 0) {
+                    stuckCounter++;
+                    if (stuckCounter > 10) {
+                        // Bloqué ! Changer de direction immédiatement
+                        changeDirectionCounter = 0;
+                        stuckCounter = 0;
+                    }
+                } else {
+                    stuckCounter = 0;
                 }
+                
+                if (changeDirectionCounter <= 0) {
+                    String bestDirection = findBestEscapeDirection(player, nearestThreat, mapData, mapWidth, mapHeight, difficulty);
+                    if (bestDirection != null) {
+                        player.setDirection(bestDirection);
+                        currentDirection = bestDirection;
+                        changeDirectionCounter = getDirectionDuration(difficulty);
+                    }
+                } else {
+                    player.setDirection(currentDirection);
+                    changeDirectionCounter--;
+                }
+                
                 // En HARD, si blocé, casser un mur pour fuir
                 if (difficulty == BotDifficulty.HARD && Math.random() < 0.05) {
                     player.putBomb();
                 }
+                
+                // Mémoriser position
+                lastPositionX = player.getPosX();
+                lastPositionY = player.getPosY();
                 return;
             }
         }
@@ -108,6 +138,10 @@ public class SafeStrategy implements Strategy {
         if (Math.random() < bombProbability) {
             player.putBomb();
         }
+        
+        // Mémoriser position
+        lastPositionX = player.getPosX();
+        lastPositionY = player.getPosY();
     }
     
     /**
