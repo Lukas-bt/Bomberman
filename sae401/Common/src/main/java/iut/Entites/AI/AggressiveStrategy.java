@@ -62,27 +62,31 @@ public class AggressiveStrategy implements Strategy {
         
         if (positionDelta < 1.0 && changeDirectionCounter > 0) {
             stuckCounter++;
-            if (stuckCounter > 10) {
+            if (stuckCounter > 20 && player.getStockBombe() > 0) {
+                // Poser une bombe pour casser l'obstacle
+                player.setWantsToPutBomb(true);
+                stuckCounter = 0;
+            } else if (stuckCounter > 10) {
                 // Essayer direction opposée
                 String oppositeDir = getOppositeDirection(currentDirection);
                 currentDirection = oppositeDir;
                 player.setDirection(oppositeDir);
                 changeDirectionCounter = 4;
                 stuckCounter = 0;
-            } else if (stuckCounter > 20 && player.getStockBombe() > 0) {
-                // Poser une bombe pour casser l'obstacle
-                player.setWantsToPutBomb(true);
-                stuckCounter = 0;
             }
         } else {
             stuckCounter = 0;
         }
         
-        // Changer de direction - mais MOINS souvent pour éviter le chaos
+        // Changer de direction : poursuivre un ennemi visible, sinon explorer aléatoirement
         changeDirectionCounter--;
         if (changeDirectionCounter <= 0) {
-            String[] directions = {"N", "S", "E", "W"};
-            currentDirection = directions[random.nextInt(4)];
+            if (nearestEnemy != null) {
+                currentDirection = getDirectionToward(player, nearestEnemy);
+            } else {
+                String[] directions = {"N", "S", "E", "W"};
+                currentDirection = directions[random.nextInt(4)];
+            }
             player.setDirection(currentDirection);
             
             // Durées selon difficulté - différences plus marquées
@@ -96,13 +100,25 @@ public class AggressiveStrategy implements Strategy {
         }
         
         // Poser des bombes - vérifier stock ET si pas de danger
-        // Probabilités ajustées pour différences marquées
         if (player.getStockBombe() > 0 && !inImmediateDanger) {
             double bombProbability = switch(difficulty) {
                 case EASY -> 0.20;      // 20% - Peu de bombes
                 case MEDIUM -> 0.35;    // 35% - Modéré
                 case HARD -> 0.55;      // 55% - Très agressif
             };
+
+            // Bonus si un ennemi visible est proche (favorise l'attaque réelle)
+            if (nearestEnemy != null) {
+                double dx = nearestEnemy.getPosX() - player.getPosX();
+                double dy = nearestEnemy.getPosY() - player.getPosY();
+                double distanceCases = Math.sqrt(dx * dx + dy * dy) / 32.0;
+                if (distanceCases <= 3.0) {
+                    bombProbability += 0.25;
+                } else if (distanceCases <= 6.0) {
+                    bombProbability += 0.10;
+                }
+            }
+            bombProbability = Math.min(0.90, bombProbability);
             
             // Une tentative par frame
             if (Math.random() < bombProbability) {
@@ -195,6 +211,16 @@ public class AggressiveStrategy implements Strategy {
             case "W" -> "E";
             default -> "N";
         };
+    }
+
+    private String getDirectionToward(Player player, Player target) {
+        int dx = target.getPosX() - player.getPosX();
+        int dy = target.getPosY() - player.getPosY();
+
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            return dx >= 0 ? "E" : "W";
+        }
+        return dy >= 0 ? "S" : "N";
     }
 }
 

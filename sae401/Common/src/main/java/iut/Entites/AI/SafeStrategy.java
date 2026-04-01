@@ -27,7 +27,7 @@ import java.util.Random;
  */
 public class SafeStrategy implements Strategy {
     private Random random = new Random();
-    private int changeDirectionCounter = 0;
+    private int changeDirectionCounter = 2;
     private String currentDirection = "N";
     private double lastPositionX = 0;
     private double lastPositionY = 0;
@@ -92,8 +92,12 @@ public class SafeStrategy implements Strategy {
             // Sinon : tracer vers l'ennemi ou explorer
             changeDirectionCounter--;
             if (changeDirectionCounter <= 0) {
-                String[] directions = {"N", "S", "E", "W"};
-                currentDirection = directions[random.nextInt(4)];
+                if (enemy != null) {
+                    currentDirection = getDirectionToward(player, enemy);
+                } else {
+                    String[] directions = {"N", "S", "E", "W"};
+                    currentDirection = directions[random.nextInt(4)];
+                }
                 player.setDirection(currentDirection);
                 changeDirectionCounter = switch(difficulty) {
                     case EASY -> 5;      // Lent
@@ -167,17 +171,15 @@ public class SafeStrategy implements Strategy {
                 
                 if (positionDelta < 2.0 && changeDirectionCounter > 0) {
                     stuckCounter++;
-                    if (stuckCounter > 10) {
+                    if (stuckCounter > 20 && player.getStockBombe() > 0) {
+                        player.setWantsToPutBomb(true);
+                        stuckCounter = 0;
+                    } else if (stuckCounter > 10) {
                         // Essayer direction opposée d'abord
                         String oppositeDir = getOppositeDirection(currentDirection);
                         player.setDirection(oppositeDir);
                         currentDirection = oppositeDir;
                         changeDirectionCounter = 3;
-                        stuckCounter = 0;
-                        
-                        // Si toujours bloqué après 20 frames, poser une bombe pour casser obstacle
-                    } else if (stuckCounter > 20 && player.getStockBombe() > 0) {
-                        player.setWantsToPutBomb(true);
                         stuckCounter = 0;
                     }
                 } else {
@@ -469,32 +471,38 @@ public class SafeStrategy implements Strategy {
             // Score : produit scalaire avec direction d'évasion
             scores[i] = dirX * escapeX + dirY * escapeY;
             
+            int tileX = (int) ((playerX + dirX * 32) / 32);
+            int tileY = (int) ((playerY + dirY * 32) / 32);
+
+            if (tileX < 0 || tileX >= mapWidth || tileY < 0 || tileY >= mapHeight) {
+                scores[i] = -999;
+                continue;
+            }
+
+            Cell cell = mapData.get(tileY).get(tileX);
+            if (cell.getContent() == Content.WALL || cell.getContent() == Content.BOMB) {
+                scores[i] = -999;
+                continue;
+            }
+
             // Bonus/pénalité selon la difficulté
             if (difficulty == BotDifficulty.HARD) {
-                int tileX = (int) ((playerX + dirX * 32) / 32);
-                int tileY = (int) ((playerY + dirY * 32) / 32);
-                
-                if (tileX >= 0 && tileX < mapWidth && tileY >= 0 && tileY < mapHeight) {
-                    Cell cell = mapData.get(tileY).get(tileX);
-                    if (cell.getContent() == Content.EMPTY) {
-                        scores[i] += 2.0;
-                    } else if (cell.getContent() == Content.BREAKABLE_WALL) {
-                        scores[i] += 0.3;
-                    } else {
-                        scores[i] = -999;
-                    }
+                if (cell.getContent() == Content.EMPTY) {
+                    scores[i] += 2.0;
+                } else if (cell.getContent() == Content.BREAKABLE_WALL) {
+                    scores[i] += 0.3;
                 }
             } else if (difficulty == BotDifficulty.MEDIUM) {
-                int tileX = (int) ((playerX + dirX * 32) / 32);
-                int tileY = (int) ((playerY + dirY * 32) / 32);
-                
-                if (tileX >= 0 && tileX < mapWidth && tileY >= 0 && tileY < mapHeight) {
-                    Cell cell = mapData.get(tileY).get(tileX);
-                    if (cell.getContent() == Content.EMPTY) {
-                        scores[i] += 0.5;
-                    } else {
-                        scores[i] = -999;
-                    }
+                if (cell.getContent() == Content.EMPTY) {
+                    scores[i] += 0.5;
+                } else if (cell.getContent() == Content.BREAKABLE_WALL) {
+                    scores[i] -= 0.3;
+                }
+            } else {
+                if (cell.getContent() == Content.EMPTY) {
+                    scores[i] += 0.1;
+                } else if (cell.getContent() == Content.BREAKABLE_WALL) {
+                    scores[i] -= 0.6;
                 }
             }
         }
@@ -545,5 +553,15 @@ public class SafeStrategy implements Strategy {
             case "W" -> "E";
             default -> "N";
         };
+    }
+
+    private String getDirectionToward(Player player, Player target) {
+        int dx = target.getPosX() - player.getPosX();
+        int dy = target.getPosY() - player.getPosY();
+
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            return dx >= 0 ? "E" : "W";
+        }
+        return dy >= 0 ? "S" : "N";
     }
 }
