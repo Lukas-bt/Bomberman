@@ -10,7 +10,7 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 public class Client extends Thread {
-    private static final String SERVER_HOST = "10.42.17.92";
+    private static final String SERVER_HOST = "localhost";
     private static final int SERVER_PORT = 3003;
 
     private Socket socket;

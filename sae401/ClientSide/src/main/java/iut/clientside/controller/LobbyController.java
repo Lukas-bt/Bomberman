@@ -2,6 +2,8 @@ package iut.clientside.controller;
 
 import iut.clientside.ClientManager;
 import iut.clientside.model.PlayerConfig;
+import iut.clientside.network.NetworkManager;
+import iut.clientside.network.NetworkObserver;
 import iut.messages.*;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -20,7 +22,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 
-public class LobbyController implements iut.clientside.Client.MessageHandler {
+public class LobbyController implements NetworkObserver {
 
     @FXML private StackPane racinePane;
     @FXML private MediaView mediaViewFond;
@@ -86,31 +88,10 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
         listeArenes.setItems(lobbyItems);
 
         // Connexion au serveur
-        ClientManager.connect(this);
-
-        ClientManager.setHandler(this);
+        NetworkManager.getInstance().addObserver(this);
         configurerFondVideo();
     }
 
-    @Override
-    public void handleMessage(Message message) {
-        Platform.runLater(() -> {
-            switch (message.getType()) {
-                case LOBBY_LIST:
-                    LobbyListMessage lobbyList = (LobbyListMessage) message;
-                    lobbyIds = lobbyList.getLobbyIds();
-                    lobbyNames = lobbyList.getLobbyNames();
-                    maxPlayers = lobbyList.getMaxPlayers();
-                    currentPlayers = lobbyList.getCurrentPlayers();
-                    updateLobbyDisplay();
-                    break;
-                case LOBBY_UPDATE:
-                    // Handle update if needed
-                    break;
-                // Add other cases as needed
-            }
-        });
-    }
 
     private void updateLobbyDisplay() {
         lobbyItems.clear();
@@ -142,7 +123,6 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
     private void rejoindreArene() throws IOException {
         int selectedIndex = listeArenes.getSelectionModel().getSelectedIndex();
 
-        // 🚨 NOUVEAU : On bloque si le joueur n'a cliqué sur aucun salon
         if (selectedIndex < 0) {
             System.out.println("Erreur : Veuillez d'abord cliquer sur un salon dans la liste !");
             return; // On arrête tout
@@ -153,7 +133,7 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
             String playerName = PlayerConfig.getInstance().getPseudo();
 
             PlayerJoinMessage joinMsg = new PlayerJoinMessage(lobbyId, playerName);
-            ClientManager.sendMessage(joinMsg);
+            NetworkManager.getInstance().send(joinMsg);
 
             // On charge la scène de la salle d'attente
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/waitingRoomView.fxml"));
@@ -171,7 +151,7 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
 
     @FXML
     private void retourMenu() {
-        ClientManager.disconnect();
+        NetworkManager.getInstance().removeObserver(this);
         changerDeScene("/iut/clientside/helloView.fxml");
     }
 
@@ -192,7 +172,7 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
                 LobbyCreatedMessage createMsg = new LobbyCreatedMessage(nom, nom, pseudo, maxJoueurs);
 
                 // On l'envoie !
-                ClientManager.sendMessage(createMsg);
+                NetworkManager.getInstance().send(createMsg);
 
                 // On vide les champs
                 nomSalonField.clear();
@@ -245,5 +225,27 @@ public class LobbyController implements iut.clientside.Client.MessageHandler {
             mediaViewFond.getMediaPlayer().stop();
             mediaViewFond.getMediaPlayer().dispose();
         }
+    }
+
+    @Override
+    public void onMessageReceived(Message message) {
+        Platform.runLater(() -> {
+            switch (message.getType()) {
+                case LOBBY_LIST:
+                    LobbyListMessage lobbyList = (LobbyListMessage) message;
+                    lobbyIds = lobbyList.getLobbyIds();
+                    lobbyNames = lobbyList.getLobbyNames();
+                    maxPlayers = lobbyList.getMaxPlayers();
+                    currentPlayers = lobbyList.getCurrentPlayers();
+                    updateLobbyDisplay();
+                    break;
+                case LOBBY_UPDATE:
+                    // Handle update if needed
+                    break;
+                case GAME_START :
+                    changerDeScene("/iut/clientside/jeuView.fxml");
+                    break;
+            }
+        });
     }
 }

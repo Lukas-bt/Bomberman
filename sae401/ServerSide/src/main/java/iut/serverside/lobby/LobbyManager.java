@@ -96,7 +96,7 @@ public class LobbyManager {
      * Récupère la liste de tous les lobbies
      * @return Une copie de la liste des lobbies
      */
-    public List<Lobby> getAllLobbies() {
+    public synchronized List<Lobby> getAllLobbies() {
         return new ArrayList<>(lobbies);
     }
 }

@@ -137,13 +137,13 @@ public class Lobby {
     }
 
     private synchronized void startGame(int localVersion) {
-        if (!isCountdownStillValid(localVersion))
-            return;
+        if (!isCountdownStillValid(localVersion)) return;
         currentState = State.RUNNING;
 
         PerfectMapFactory mf = new PerfectMapFactory();
         iut.Map map = mf.createMap(15, 15);
         game = new Game(map);
+
         game.setOnBombExploded(this::broadcast);
 
         // TODO : ajouter les joueurs à la game

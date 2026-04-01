@@ -463,3 +463,12 @@
 [2026-03-31 17:05:08] [ERROR] [Client] Erreur de connexion ou de réception
 [2026-03-31 17:05:08] [INFO] [Client] Déconnecté du serveur
 >>>>>>> LobbyV2
+[2026-04-01 09:12:50] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 09:13:38] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 09:13:38] [INFO] [Serveur] Client #1 créé
+[2026-04-01 09:17:21] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 09:17:34] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 09:17:34] [INFO] [Serveur] Client #1 créé
+[2026-04-01 09:17:44] [INFO] [#1] A créé le salon : sdsdsd
+[2026-04-01 09:17:51] [INFO] [Serveur] Client #1 s'appelle : Player
+[2026-04-01 09:17:51] [INFO] [#1 (Player)] A rejoint le salon : sdsdsd

@@ -1,8 +1,6 @@
 package iut.clientside.controller;
 
 import iut.Direction;
-import iut.clientside.Client;
-import iut.clientside.ClientManager;
 import iut.clientside.model.PlayerConfig;
 import iut.clientside.network.NetworkManager;
 import iut.clientside.network.NetworkObserver;
@@ -242,7 +240,7 @@ public class JeuController implements NetworkObserver {
                 // Envoyer le message de mouvement au serveur
                 String playerId = PlayerConfig.getInstance().getPseudo();
                 MoveMessage moveMsg = new MoveMessage(playerId, newX, newY, dirEnum);
-                ClientManager.sendMessage(moveMsg);
+                NetworkManager.getInstance().send(moveMsg);
             }
         });
     }

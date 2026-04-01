@@ -126,7 +126,7 @@ public class Player {
             return null;
         }
         if (map.getCellByPixel(posX, posY).getContent() == Content.EMPTY) {
-            Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, map, destroyWalls, posX, posY);
+            Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
             map.getCellByPixel(posX, posY).setContent(Content.BOMB);
             stockBombe--;
             return bomb;
