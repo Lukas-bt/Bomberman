@@ -99,6 +99,7 @@ public class LobbyController implements NetworkObserver {
 
         // Connexion au serveur
         NetworkManager.getInstance().addObserver(this);
+        NetworkManager.getInstance().send(new LobbyListMessage(new java.util.ArrayList<>(), new java.util.ArrayList<>(), new java.util.ArrayList<>(), new java.util.ArrayList<>()));
         configurerFondVideo();
     }
 
@@ -156,10 +157,6 @@ public class LobbyController implements NetworkObserver {
             // On affiche la scène
             Stage stage = (Stage) racinePane.getScene().getWindow();
             stage.setScene(scene);
-            String selection = listeArenes.getSelectionModel().getSelectedItem();
-            if (selection != null && !selection.contains("Full")) {
-                changerDeScene("/iut/clientside/jeuView.fxml");
-            }
         }
     }
 

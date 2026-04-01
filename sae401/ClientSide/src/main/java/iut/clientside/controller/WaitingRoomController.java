@@ -114,6 +114,8 @@ public class WaitingRoomController implements NetworkObserver {
         if (titreSalonLabel != null) {
             titreSalonLabel.setText("SALON : " + nomSalon.toUpperCase());
         }
+
+        NetworkManager.getInstance().send(new LobbyUpdateMessage(nomSalon, new java.util.ArrayList<>(), 0));
     }
 
     @Override
