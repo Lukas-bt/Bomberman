@@ -1,7 +1,5 @@
 package iut.Entites;
 
-
-
 import iut.Cell;
 import iut.Content;
 import iut.Game;
@@ -9,15 +7,11 @@ import iut.Map;
 
 import java.util.Random;
 
-/**    public void execute(Player player) {
-
- * Stratégie agressive pour un bot Bomberman.        // Implémentation de la stratégie de jeu de voleur
-
- * Objectif principal : TUER les joueurs, peu importe le coût.        // Par exemple, le joueur peut essayer de voler des trésors aux autres joueurs ou d'éviter les combats
-
- * Utilise un arbre décisionnel adapté au niveau de difficulté.    }
-
- * }
+/**
+ * Stratégie agressive pour un bot Bomberman.
+ * Objectif principal : TUER les joueurs, peu importe le coût.
+ * Utilise un arbre décisionnel adapté au niveau de difficulté.
+ * 
  * Niveaux de difficulté :
  * - EASY : Peu intelligent, prend des risques inutiles, meurt facilement
  * - MEDIUM : Attaque intelligemment, esquive les bombes
@@ -146,20 +140,22 @@ public class AggressiveStrategy implements Strategy {
      * Vérifie s'il y a un joueur à proximité.
      */
     private boolean isPlayerNearby(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         int radius = difficulty.visionRadius + 1; // Vision augmentée pour l'agression
 
-        for (int i = -radius; i <= radius; i++) {
-            for (int j = -radius; j <= radius; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
+        // Chercher les autres joueurs dans la liste de la Game
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même et les joueurs morts
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
 
-                if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    if (cell.getContent() == Content.PLAYER) {
-                        return true;
-                    }
-                }
+            // Calculer la distance jusqu'à cet autre joueur
+            int dx = Math.abs(otherPlayer.getPosX() - player.getPosX());
+            int dy = Math.abs(otherPlayer.getPosY() - player.getPosY());
+            int distance = dx + dy; // Manhattan distance
+
+            if (distance <= radius && distance > 0) {
+                return true;
             }
         }
         return false;
@@ -167,6 +163,7 @@ public class AggressiveStrategy implements Strategy {
 
     /**
      * Attaque le joueur le plus proche (phase chaos).
+     * Ajoute logique : Casser les murs qui bloquent le chemin vers le joueur.
      */
     private void attackNearestPlayer(Player player, Game game, BotDifficulty difficulty) {
         // Poser une bombe offensive
@@ -175,8 +172,6 @@ public class AggressiveStrategy implements Strategy {
         }
 
         // Se déplacer vers le joueur le plus proche
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        
         String[] directions = {"N", "S", "E", "W"};
         int minDistance = Integer.MAX_VALUE;
         String bestDirection = null;
@@ -189,6 +184,17 @@ public class AggressiveStrategy implements Strategy {
             }
         }
 
+        // NOUVEAU : Si pas de chemin direct vers le joueur (distance très grande),
+        // essayer de casser les murs pour créer un accès
+        if (bestDirection == null || minDistance > difficulty.visionRadius) {
+            if (shouldDestroyWallToReachPlayer(player, game, difficulty)) {
+                if (player.getStockBombe() > 0) {
+                    player.putBomb();
+                }
+                return;
+            }
+        }
+
         if (bestDirection != null) {
             player.deplacer(bestDirection);
         }
@@ -197,6 +203,7 @@ public class AggressiveStrategy implements Strategy {
     /**
      * Attaque intensément l'adversaire (phase duel).
      * Adaptation par difficulté : EASY prend des risques, HARD esquive mieux.
+     * NOUVEAU : Casse les murs pour accéder à l'adversaire si nécessaire.
      */
     private void attackAdversaryIntensely(Player player, Game game, BotDifficulty difficulty) {
         // Chance de poser une bombe (augmentée en duel)
@@ -211,8 +218,6 @@ public class AggressiveStrategy implements Strategy {
         }
 
         // Se déplacer vers l'adversaire
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        
         String[] directions = {"N", "S", "E", "W"};
         int minDistance = Integer.MAX_VALUE;
         String bestDirection = null;
@@ -222,6 +227,17 @@ public class AggressiveStrategy implements Strategy {
             if (distance < minDistance && distance > 0) {
                 minDistance = distance;
                 bestDirection = dir;
+            }
+        }
+
+        // NOUVEAU : Si pas de chemin direct vers l'adversaire,
+        // essayer de casser les murs pour le coincer
+        if (bestDirection == null || minDistance > difficulty.visionRadius) {
+            if (shouldDestroyWallToReachPlayer(player, game, difficulty)) {
+                if (player.getStockBombe() > 0) {
+                    player.putBomb();
+                }
+                return;
             }
         }
 
@@ -266,8 +282,6 @@ public class AggressiveStrategy implements Strategy {
      * Fuit une bombe (seulement en danger extrême).
      */
     private void fleeBomb(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-
         String[] directions = {"N", "S", "E", "W"};
         int maxDistance = -1;
         String bestDirection = null;
@@ -296,11 +310,28 @@ public class AggressiveStrategy implements Strategy {
 
     /**
      * Cherche et se dirige vers un powerup visible.
+     * NOUVEAU : Ignore les powerups si le joueur est plus proche et ne crée pas de détour.
+     * Stratégie : Prioriser traquer le joueur plutôt que chercher des powerups.
      */
     private boolean seekPowerUp(Player player, Game game, BotDifficulty difficulty) {
         int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         int visionRadius = difficulty.visionRadius + 2; // Vision augmentée
 
+        // D'abord vérifier s'il y a un joueur à proximité (+ prioritaire)
+        int closestPlayerDistance = Integer.MAX_VALUE;
+        for (Player otherPlayer : game.getPlayers()) {
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
+            int dx = Math.abs(otherPlayer.getPosX() - player.getPosX());
+            int dy = Math.abs(otherPlayer.getPosY() - player.getPosY());
+            int distance = dx + dy;
+            if (distance < closestPlayerDistance) {
+                closestPlayerDistance = distance;
+            }
+        }
+
+        // Chercher les powerups
         for (int i = -visionRadius; i <= visionRadius; i++) {
             for (int j = -visionRadius; j <= visionRadius; j++) {
                 int x = playerCoord[0] + i;
@@ -309,6 +340,17 @@ public class AggressiveStrategy implements Strategy {
                 if (isValidCoordinate(game.getMap(), x, y)) {
                     Cell cell = game.getMap().getCellByPixel(x, y);
                     if (cell.getContent() == Content.TREASURE) {
+                        // Calculer la distance au powerup
+                        int powerupDistance = Math.abs(i) + Math.abs(j);
+
+                        // LOGIQUE : Ignorer le powerup si :
+                        // 1. Il y a un joueur plus proche
+                        // 2. Le powerup crée un détour (distance + 5 > distance joueur)
+                        if (closestPlayerDistance < Integer.MAX_VALUE &&
+                            powerupDistance + 5 > closestPlayerDistance) {
+                            continue; // Ignorer ce powerup, traquer le joueur
+                        }
+
                         moveTowardsPowerUp(player, game, i, j);
                         return true;
                     }
@@ -390,6 +432,45 @@ public class AggressiveStrategy implements Strategy {
         return false;
     }
 
+    /**
+     * Décide s'il faut casser un mur pour atteindre le joueur.
+     * Cherche les murs qui bloquent la vue directe vers le joueur.
+     */
+    private boolean shouldDestroyWallToReachPlayer(Player player, Game game, BotDifficulty difficulty) {
+        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        int searchRadius = difficulty.visionRadius;
+
+        // Chercher un mur qui se trouve entre nous et un joueur
+        for (int i = -searchRadius; i <= searchRadius; i++) {
+            for (int j = -searchRadius; j <= searchRadius; j++) {
+                int x = playerCoord[0] + i;
+                int y = playerCoord[1] + j;
+
+                if (isValidCoordinate(game.getMap(), x, y)) {
+                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    // Si c'est un mur cassable ET qu'il y a un joueur derrière
+                    if (cell.getContent() == Content.BREAKABLE_WALL) {
+                        // Chercher si un joueur est plus loin dans cette direction
+                        for (Player otherPlayer : game.getPlayers()) {
+                            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                                continue;
+                            }
+                            int dxPlayer = otherPlayer.getPosX() - player.getPosX();
+                            int dyPlayer = otherPlayer.getPosY() - player.getPosY();
+                            
+                            // Vérifier si le joueur est dans la même direction que le mur
+                            if ((i > 0 && dxPlayer > i) || (i < 0 && dxPlayer < i) ||
+                                (j > 0 && dyPlayer > j) || (j < 0 && dyPlayer < j)) {
+                                return true; // Le mur est sur le chemin, à casser
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     // ============================================================
     // UTILITAIRES
     // ============================================================
@@ -398,23 +479,31 @@ public class AggressiveStrategy implements Strategy {
      * Calcule la distance jusqu'au joueur le plus proche.
      */
     private int calculateDistanceToPlayer(Player player, Game game, String direction) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         int minDistance = Integer.MAX_VALUE;
-        int searchRadius = 15; // Cherche dans un rayon plus grand
 
-        for (int i = -searchRadius; i <= searchRadius; i++) {
-            for (int j = -searchRadius; j <= searchRadius; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
+        // Chercher le plus proche joueur dans la direction donnée
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même et les joueurs morts
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
 
-                if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    if (cell.getContent() == Content.PLAYER) {
-                        int distance = Math.abs(i) + Math.abs(j);
-                        if (distance < minDistance) {
-                            minDistance = distance;
-                        }
-                    }
+            int dx = otherPlayer.getPosX() - player.getPosX();
+            int dy = otherPlayer.getPosY() - player.getPosY();
+
+            // Vérifier si le joueur est dans la direction demandée
+            boolean inDirection = false;
+            switch (direction) {
+                case "N" -> inDirection = (dy > 0);      // Nord = augmenter Y
+                case "S" -> inDirection = (dy < 0);      // Sud = diminuer Y
+                case "E" -> inDirection = (dx > 0);      // Est = augmenter X
+                case "W" -> inDirection = (dx < 0);      // Ouest = diminuer X
+            }
+
+            if (inDirection) {
+                int distance = Math.abs(dx) + Math.abs(dy);
+                if (distance < minDistance) {
+                    minDistance = distance;
                 }
             }
         }
