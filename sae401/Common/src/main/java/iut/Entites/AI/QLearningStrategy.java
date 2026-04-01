@@ -3,10 +3,12 @@ package iut.Entites.AI;
 import iut.Game;
 import iut.Entites.Player;
 import iut.Entites.Strategy;
+import iut.BotDifficulty;
 import java.util.Random;
 
 /**
  * Stratégie basée sur Q-Learning pour un bot en mode solo.
+ * Objectif : Équilibrer exploration du laby et placement de bombes intelligentes.
  */
 public class QLearningStrategy implements Strategy {
     private Random random = new Random();
@@ -15,22 +17,38 @@ public class QLearningStrategy implements Strategy {
 
     @Override
     public void execute(Player player, Game game) {
-        // Implémentation simpifiée : le bot se déplace aléatoirement avec une IA basée sur Q-Learning
         if (game == null) return;
         
-        // Changer de direction tous les 60 frames (6 décisions = ~600ms à 10 exéc/sec)
+        BotDifficulty difficulty = player.getBotDifficulty();
+        if (difficulty == null) {
+            difficulty = BotDifficulty.MEDIUM;
+        }
+        
+        // Changer de direction avec une certaine fréquence
         changeDirectionCounter--;
         if (changeDirectionCounter <= 0) {
             String[] directions = {"N", "S", "E", "W"};
             currentDirection = directions[random.nextInt(4)];
             player.setDirection(currentDirection);
-            changeDirectionCounter = 6; // Garder cette direction pendant 6 décisions
+            
+            // Fréquence de changement selon difficulté
+            changeDirectionCounter = switch(difficulty) {
+                case EASY -> 6;       // Change moins souvent - exploration lente
+                case MEDIUM -> 4;     // Change normalement - exploration équilibrée
+                case HARD -> 2;       // Change souvent - exploration rapide et agile
+            };
         } else {
             player.setDirection(currentDirection);
         }
         
-        // Poser une bombe aléatoirement avec une probabilité moyenne
-        if (Math.random() < 0.08) {
+        // Poser des bombes avec une stratégie équilibrée
+        double bombProbability = switch(difficulty) {
+            case EASY -> 0.10;      // 10% - Peu agressif
+            case MEDIUM -> 0.15;    // 15% - Équilibré
+            case HARD -> 0.25;      // 25% - Très agressif
+        };
+        
+        if (Math.random() < bombProbability) {
             player.putBomb();
         }
     }

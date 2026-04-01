@@ -742,15 +742,15 @@ public abstract class JeuController {
             return;
         }
 
-        // Exécuter la stratégie de chaque bot - THROTTLED (10 fois par seconde = 1 exécution tous les 6 frames à 60 FPS)
+        // Exécuter la stratégie de chaque bot - THROTTLED (30 fois par seconde = 1 exécution tous les 2 frames à 60 FPS)
         for (int i = 0; i < bots.size(); i++) {
             Player bot = bots.get(i);
             if (bot.getStrategy() != null && bot.getState() != PlayerState.DEAD) {
                 try {
-                    // Exécuter la stratégie du bot SEULEMENT 10 fois par seconde (tous les 6 frames à 60 FPS)
+                    // Exécuter la stratégie du bot SEULEMENT 30 fois par seconde (tous les 2 frames à 60 FPS)
                     if (i < botStrategyCounters.size()) {
                         int counter = botStrategyCounters.get(i);
-                        if (counter % 6 == 0) {
+                        if (counter % 2 == 0) {
                             // Exécuter la stratégie du bot (décide mouvement et bombes)
                             bot.getStrategy().execute(bot, gameEngine);
                         }
@@ -957,8 +957,8 @@ public abstract class JeuController {
         javafx.scene.control.Button returnButton = new javafx.scene.control.Button("Retour au Menu");
         returnButton.setStyle("-fx-font-size: 18px; -fx-padding: 10px 20px;");
         returnButton.setPrefWidth(200);
-        returnButton.setLayoutX(scene.getWidth() / 2 - 100);
-        returnButton.setLayoutY(scene.getHeight() / 2 + 50);
+        returnButton.setTranslateX(scene.getWidth() / 2 - 100);
+        returnButton.setTranslateY(scene.getHeight() / 2 + 50);
         returnButton.setOnAction(e -> retournerAuMenu());
         
         victoryPane.getChildren().addAll(victoryLabel, returnButton);

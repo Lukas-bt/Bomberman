@@ -287,9 +287,9 @@ public class SafeStrategy implements Strategy {
      */
     private int getVisionRadius(BotDifficulty difficulty) {
         return switch(difficulty) {
-            case EASY -> 5;     // 5 cases de vision
-            case MEDIUM -> 8;   // 8 cases de vision
-            case HARD -> 12;    // 12 cases de vision
+            case EASY -> 8;      // 8 cases de vision (était 5)
+            case MEDIUM -> 12;   // 12 cases de vision (était 8)
+            case HARD -> 16;     // 16 cases de vision (était 12)
         };
     }
     
@@ -298,20 +298,24 @@ public class SafeStrategy implements Strategy {
      */
     private int getDangerRadius(BotDifficulty difficulty) {
         return switch(difficulty) {
-            case EASY -> 3;     // Fuit si à 3 cases
-            case MEDIUM -> 6;   // Fuit si à 6 cases
-            case HARD -> 10;    // Fuit si à 10 cases
+            case EASY -> 5;      // Fuit si à 5 cases (était 3)
+            case MEDIUM -> 8;    // Fuit si à 8 cases (était 6)
+            case HARD -> 12;     // Fuit si à 12 cases (était 10)
         };
     }
     
     /**
-     * Durée de la direction actuelle (frames)
+     * Durée de la direction actuelle (décisions)
+     * À 30 exécutions/sec, on veut les mêmes durées qu'avant :
+     * - EASY: ~500ms → 15 décisions
+     * - MEDIUM: ~300ms → 9 décisions
+     * - HARD: ~200ms → 6 décisions
      */
     private int getDirectionDuration(BotDifficulty difficulty) {
         return switch(difficulty) {
-            case EASY -> 5;     // Change de direction plus souvent
-            case MEDIUM -> 3;   // Change de direction normalement
-            case HARD -> 2;     // Change de direction moins souvent (mais agit vite)
+            case EASY -> 15;    // ~500ms à 30 exéc/sec
+            case MEDIUM -> 9;   // ~300ms à 30 exéc/sec
+            case HARD -> 6;     // ~200ms à 30 exéc/sec
         };
     }
 }
