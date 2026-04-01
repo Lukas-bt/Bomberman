@@ -88,7 +88,8 @@ public abstract class JeuController {
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
         tempsRestant = soloConfig.getDurationMinutes() * 60;
         playerLives = soloConfig.getPlayerLives();
-        labelVies.setText("Vies: " + playerLives);
+        String coeurs = "❤ ".repeat(Math.max(0, playerLives)).trim();
+        labelVies.setText(coeurs.isEmpty() ? "💀" : coeurs);
 
         chargerSprites();
         genererPlateauProcedural();
@@ -281,7 +282,7 @@ public abstract class JeuController {
                 tempsRestant--;
                 int mins = tempsRestant / 60;
                 int secs = tempsRestant % 60;
-                labelTemps.setText(String.format("Temps: %d:%02d", mins, secs));
+                labelTemps.setText(String.format("%d:%02d", mins, secs));
             } else {
                 finDePartie();
             }
@@ -408,7 +409,8 @@ public abstract class JeuController {
         for (GridPosition fireCell : fireCells) {
             if (fireCell.getX() == playerCellX && fireCell.getY() == playerCellY) {
                 playerLives--;
-                labelVies.setText("Vies: " + playerLives);
+                String coeurs = "❤ ".repeat(Math.max(0, playerLives)).trim();
+                labelVies.setText(coeurs.isEmpty() ? "💀" : coeurs);
                 if (playerLives <= 0) {
                     lancerSequenceMort();
                 }
@@ -570,7 +572,8 @@ public abstract class JeuController {
                 playerLives = Math.max(0, playerLives - 1);
             }
 
-            labelVies.setText("Vies: " + playerLives);
+            String coeurs = "❤ ".repeat(Math.max(0, playerLives)).trim();
+            labelVies.setText(coeurs.isEmpty() ? "💀" : coeurs);
 
             if (playerLives <= 0) {
                 lancerSequenceMort();
