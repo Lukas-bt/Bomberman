@@ -15,7 +15,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClientHandler extends Thread {
+public class   ClientHandler extends Thread {
 
     private static int nextClientId = 1;
     private static final Object idLock = new Object();

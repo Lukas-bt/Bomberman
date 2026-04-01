@@ -7,7 +7,7 @@ public class PerfectMapWithBreakeableWallFactory implements Factory {
 
     @Override
     public Map createMap(int length, int width) {
-        return new PerfectManWithBreakeableWall(length, width);
+        return new PerfectMapWithBreakableWall(length, width);
     }
 
     public Map createAndGenerateMapByRandomPathMerging(int length, int width) {

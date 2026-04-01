@@ -255,4 +255,8 @@ public class Player {
     public void setStrategy(Strategy strategy) {
         this.strategy = strategy;
     }
+
+    public int getSpeed() {
+        return speed;
+    }
 }
