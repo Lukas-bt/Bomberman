@@ -90,6 +90,7 @@ public abstract class JeuController {
     private List<Player> bots;
     private List<ImageView> botViews;
     private List<AnimationJoueur> botAnimations;
+    private List<Integer> botStrategyCounters; // Compteur pour exécuter stratégie moins souvent
 
     @FXML
     public void initialize() {
@@ -236,6 +237,7 @@ public abstract class JeuController {
         bots = new ArrayList<>();
         botViews = new ArrayList<>();
         botAnimations = new ArrayList<>();
+        botStrategyCounters = new ArrayList<>();
         gameEngine = new Game(gameMap);
         
         // Créer le joueur humain comme Player dans le game engine (ID 0)
@@ -324,6 +326,7 @@ public abstract class JeuController {
             assignBotStrategy(bot, config.getType());
             
             bots.add(bot);
+            botStrategyCounters.add(0); // Initialiser le compteur à 0 pour ce bot
             gameEngine.addPlayer(bot);
             
             // Créer la vue du bot avec animation - sprite aléatoire
@@ -344,6 +347,7 @@ public abstract class JeuController {
             
             botViews.add(botView);
             
+            // Incrémenter l'ID pour le prochain bot
             botId++;
         }
     }
@@ -707,12 +711,21 @@ public abstract class JeuController {
             return;
         }
 
-        // Exécuter la stratégie de chaque bot
-        for (Player bot : bots) {
+        // Exécuter la stratégie de chaque bot - THROTTLED (10 fois par seconde = 1 exécution tous les 6 frames à 60 FPS)
+        for (int i = 0; i < bots.size(); i++) {
+            Player bot = bots.get(i);
             if (bot.getStrategy() != null && bot.getState() != PlayerState.DEAD) {
                 try {
-                    // Exécuter la stratégie du bot (décide mouvement et bombes)
-                    bot.getStrategy().execute(bot, gameEngine);
+                    // Exécuter la stratégie du bot SEULEMENT 10 fois par seconde (tous les 6 frames à 60 FPS)
+                    if (i < botStrategyCounters.size()) {
+                        int counter = botStrategyCounters.get(i);
+                        if (counter % 6 == 0) {
+                            // Exécuter la stratégie du bot (décide mouvement et bombes)
+                            bot.getStrategy().execute(bot, gameEngine);
+                        }
+                        // Incrémenter le compteur
+                        botStrategyCounters.set(i, counter + 1);
+                    }
                     
                     // Appliquer un mouvement progressif (comme le joueur) en fonction de la direction
                     String direction = bot.getDirection();
