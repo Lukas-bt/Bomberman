@@ -67,6 +67,16 @@ public class NetworkManager {
     }
 
     public void send(Message msg) {
-        // TODO : envoyer un message au serveur
+        if (out == null) {
+            System.out.println("Impossible d'envoyer le message : pas connecté au serveur");
+            return;
+        }
+
+        try {
+            out.writeObject(msg);
+            out.flush();
+        } catch (IOException e) {
+            System.out.println("Erreur d'envoi du message au serveur");
+        }
     }
 }

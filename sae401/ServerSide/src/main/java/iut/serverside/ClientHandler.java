@@ -1,6 +1,7 @@
 package iut.serverside;
 
 
+import iut.Entites.Bomb;
 import iut.serverside.dispatcher.MessageDispatcher;
 import iut.serverside.lobby.Lobby;
 import iut.serverside.lobby.LobbyManager;
@@ -125,6 +126,13 @@ public class ClientHandler extends Thread {
 
     private void disconnect() {
         try {
+            Lobby lobby = LobbyManager.getInstance().getLobbyByClient(this);
+            if (lobby != null) {
+                lobby.leave(this);
+                lobby.broadcast(new PlayerLeaveMessage(getLogIdentifier()));
+                broadcastLobbyUpdate(lobby);
+            }
+
             Server.removeClient(this);
 
             if (socket != null && !socket.isClosed()) {
@@ -136,75 +144,145 @@ public class ClientHandler extends Thread {
     }
 
     private void handleChat(ChatMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
+        if (lobby != null) {
+            lobby.broadcast(msg);
+        }
     }
 
     private void handleMove(MoveMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
+        if (lobby != null) {
+            lobby.broadcast(msg);
+        }
     }
 
     private void handleBombPlaced(BombPlacedMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
+        if (lobby == null) {
+            return;
+        }
+
+        lobby.broadcast(msg);
+        if (lobby.getGame() != null) {
+            lobby.getGame().addBomb(new Bomb(
+                    lobby.getGame().getMap().getCellByPixel(msg.getX(), msg.getY()),
+                    1,
+                    2,
+                    false,
+                    msg.getX(),
+                    msg.getY()
+            ));
+        }
     }
 
     private void handleBombExploded(BombExplodedMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Logger.getInstance().warn(getLogIdentifier(),"Message BOMB_EXPLODED ignoré (événement serveur uniquement)");
     }
 
     private void handleWallDestroyed(WallDestroyedMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Logger.getInstance().warn(getLogIdentifier(),"Message WALL_DESTROYED ignoré (événement serveur uniquement)");
     }
 
     private void handlePlayerJoin(PlayerJoinMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        if (msg.getPlayerName() != null && !msg.getPlayerName().isEmpty()) {
+            client.setNickname(msg.getPlayerName());
+        }
+
+        Lobby lobby = LobbyManager.getInstance().findOrCreateAvailableLobby();
+        if (lobby.join(client)) {
+            lobby.broadcast(new PlayerJoinMessage(String.valueOf(client.getClientId()), client.getNickname()));
+            broadcastLobbyUpdate(lobby);
+            sendLobbyList();
+            return;
+        }
+
+        send(new ErrorMessage("LOBBY_JOIN_FAILED", "Impossible de rejoindre un lobby disponible"));
     }
 
     private void handlePlayerLeave(PlayerLeaveMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
+        if (lobby != null) {
+            lobby.leave(client);
+            lobby.broadcast(msg);
+            broadcastLobbyUpdate(lobby);
+            sendLobbyList();
+        }
     }
 
     private void handlePlayerDeath(PlayerDeathMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Logger.getInstance().warn(getLogIdentifier(),"Message PLAYER_DEATH ignoré (événement serveur uniquement)");
     }
 
     private void handleLobbyCreated(LobbyCreatedMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        int maxPlayers = 4;
+        Lobby created = LobbyManager.getInstance().createLobby(msg.getLobbyName(), maxPlayers);
+
+        if (created == null) {
+            send(new ErrorMessage("LOBBY_CREATE_FAILED", "Le lobby existe déjà"));
+            return;
+        }
+
+        send(new LobbyCreatedMessage(created.getName(), created.getName(), String.valueOf(client.getClientId())));
+        sendLobbyList();
     }
 
     private void handleLobbyDeleted(LobbyDeletedMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        send(new ErrorMessage("LOBBY_DELETE_UNSUPPORTED", "Suppression de lobby non implémentée"));
     }
 
     private void handleLobbyList(LobbyListMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        sendLobbyList();
     }
 
     private void handleLobbyUpdate(LobbyUpdateMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
+        if (lobby != null) {
+            broadcastLobbyUpdate(lobby);
+        }
     }
 
     private void handleGameStart(GameStartMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Logger.getInstance().warn(getLogIdentifier(),"Message GAME_START ignoré (événement serveur uniquement)");
     }
 
     private void handleGameEnd(GameEndMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Logger.getInstance().warn(getLogIdentifier(),"Message GAME_END ignoré (événement serveur uniquement)");
     }
 
     private void handlePlayerReady(PlayerReadyMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
+        if (lobby != null) {
+            lobby.setPlayerReady(client, true);
+            lobby.broadcast(msg);
+            broadcastLobbyUpdate(lobby);
+        }
     }
 
     private void handlePlayerUnready(PlayerUnreadyMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Lobby lobby = LobbyManager.getInstance().getLobbyByClient(client);
+        if (lobby != null) {
+            lobby.setPlayerReady(client, false);
+            lobby.broadcast(msg);
+            broadcastLobbyUpdate(lobby);
+        }
     }
 
     private void handleError(ErrorMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Logger.getInstance().error(getLogIdentifier(),"Erreur client: " + msg.getErrorCode() + " - " + msg.getErrorDescription());
     }
 
     private void handleAck(AckMessage msg, ClientHandler client) {
-        // TODO : attente que les autres finissent
+        Logger.getInstance().info(getLogIdentifier(),"ACK reçu pour message: " + msg.getMessageId());
+    }
+
+    private void broadcastLobbyUpdate(Lobby lobby) {
+        LobbyUpdateMessage updateMessage = new LobbyUpdateMessage(
+                lobby.getName(),
+                lobby.getPlayerNicknames(),
+                lobby.getMaxPlayers()
+        );
+        lobby.broadcast(updateMessage);
     }
 
 
