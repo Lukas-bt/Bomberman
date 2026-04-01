@@ -537,13 +537,13 @@ public abstract class JeuController {
     private void jouerTransitionMortVersFin() {
         Scene scene = plateauGrid.getScene();
         if (scene == null) {
-            finDePartie(EndGameCause.PLAYER_DEAD);
+            onLocalPlayerDeathSequenceFinished();
             return;
         }
 
         Parent root = scene.getRoot();
         if (!(root instanceof Pane paneRoot)) {
-            finDePartie(EndGameCause.PLAYER_DEAD);
+            onLocalPlayerDeathSequenceFinished();
             return;
         }
 
@@ -582,10 +582,14 @@ public abstract class JeuController {
 
         irisOutTimeline.setOnFinished(e -> {
             PauseTransition holdOnDeath = new PauseTransition(Duration.seconds(1.6));
-            holdOnDeath.setOnFinished(event -> finDePartie(EndGameCause.PLAYER_DEAD));
+            holdOnDeath.setOnFinished(event -> onLocalPlayerDeathSequenceFinished());
             holdOnDeath.play();
         });
         irisOutTimeline.play();
+    }
+
+    protected void onLocalPlayerDeathSequenceFinished() {
+        finDePartie(EndGameCause.PLAYER_DEAD);
     }
 
     public void initKeyboard(Scene scene) {

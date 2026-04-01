@@ -1282,3 +1282,42 @@
 [2026-04-01 17:45:53] [INFO] [#2 (Player3)] A rejoint le salon : zde
 [2026-04-01 17:45:55] [INFO] [Serveur] Client #1 s'appelle : Player
 [2026-04-01 17:45:55] [INFO] [#1 (Player)] A rejoint le salon : zde
+[2026-04-01 17:47:48] [INFO] [#2 (Player3)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:47:48] [ERROR] [#2 (Player3)] Erreur lors de l'envoi au client
+[2026-04-01 17:47:48] [INFO] [Serveur] Client #2 (Player3) déconnecté
+[2026-04-01 17:47:50] [INFO] [#1 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:47:50] [ERROR] [#1 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 17:47:50] [INFO] [Serveur] Client #1 (Player) déconnecté
+[2026-04-01 17:48:16] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 17:48:55] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:48:55] [INFO] [Serveur] Client #1 créé
+[2026-04-01 17:49:04] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:49:04] [INFO] [Serveur] Client #2 créé
+[2026-04-01 17:49:35] [INFO] [#2] A créé le salon : gdfgdfg
+[2026-04-01 17:49:38] [INFO] [Serveur] Client #2 s'appelle : Player2erter
+[2026-04-01 17:49:38] [INFO] [#2 (Player2erter)] A rejoint le salon : gdfgdfg
+[2026-04-01 17:49:39] [INFO] [Serveur] Client #1 s'appelle : Player3rrtert
+[2026-04-01 17:49:39] [INFO] [#1 (Player3rrtert)] A rejoint le salon : gdfgdfg
+[2026-04-01 17:51:51] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 17:51:51] [INFO] [Serveur] Client #3 créé
+[2026-04-01 17:52:07] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 17:52:07] [INFO] [Serveur] Client #4 créé
+[2026-04-01 17:52:13] [INFO] [Serveur] Client #3 s'appelle : Player111
+[2026-04-01 17:52:13] [INFO] [#3 (Player111)] A rejoint le salon : gdfgdfg
+[2026-04-01 17:52:21] [INFO] [Serveur] Client #4 s'appelle : Playerzadazd
+[2026-04-01 17:52:21] [INFO] [#4 (Playerzadazd)] A rejoint le salon : gdfgdfg
+[2026-04-01 17:54:43] [INFO] [#2 (Player2erter)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:54:43] [ERROR] [#2 (Player2erter)] Erreur lors de l'envoi au client
+[2026-04-01 17:54:43] [INFO] [Serveur] Client #2 (Player2erter) déconnecté
+[2026-04-01 17:54:45] [INFO] [#1 (Player3rrtert)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:54:45] [ERROR] [#1 (Player3rrtert)] Erreur lors de l'envoi au client
+[2026-04-01 17:54:45] [INFO] [Serveur] Client #1 (Player3rrtert) déconnecté
+[2026-04-01 17:55:16] [INFO] [#4 (Playerzadazd)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:55:16] [ERROR] [#4 (Playerzadazd)] Erreur lors de l'envoi au client
+[2026-04-01 17:55:16] [INFO] [Serveur] Client #4 (Playerzadazd) déconnecté
+[2026-04-01 17:55:16] [INFO] [#3 (Player111)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:55:16] [ERROR] [#3 (Player111)] Erreur lors de l'envoi au client
+[2026-04-01 17:55:16] [INFO] [Serveur] Client #3 (Player111) déconnecté
+[2026-04-01 18:09:36] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 18:09:52] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:09:52] [INFO] [Serveur] Client #1 créé
