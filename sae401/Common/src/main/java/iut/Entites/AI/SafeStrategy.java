@@ -4,6 +4,7 @@ import iut.Game;
 import iut.Entites.Player;
 import iut.Entites.Strategy;
 import iut.Entites.PlayerState;
+import iut.BotDifficulty;
 import iut.Cell;
 import iut.Content;
 import java.util.ArrayList;
@@ -13,10 +14,15 @@ import java.util.Random;
  * Stratégie défensive pour un bot en mode solo.
  * Objectif : Survivre jusqu'au 1v1, puis passer en mode agressif.
  * 
+ * Adaptée selon les 3 niveaux de difficulté :
+ * - EASY : Vision réduite (5 cases), réaction lente, peu de fuite
+ * - MEDIUM : Vision normale (8 cases), réaction normale, fuite intelligente
+ * - HARD : Vision large (12 cases), réaction rapide, fuite aggressive + casse murs
+ * 
  * Priorités:
- * 1. S'éloigner des autres joueurs
- * 2. Casser les murs pour fuir si nécessaire (difficulté haute)
- * 3. Poser des bombes rarement
+ * 1. Fuir des joueurs proches
+ * 2. Casser les murs pour fuir si nécessaire (HARD uniquement)
+ * 3. Poser des bombes rarement en mode survie, plus souvent en 1v1
  */
 public class SafeStrategy implements Strategy {
     private Random random = new Random();
@@ -27,36 +33,121 @@ public class SafeStrategy implements Strategy {
     public void execute(Player player, Game game) {
         if (game == null) return;
         
+        // Récupérer la difficulté du bot
+        BotDifficulty difficulty = player.getBotDifficulty();
+        if (difficulty == null) {
+            difficulty = BotDifficulty.MEDIUM; // Par défaut
+        }
+        
         // Compter les joueurs vivants
         int alivePlayerCount = game.numberPlayer();
         
         // Si 1v1, passer en mode agressif
         if (alivePlayerCount <= 2) {
-            executeAggressive(player, game);
+            executeAggressive(player, game, difficulty);
         } else {
             // Mode survie : s'éloigner des joueurs
-            executeSurvival(player, game);
+            executeSurvival(player, game, difficulty);
         }
     }
     
     /**
      * Mode survie : s'éloigner des joueurs vivants
      */
-    private void executeSurvival(Player player, Game game) {
+    private void executeSurvival(Player player, Game game, BotDifficulty difficulty) {
         ArrayList<ArrayList<Cell>> mapData = game.getMap().getMap();
         int mapHeight = mapData.size();
         int mapWidth = mapData.isEmpty() ? 0 : mapData.get(0).size();
         
-        // Trouver les autres joueurs vivants dans un rayon de vision
-        int visionRadius = 10; // cases
-        int dangerRadius = 8;  // cases
+        // Rayon de vision adapté à la difficulté
+        int visionRadius = getVisionRadius(difficulty);
+        int dangerRadius = getDangerRadius(difficulty);
         
+        // Chercher les menaces
+        Player nearestThreat = findNearestThreat(player, game, visionRadius);
+        
+        if (nearestThreat != null) {
+            double dx = nearestThreat.getPosX() - player.getPosX();
+            double dy = nearestThreat.getPosY() - player.getPosY();
+            double distancePixels = Math.sqrt(dx * dx + dy * dy);
+            double distanceCases = distancePixels / 32.0;
+            
+            // Si menace proche, FUIR !
+            if (distanceCases < dangerRadius) {
+                String bestDirection = findBestEscapeDirection(player, nearestThreat, mapData, mapWidth, mapHeight, difficulty);
+                if (bestDirection != null) {
+                    player.setDirection(bestDirection);
+                    currentDirection = bestDirection;
+                    changeDirectionCounter = getDirectionDuration(difficulty); // Garder direction plus longtemps en HARD
+                }
+                // En HARD, si blocé, casser un mur pour fuir
+                if (difficulty == BotDifficulty.HARD && Math.random() < 0.05) {
+                    player.putBomb();
+                }
+                return;
+            }
+        }
+        
+        // Pas de menace proche, explorer
+        changeDirectionCounter--;
+        if (changeDirectionCounter <= 0) {
+            String[] directions = {"N", "S", "E", "W"};
+            currentDirection = directions[random.nextInt(4)];
+            player.setDirection(currentDirection);
+            changeDirectionCounter = getDirectionDuration(difficulty);
+        } else {
+            player.setDirection(currentDirection);
+        }
+        
+        // Poser une bombe rarement selon difficulté
+        double bombProbability = switch(difficulty) {
+            case EASY -> 0.01;      // 1% en EASY
+            case MEDIUM -> 0.015;   // 1.5% en MEDIUM
+            case HARD -> 0.02;      // 2% en HARD
+        };
+        if (Math.random() < bombProbability) {
+            player.putBomb();
+        }
+    }
+    
+    /**
+     * Mode agressif : attaquer quand on est seul contre un adversaire
+     */
+    private void executeAggressive(Player player, Game game, BotDifficulty difficulty) {
+        changeDirectionCounter--;
+        if (changeDirectionCounter <= 0) {
+            String[] directions = {"N", "S", "E", "W"};
+            currentDirection = directions[random.nextInt(4)];
+            player.setDirection(currentDirection);
+            changeDirectionCounter = switch(difficulty) {
+                case EASY -> 3;       // Change moins souvent
+                case MEDIUM -> 2;     // Change plus souvent
+                case HARD -> 1;       // Change très souvent
+            };
+        } else {
+            player.setDirection(currentDirection);
+        }
+        
+        // Poser des bombes plus souvent selon difficulté
+        double bombProbability = switch(difficulty) {
+            case EASY -> 0.08;      // 8% en EASY
+            case MEDIUM -> 0.12;    // 12% en MEDIUM
+            case HARD -> 0.20;      // 20% en HARD
+        };
+        if (Math.random() < bombProbability) {
+            player.putBomb();
+        }
+    }
+    
+    /**
+     * Trouve le joueur le plus proche dans le rayon de vision
+     */
+    private Player findNearestThreat(Player player, Game game, int visionRadius) {
         Player nearestThreat = null;
         double minDistance = Double.MAX_VALUE;
         
         for (Player other : game.getPlayers()) {
             if (other != player && other.getState() != PlayerState.DEAD) {
-                // Distance en pixels
                 double dx = other.getPosX() - player.getPosX();
                 double dy = other.getPosY() - player.getPosY();
                 double distance = Math.sqrt(dx * dx + dy * dy);
@@ -68,60 +159,17 @@ public class SafeStrategy implements Strategy {
             }
         }
         
-        if (nearestThreat != null && minDistance < dangerRadius * 32) {
-            // Menace détectée ! Fuir !
-            String bestDirection = findBestEscapeDirection(player, nearestThreat, mapData, mapWidth, mapHeight);
-            if (bestDirection != null) {
-                player.setDirection(bestDirection);
-                currentDirection = bestDirection;
-                changeDirectionCounter = 3; // Garder cette direction 3 décisions (~300ms)
-            }
-        } else {
-            // Pas de menace proche, explorer normalement
-            changeDirectionCounter--;
-            if (changeDirectionCounter <= 0) {
-                String[] directions = {"N", "S", "E", "W"};
-                currentDirection = directions[random.nextInt(4)];
-                player.setDirection(currentDirection);
-                changeDirectionCounter = 3; // Garder cette direction 3 décisions
-            } else {
-                player.setDirection(currentDirection);
-            }
-        }
-        
-        // Poser une bombe rarement (2%)
-        if (Math.random() < 0.02) {
-            player.putBomb();
-        }
-    }
-    
-    /**
-     * Mode agressif : attaquer quand on est seul contre un adversaire
-     */
-    private void executeAggressive(Player player, Game game) {
-        changeDirectionCounter--;
-        if (changeDirectionCounter <= 0) {
-            String[] directions = {"N", "S", "E", "W"};
-            currentDirection = directions[random.nextInt(4)];
-            player.setDirection(currentDirection);
-            changeDirectionCounter = 2; // Plus agressif, changer plus souvent
-        } else {
-            player.setDirection(currentDirection);
-        }
-        
-        // Poser des bombes plus souvent (15%)
-        if (Math.random() < 0.15) {
-            player.putBomb();
-        }
+        return nearestThreat;
     }
     
     /**
      * Trouve la meilleure direction pour s'échapper d'une menace
-     * Préfère s'éloigner et casser les murs si nécessaire
+     * Prend en compte la difficulté pour plus ou moins de stratégie
      */
     private String findBestEscapeDirection(Player player, Player threat, 
                                            ArrayList<ArrayList<Cell>> mapData, 
-                                           int mapWidth, int mapHeight) {
+                                           int mapWidth, int mapHeight,
+                                           BotDifficulty difficulty) {
         double playerX = player.getPosX();
         double playerY = player.getPosY();
         double threatX = threat.getPosX();
@@ -154,21 +202,37 @@ public class SafeStrategy implements Strategy {
             // Score : produit scalaire avec direction d'évasion
             scores[i] = dirX * escapeX + dirY * escapeY;
             
-            // Bonus si la direction est libre
-            int tileX = (int) ((playerX + dirX * 32) / 32);
-            int tileY = (int) ((playerY + dirY * 32) / 32);
-            
-            if (tileX >= 0 && tileX < mapWidth && tileY >= 0 && tileY < mapHeight) {
-                Cell cell = mapData.get(tileY).get(tileX);
-                if (cell.getContent() == Content.EMPTY) {
-                    scores[i] += 0.5; // Bonus pour pas de mur
-                } else if (cell.getContent() == Content.BREAKABLE_WALL) {
-                    // Peut casser le mur pour fuir
-                    scores[i] += 0.2; // Bonus mineur (risqué)
-                } else {
-                    scores[i] = -999; // Pas possible (mur solide)
+            // Bonus/pénalité selon la difficulté
+            if (difficulty == BotDifficulty.HARD) {
+                // En HARD, préfère les chemins dégagés
+                int tileX = (int) ((playerX + dirX * 32) / 32);
+                int tileY = (int) ((playerY + dirY * 32) / 32);
+                
+                if (tileX >= 0 && tileX < mapWidth && tileY >= 0 && tileY < mapHeight) {
+                    Cell cell = mapData.get(tileY).get(tileX);
+                    if (cell.getContent() == Content.EMPTY) {
+                        scores[i] += 2.0; // Très bon bonus
+                    } else if (cell.getContent() == Content.BREAKABLE_WALL) {
+                        scores[i] += 0.3; // Peut casser
+                    } else {
+                        scores[i] = -999; // Pas possible
+                    }
+                }
+            } else if (difficulty == BotDifficulty.MEDIUM) {
+                // En MEDIUM, considère les obstacles
+                int tileX = (int) ((playerX + dirX * 32) / 32);
+                int tileY = (int) ((playerY + dirY * 32) / 32);
+                
+                if (tileX >= 0 && tileX < mapWidth && tileY >= 0 && tileY < mapHeight) {
+                    Cell cell = mapData.get(tileY).get(tileX);
+                    if (cell.getContent() == Content.EMPTY) {
+                        scores[i] += 0.5; // Petit bonus
+                    } else {
+                        scores[i] = -999; // Pas possible
+                    }
                 }
             }
+            // En EASY, pas de considération d'obstacles
         }
         
         // Trouver la direction avec le meilleur score
@@ -182,5 +246,38 @@ public class SafeStrategy implements Strategy {
         }
         
         return directions[bestIdx];
+    }
+    
+    /**
+     * Rayon de vision adapté à la difficulté
+     */
+    private int getVisionRadius(BotDifficulty difficulty) {
+        return switch(difficulty) {
+            case EASY -> 5;     // 5 cases de vision
+            case MEDIUM -> 8;   // 8 cases de vision
+            case HARD -> 12;    // 12 cases de vision
+        };
+    }
+    
+    /**
+     * Rayon de danger (distance pour déclencher la fuite)
+     */
+    private int getDangerRadius(BotDifficulty difficulty) {
+        return switch(difficulty) {
+            case EASY -> 3;     // Fuit si à 3 cases
+            case MEDIUM -> 6;   // Fuit si à 6 cases
+            case HARD -> 10;    // Fuit si à 10 cases
+        };
+    }
+    
+    /**
+     * Durée de la direction actuelle (frames)
+     */
+    private int getDirectionDuration(BotDifficulty difficulty) {
+        return switch(difficulty) {
+            case EASY -> 5;     // Change de direction plus souvent
+            case MEDIUM -> 3;   // Change de direction normalement
+            case HARD -> 2;     // Change de direction moins souvent (mais agit vite)
+        };
     }
 }

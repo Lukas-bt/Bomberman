@@ -41,6 +41,7 @@ import javafx.scene.shape.Shape;
 import javafx.geometry.Point2D;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.control.Button;
 
 import java.io.IOException;
 import java.net.URL;
@@ -950,10 +951,44 @@ public abstract class JeuController {
         victoryLabel.setStyle("-fx-font-size: 48px; -fx-text-fill: gold; -fx-font-weight: bold;");
         victoryLabel.setPrefWidth(scene.getWidth());
         victoryLabel.setStyle(victoryLabel.getStyle() + "-fx-text-alignment: center;");
-        victoryLabel.setTranslateY(scene.getHeight() / 2 - 50);
+        victoryLabel.setTranslateY(scene.getHeight() / 2 - 100);
         
-        victoryPane.getChildren().add(victoryLabel);
+        // Bouton retour au menu
+        javafx.scene.control.Button returnButton = new javafx.scene.control.Button("Retour au Menu");
+        returnButton.setStyle("-fx-font-size: 18px; -fx-padding: 10px 20px;");
+        returnButton.setPrefWidth(200);
+        returnButton.setTranslateX(scene.getWidth() / 2 - 100);
+        returnButton.setTranslateY(scene.getHeight() / 2 + 50);
+        returnButton.setOnAction(e -> retournerAuMenu());
+        
+        victoryPane.getChildren().addAll(victoryLabel, returnButton);
         paneRoot.getChildren().add(victoryPane);
+    }
+    
+    /**
+     * Retourne au menu principal
+     */
+    private void retournerAuMenu() {
+        try {
+            // Arrêter les timers
+            if (movementTimer != null) {
+                movementTimer.stop();
+            }
+            if (chrono != null) {
+                chrono.stop();
+            }
+            
+            // Charger la scène du menu
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/hello-view.fxml"));
+            Parent menuRoot = loader.load();
+            Scene menuScene = new Scene(menuRoot);
+            
+            // Changer de scène
+            Stage stage = (Stage) plateauGrid.getScene().getWindow();
+            stage.setScene(menuScene);
+        } catch (IOException e) {
+            System.err.println("Erreur lors du retour au menu: " + e.getMessage());
+        }
     }
 
     private void updateMovement() {
