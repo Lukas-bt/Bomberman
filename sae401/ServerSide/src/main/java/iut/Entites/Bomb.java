@@ -1,24 +1,24 @@
 package iut.Entites;
 
 import iut.Cell;
-import iut.Content;
-import iut.Map;
 
 public class Bomb {
-    private Cell cell;
-    private int posX;
-    private int posY;
+    private final Cell cell;
+    private final int posX;
+    private final int posY;
     private double countdown;
-    private int radius;
-    private boolean destroyWalls;
+    private final int radius;
+    private final boolean destroyWalls;
+    private final Player owner;
 
-    public Bomb(Cell cell, int radius, int countdown, boolean destroyWalls, int x, int y) {
+    public Bomb(Cell cell, int radius, double countdown, boolean destroyWalls, int x, int y, Player owner) {
         this.cell = cell;
         this.radius = radius;
         this.countdown = countdown;
         this.destroyWalls = destroyWalls;
         this.posX = x;
         this.posY = y;
+        this.owner = owner;
     }
 
     public Cell getCell() {
@@ -28,6 +28,7 @@ public class Bomb {
     public double getCountdown() {
         return countdown;
     }
+
     public void setCountdown(double countdown) {
         this.countdown = countdown;
     }
@@ -46,5 +47,9 @@ public class Bomb {
 
     public boolean isDestroyWalls() {
         return destroyWalls;
+    }
+
+    public Player getOwner() {
+        return owner;
     }
 }

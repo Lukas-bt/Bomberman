@@ -3,7 +3,7 @@ package iut.Entites;
 import iut.Map;
 import iut.Content;
 import iut.Cell;
-
+import iut.PowerUpType;
 
 /**
  * Énumération des niveaux de difficulté pour les bots.
@@ -26,7 +26,7 @@ enum BotDifficulty {
 
 public class Player {
 
-	private String name;
+    private String name;
     private int posX;
     private int posY;
     private int id;
@@ -49,7 +49,8 @@ public class Player {
     private BotDifficulty botDifficulty;
     private Strategy strategy;
 
-    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy) {
+    public Player(String name, int posX, int posY, PlayerState state, double bombTimer, int maxHealth, int stockBombeMax,
+                  Map map, int speed, int bombRadius, boolean isBot, Strategy strategy) {
         this.name = name;
         this.posX = posX;
         this.posY = posY;
@@ -63,8 +64,12 @@ public class Player {
         this.map = map;
         this.speed = speed;
         this.bombRadius = bombRadius;
+        this.destroyWalls = false;
         this.wantsToPutBomb = false;
         this.dyingTimer = 0;
+        this.isBot = isBot;
+        this.strategy = strategy;
+        this.botDifficulty = BotDifficulty.MEDIUM;
     }
 
     public Player(int id, String name, int posX, int posY, Map map) {
@@ -85,20 +90,21 @@ public class Player {
         destroyWalls = false;
         this.wantsToPutBomb = false;
         this.dyingTimer = 0;
-
-        this.botDifficulty = BotDifficulty.MEDIUM; // Difficulté par défaut
-
+        this.isBot = false;
+        this.strategy = null;
+        this.botDifficulty = BotDifficulty.MEDIUM;
     }
 
     /**
      * Constructeur avec difficulté spécifiée pour les bots.
      */
-    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy, BotDifficulty difficulty) {
+    public Player(String name, int posX, int posY, PlayerState state, double bombTimer, int maxHealth, int stockBombeMax,
+                  Map map, int speed, int bombRadius, boolean isBot, Strategy strategy, BotDifficulty difficulty) {
         this(name, posX, posY, state, bombTimer, maxHealth, stockBombeMax, map, speed, bombRadius, isBot, strategy);
         this.botDifficulty = difficulty;
     }
 
-    public void deplacer(String direction){
+    public void deplacer(String direction) {
         this.direction = direction;
         if (checkBlocInFront()) {
             if (direction.equals("S")) this.posY = posY - speed;
@@ -115,10 +121,8 @@ public class Player {
         else if (direction.equals("W")) x = x - speed;
         else if (direction.equals("E")) x = x + speed;
         else if (direction.equals("N")) y = y + speed;
-        if (map.getCellByPixel(x, y).getContent() == Content.EMPTY || map.getCellByPixel(x, y).getContent() == Content.FIRE || map.getCellByPixel(x, y).getContent() == Content.TREASURE) {
-            return true;
-        }
-        return false;
+        Content frontContent = map.getCellByPixel(x, y).getContent();
+        return frontContent == Content.EMPTY || frontContent == Content.FIRE || frontContent == Content.TREASURE;
     }
 
     public Bomb putBomb() {
@@ -131,7 +135,7 @@ public class Player {
 
         Cell bombCell = map.getCellByPixel(centerX, centerY);
 
-        if (bombCell.getContent() == Content.EMPTY) {
+        if (bombCell.getContent() == Content.EMPTY || bombCell.getContent() == Content.TREASURE) {
             int[] bombCoords = map.getCoordonatesByPixel(centerX, centerY);
             int bombPixelX = bombCoords[0] * Cell.length;
             int bombPixelY = bombCoords[1] * Cell.width;
@@ -139,10 +143,11 @@ public class Player {
             Bomb bomb = new Bomb(
                     bombCell,
                     this.bombRadius,
-                    3,
-                    destroyWalls,
+                    this.bombTimer,
+                    this.destroyWalls,
                     bombPixelX,
-                    bombPixelY
+                    bombPixelY,
+                    this
             );
 
             bombCell.setContent(Content.BOMB);
@@ -153,22 +158,34 @@ public class Player {
         return null;
     }
 
-    public void getPowerUp(PowerUp powerup) {
-        if (powerup == PowerUp.SPEED) speed = (int) (speed * 1.1);
-        if (powerup == PowerUp.BOMB_TIMER) bombTimer *= 0.9;
-        if (powerup == PowerUp.BOMB_RADIUS) bombRadius++;
-        if (powerup == PowerUp.DESTROY_WALL) destroyWalls = true;
+    public void applyPowerUp(PowerUpType powerUpType) {
+        switch (powerUpType) {
+            case SPEED -> speed = Math.min(speed + 2, 20);
+            case BOMB_TIMER -> bombTimer = Math.max(0.8, bombTimer - 0.25);
+            case BOMB_RADIUS -> bombRadius = Math.min(bombRadius + 1, 8);
+            case BOMB_COUNT -> {
+                stockBombeMax = Math.min(stockBombeMax + 1, 8);
+                stockBombe = Math.min(stockBombe + 1, stockBombeMax);
+            }
+        }
+    }
+
+    public void getPowerUp(PowerUpType powerUpType) {
+        applyPowerUp(powerUpType);
     }
 
     public int getPosX() {
         return posX;
     }
+
     public void setPosX(int posX) {
         this.posX = posX;
     }
+
     public int getPosY() {
         return posY;
     }
+
     public void setPosY(int posY) {
         this.posY = posY;
     }
@@ -232,6 +249,7 @@ public class Player {
     public String getDirection() {
         return direction;
     }
+
     public void setDirection(String direction) {
         this.direction = direction;
     }
@@ -255,6 +273,7 @@ public class Player {
     public void setDyingTimer(double dyingTimer) {
         this.dyingTimer = dyingTimer;
     }
+
     public BotDifficulty getBotDifficulty() {
         return botDifficulty;
     }
@@ -273,5 +292,21 @@ public class Player {
 
     public void setStrategy(Strategy strategy) {
         this.strategy = strategy;
+    }
+
+    public int getSpeed() {
+        return speed;
+    }
+
+    public int getBombRadius() {
+        return bombRadius;
+    }
+
+    public boolean isDestroyWalls() {
+        return destroyWalls;
+    }
+
+    public int getId() {
+        return id;
     }
 }

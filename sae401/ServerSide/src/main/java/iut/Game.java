@@ -5,6 +5,8 @@ import iut.Entites.Player;
 import iut.Entites.PlayerState;
 import iut.messages.BombExplodedMessage;
 import iut.messages.GridPosition;
+import iut.messages.PowerUpCollectedMessage;
+import iut.messages.PowerUpSpawnedMessage;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -17,19 +19,22 @@ import java.util.function.Consumer;
  */
 public class Game {
 
-    private Map map;
-    private ArrayList<Player> players;
-    private ArrayList<Bomb> bombs;
-    private boolean running;
-    private ArrayList<FireCell> fires;
-    private Consumer<BombExplodedMessage> onBombExploded;
-    private final ArrayList<Bomb> pendingBombs = new ArrayList<>();
-    private Consumer<String> onGameEnded;
-
+    private static final double POWER_UP_DROP_CHANCE = 0.35;
     private static final int FPS = 60;
     private static final double DELTA_TIME = 1.0 / FPS;
     private static final double FIRE_DURATION = 1;
     private static final double DYING_DURATION = 2.0;
+
+    private final Map map;
+    private final ArrayList<Player> players;
+    private final ArrayList<Bomb> bombs;
+    private boolean running;
+    private final ArrayList<FireCell> fires;
+    private Consumer<BombExplodedMessage> onBombExploded;
+    private Consumer<PowerUpSpawnedMessage> onPowerUpSpawned;
+    private Consumer<PowerUpCollectedMessage> onPowerUpCollected;
+    private final ArrayList<Bomb> pendingBombs = new ArrayList<>();
+    private Consumer<String> onGameEnded;
 
     /**
      * Constructeur de la partie.
@@ -62,9 +67,9 @@ public class Game {
      */
     public int numberPlayer() {
         int compteur = 0;
-        for (Player player : players){
-            if (player.getState() == PlayerState.WALKING || player.getState() == PlayerState.STOPPED ){
-                compteur ++;
+        for (Player player : players) {
+            if (player.getState() == PlayerState.WALKING || player.getState() == PlayerState.STOPPED) {
+                compteur++;
             }
         }
         return compteur;
@@ -160,6 +165,8 @@ public class Game {
                 player.deplacer(player.getDirection());
             }
 
+            collectPowerUpIfPresent(player);
+
             if (player.isWantsToPutBomb()) {
                 Bomb bomb = player.putBomb();
                 if (bomb != null) {
@@ -194,12 +201,26 @@ public class Game {
 
         for (Bomb bomb : bombsToExplode) {
             explodeBomb(bomb);
+
+            if (bomb.getOwner() != null) {
+                Player owner = bomb.getOwner();
+                owner.setStockBombe(Math.min(owner.getStockBombe() + 1, owner.getStockBombeMax()));
+            }
+
             bombs.remove(bomb);
         }
     }
 
     public void setOnBombExploded(Consumer<BombExplodedMessage> callback) {
         this.onBombExploded = callback;
+    }
+
+    public void setOnPowerUpSpawned(Consumer<PowerUpSpawnedMessage> callback) {
+        this.onPowerUpSpawned = callback;
+    }
+
+    public void setOnPowerUpCollected(Consumer<PowerUpCollectedMessage> callback) {
+        this.onPowerUpCollected = callback;
     }
 
     public void setOnGameEnded(Consumer<String> callback) {
@@ -219,7 +240,6 @@ public class Game {
             return;
         }
 
-        // La bombe n'est plus une bombe au moment de l'explosion
         if (bomb.getCell().getContent() == Content.BOMB) {
             bomb.getCell().setContent(Content.EMPTY);
         }
@@ -228,10 +248,10 @@ public class Game {
         addUniqueGridPosition(fireCells, bombPosition);
 
         int[][] directions = {
-                {0, -1},   // haut
-                {0,  1},   // bas
-                {-1, 0},   // gauche
-                {1,  0}    // droite
+                {0, -1},
+                {0, 1},
+                {-1, 0},
+                {1, 0}
         };
 
         for (int[] dir : directions) {
@@ -251,11 +271,10 @@ public class Game {
                 }
 
                 if (content == Content.BREAKABLE_WALL) {
-                    if (bomb.isDestroyWalls()) {
-                        addUniqueGridPosition(destroyedWalls, new GridPosition(x, y));
-                        addFire(current);
-                        addUniqueGridPosition(fireCells, new GridPosition(x, y));
-                    }
+                    addUniqueGridPosition(destroyedWalls, new GridPosition(x, y));
+                    maybeHidePowerUpBehindWall(current);
+                    addFire(current);
+                    addUniqueGridPosition(fireCells, new GridPosition(x, y));
                     break;
                 }
 
@@ -302,12 +321,42 @@ public class Game {
         }
     }
 
-    private GridPosition toGridPositionFromPixel(int px, int py) {
-        try {
-            int[] coordinates = map.getCoordonatesByPixel(px, py);
-            return new GridPosition(coordinates[0], coordinates[1]);
-        } catch (Exception e) {
-            return new GridPosition(px, py);
+    private void maybeHidePowerUpBehindWall(Cell cell) {
+        if (Math.random() > POWER_UP_DROP_CHANCE) {
+            cell.clearPowerUp();
+            return;
+        }
+
+        cell.setPowerUpType(PowerUpType.randomType());
+    }
+
+    private void collectPowerUpIfPresent(Player player) {
+        double playerCenterX = player.getPosX() + Cell.length / 2.0;
+        double playerCenterY = player.getPosY() + Cell.width / 2.0;
+        Cell playerCell = map.getCellByPixel(playerCenterX, playerCenterY);
+
+        if (playerCell.getContent() != Content.TREASURE || !playerCell.hasPowerUp()) {
+            return;
+        }
+
+        PowerUpType powerUpType = playerCell.getPowerUpType();
+        int[] gridCoordinates = map.getCoordonatesByPixel(playerCenterX, playerCenterY);
+
+        player.applyPowerUp(powerUpType);
+        playerCell.clearPowerUp();
+        playerCell.setContent(Content.EMPTY);
+
+        if (onPowerUpCollected != null) {
+            onPowerUpCollected.accept(new PowerUpCollectedMessage(
+                    player.getName(),
+                    gridCoordinates[0],
+                    gridCoordinates[1],
+                    powerUpType,
+                    player.getSpeed(),
+                    player.getBombRadius(),
+                    player.getStockBombeMax(),
+                    player.getBombTimer()
+            ));
         }
     }
 
@@ -378,7 +427,7 @@ public class Game {
      * Classe interne représentant une cellule en feu avec une durée restante.
      */
     private static class FireCell {
-        private Cell cell;
+        private final Cell cell;
         private double remainingTime;
 
         public FireCell(Cell cell, double remainingTime) {
@@ -425,7 +474,23 @@ public class Game {
             fire.setRemainingTime(fire.getRemainingTime() - DELTA_TIME);
 
             if (fire.getRemainingTime() <= 0) {
-                fire.getCell().setContent(Content.EMPTY);
+                Cell cell = fire.getCell();
+                GridPosition position = toGridPosition(cell);
+
+                if (cell.hasPowerUp()) {
+                    cell.setContent(Content.TREASURE);
+
+                    if (onPowerUpSpawned != null && position.getX() >= 0 && position.getY() >= 0) {
+                        onPowerUpSpawned.accept(new PowerUpSpawnedMessage(
+                                position.getX(),
+                                position.getY(),
+                                cell.getPowerUpType()
+                        ));
+                    }
+                } else {
+                    cell.setContent(Content.EMPTY);
+                }
+
                 firesToRemove.add(fire);
             }
         }

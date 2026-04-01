@@ -230,29 +230,24 @@ public class ClientHandler extends Thread {
             return;
         }
 
-        lobby.broadcast(msg);
-
-        int gridX = msg.getX();
-        int gridY = msg.getY();
-
-        iut.Map map = lobby.getGame().getMap();
-
-        if (gridY < 0 || gridY >= map.getMap().size()
-                || gridX < 0 || gridX >= map.getMap().get(0).size()) {
+        Player serverPlayer = client.getServerPlayer();
+        if (serverPlayer == null || serverPlayer.getState() == PlayerState.DEAD || serverPlayer.getState() == PlayerState.DYING) {
             return;
         }
 
-        int pixelX = gridX * Cell.length;
-        int pixelY = gridY * Cell.width;
+        Bomb bomb = serverPlayer.putBomb();
+        if (bomb == null) {
+            return;
+        }
 
-        lobby.getGame().addBomb(new Bomb(
-                map.getMap().get(gridY).get(gridX),
-                1,
-                2,
-                true,
-                pixelX,
-                pixelY
-        ));
+        lobby.getGame().addBomb(bomb);
+
+        int[] gridCoordinates = serverPlayer.getMap().getCoordonatesByPixel(
+                bomb.getPosX() + Cell.length / 2.0,
+                bomb.getPosY() + Cell.width / 2.0
+        );
+
+        lobby.broadcast(new BombPlacedMessage(serverPlayer.getName(), gridCoordinates[0], gridCoordinates[1]));
     }
 
     private void handleBombExploded(BombExplodedMessage msg, ClientHandler client) {

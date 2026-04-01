@@ -5,6 +5,8 @@ public enum MessageType {
     BOMB_PLACED,
     BOMB_EXPLODED,
     WALL_DESTROYED,
+    POWERUP_SPAWNED,
+    POWERUP_COLLECTED,
     CHAT,
     PLAYER_JOIN,
     PLAYER_LEAVE,

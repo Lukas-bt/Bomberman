@@ -25,8 +25,10 @@
                        style="-fx-text-fill: white; -fx-font-size: 28px; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
             </HBox>
 
-            <!-- Droite : joueurs en vie + pseudo -->
-            <HBox alignment="CENTER_RIGHT" spacing="12" style="-fx-min-width: 160;">
+            <!-- Droite : stats + pseudo -->
+            <HBox alignment="CENTER_RIGHT" spacing="12" style="-fx-min-width: 300;">
+                <Label fx:id="labelScore" text="💣 1   🔥 1   ⚡ 10   ⏱ 2.00s"
+                       style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
                 <Label fx:id="labelPseudo" text="Joueur"
                        style="-fx-text-fill: #f39c12; -fx-font-size: 16px; -fx-font-weight: bold;"/>
             </HBox>

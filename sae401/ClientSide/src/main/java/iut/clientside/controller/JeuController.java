@@ -6,6 +6,7 @@ import iut.Direction;
 import iut.Map;
 import iut.PerfectMapFactory;
 import iut.PerfectMapWithBreakeableWallFactory;
+import iut.PowerUpType;
 import iut.clientside.model.PlayerConfig;
 import iut.messages.*;
 import iut.messages.BombExplodedMessage;
@@ -27,6 +28,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
@@ -56,13 +58,15 @@ public abstract class JeuController {
     private static final class ActiveBomb {
         private final int x;
         private final int y;
+        private final int radius;
         private final ImageView view;
         private final Timeline fuseTimeline;
         private boolean exploded;
 
-        private ActiveBomb(int x, int y, ImageView view, Timeline fuseTimeline) {
+        private ActiveBomb(int x, int y, int radius, ImageView view, Timeline fuseTimeline) {
             this.x = x;
             this.y = y;
+            this.radius = radius;
             this.view = view;
             this.fuseTimeline = fuseTimeline;
             this.exploded = false;
@@ -102,7 +106,15 @@ public abstract class JeuController {
     private boolean endScreenDisplayed = false;
     private EndGameCause endGameCause = EndGameCause.TIME_UP;
     private final java.util.Map<String, ActiveBomb> activeBombs = new HashMap<>();
+    private final java.util.Map<String, Node> activePowerUpViews = new HashMap<>();
+    private final java.util.Map<String, PowerUpType> localPowerUps = new HashMap<>();
     private String passThroughBombKey;
+    private int playerSpeedStat = 10;
+    private int playerBombRadius = 1;
+    private int playerBombCountMax = 1;
+    private double playerBombTimer = 2.0;
+    private int activeLocalBombCount = 0;
+    private static final double LOCAL_POWER_UP_DROP_CHANCE = 0.35;
 
     private AnimationTimer movementTimer;
     private Timeline chrono;
@@ -117,6 +129,7 @@ public abstract class JeuController {
         playerLives = getConfiguredPlayerLives();
         String coeurs = "❤ ".repeat(Math.max(0, playerLives)).trim();
         labelVies.setText(coeurs.isEmpty() ? "💀" : coeurs);
+        refreshPowerUpHud();
 
         chargerSprites();
         genererPlateauProcedural();
@@ -386,6 +399,9 @@ public abstract class JeuController {
         if (key.equals(passThroughBombKey)) {
             passThroughBombKey = null;
         }
+        if (!isServerAuthoritativeBombs()) {
+            activeLocalBombCount = Math.max(0, activeLocalBombCount - 1);
+        }
         bomb.fuseTimeline.stop();
         exploserBombe(bomb);
     }
@@ -404,7 +420,7 @@ public abstract class JeuController {
             return;
         }
 
-        if (hasActiveBombAt(bombX, bombY)) {
+        if (hasActiveBombAt(bombX, bombY) || activeLocalBombCount >= playerBombCountMax) {
             return;
         }
 
@@ -420,10 +436,11 @@ public abstract class JeuController {
         anim.play();
         SoundEffectManager.playBombPlaced();
 
-        Timeline explosionTimeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> triggerBombExplosion(bombX, bombY)));
-        ActiveBomb activeBomb = new ActiveBomb(bombX, bombY, bombeView, explosionTimeline);
+        Timeline explosionTimeline = new Timeline(new KeyFrame(Duration.seconds(playerBombTimer), e -> triggerBombExplosion(bombX, bombY)));
+        ActiveBomb activeBomb = new ActiveBomb(bombX, bombY, playerBombRadius, bombeView, explosionTimeline);
         String bombKey = toBombKey(bombX, bombY);
         activeBombs.put(bombKey, activeBomb);
+        activeLocalBombCount++;
         // Le joueur peut sortir de la case de sa bombe juste après la pose.
         passThroughBombKey = bombKey;
         explosionTimeline.play();
@@ -436,42 +453,36 @@ public abstract class JeuController {
         SoundEffectManager.playBombExplosion();
         List<ImageView> explosionViews = new ArrayList<>();
         List<GridPosition> fireCells = new ArrayList<>();
+        List<GridPosition> destroyedWalls = new ArrayList<>();
         Set<String> chainedBombKeys = new LinkedHashSet<>();
 
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                if (Math.abs(i) + Math.abs(j) <= 1) {
-                    int x = bomb.x + i;
-                    int y = bomb.y + j;
+        addExplosionCell(bomb.x, bomb.y, bomb, fireCells, destroyedWalls, explosionViews, chainedBombKeys);
 
-                    if (x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
-                        Content cellContent = gameMap.getMap().get(y).get(x).getContent();
-                        if (cellContent == Content.WALL) {
-                            continue;
-                        }
+        int[][] directions = {
+                {0, -1},
+                {0, 1},
+                {-1, 0},
+                {1, 0}
+        };
 
-                        fireCells.add(new GridPosition(x, y));
-                        if (cellContent == Content.BREAKABLE_WALL) {
-                            gameMap.getMap().get(y).get(x).setContent(Content.EMPTY);
-                            Node node = getNodeAt(x, y);
-                            if (node instanceof ImageView) {
-                                ((ImageView) node).setImage(imgSolHerbe);
-                            }
-                        }
+        for (int[] dir : directions) {
+            for (int step = 1; step <= bomb.radius; step++) {
+                int x = bomb.x + dir[0] * step;
+                int y = bomb.y + dir[1] * step;
 
-                        ImageView explosionView = new ImageView();
-                        explosionView.setFitWidth(TAILLE_TUILE);
-                        explosionView.setFitHeight(TAILLE_TUILE);
-                        plateauGrid.add(explosionView, x, y);
-                        explosionViews.add(explosionView);
+                if (x < 0 || x >= NB_COLONNES || y < 0 || y >= NB_LIGNES) {
+                    break;
+                }
 
-                        AnimationClient anim = new AnimationClient(explosionView, "/iut/clientside/output/explosions/", "explosion_0_", 14);
-                        anim.play();
+                Content cellContent = gameMap.getMap().get(y).get(x).getContent();
+                if (cellContent == Content.WALL) {
+                    break;
+                }
 
-                        if (!(x == bomb.x && y == bomb.y) && hasActiveBombAt(x, y)) {
-                            chainedBombKeys.add(toBombKey(x, y));
-                        }
-                    }
+                addExplosionCell(x, y, bomb, fireCells, destroyedWalls, explosionViews, chainedBombKeys);
+
+                if (cellContent == Content.BREAKABLE_WALL) {
+                    break;
                 }
             }
         }
@@ -482,6 +493,12 @@ public abstract class JeuController {
             for (ImageView explosionView : explosionViews) {
                 plateauGrid.getChildren().remove(explosionView);
             }
+            if (!isServerAuthoritativeBombs()) {
+                for (GridPosition destroyedWall : destroyedWalls) {
+                    maybeSpawnLocalPowerUp(destroyedWall.getX(), destroyedWall.getY());
+                }
+                checkLocalPowerUpPickup();
+            }
         }));
         clearExplosionTimeline.play();
 
@@ -491,6 +508,143 @@ public abstract class JeuController {
             int chainY = Integer.parseInt(parts[1]);
             triggerBombExplosion(chainX, chainY);
         }
+    }
+
+    private void addExplosionCell(int x, int y, ActiveBomb bomb, List<GridPosition> fireCells,
+                                  List<GridPosition> destroyedWalls, List<ImageView> explosionViews,
+                                  Set<String> chainedBombKeys) {
+        Content cellContent = gameMap.getMap().get(y).get(x).getContent();
+        if (cellContent == Content.WALL) {
+            return;
+        }
+
+        fireCells.add(new GridPosition(x, y));
+        if (cellContent == Content.BREAKABLE_WALL) {
+            gameMap.getMap().get(y).get(x).setContent(Content.EMPTY);
+            Node node = getNodeAt(x, y);
+            if (node instanceof ImageView) {
+                ((ImageView) node).setImage(imgSolHerbe);
+            }
+            destroyedWalls.add(new GridPosition(x, y));
+        }
+
+        ImageView explosionView = new ImageView();
+        explosionView.setFitWidth(TAILLE_TUILE);
+        explosionView.setFitHeight(TAILLE_TUILE);
+        plateauGrid.add(explosionView, x, y);
+        explosionViews.add(explosionView);
+
+        AnimationClient anim = new AnimationClient(explosionView, "/iut/clientside/output/explosions/", "explosion_0_", 14);
+        anim.play();
+
+        if (!(x == bomb.x && y == bomb.y) && hasActiveBombAt(x, y)) {
+            chainedBombKeys.add(toBombKey(x, y));
+        }
+    }
+
+    private void maybeSpawnLocalPowerUp(int x, int y) {
+        if (Math.random() > LOCAL_POWER_UP_DROP_CHANCE) {
+            return;
+        }
+
+        PowerUpType type = PowerUpType.randomType();
+        localPowerUps.put(toBombKey(x, y), type);
+        showPowerUp(x, y, type);
+    }
+
+    private void checkLocalPowerUpPickup() {
+        if (isServerAuthoritativeBombs() || deathSequenceRunning) {
+            return;
+        }
+
+        String key = toBombKey(getPlayerCellX(), getPlayerCellY());
+        PowerUpType type = localPowerUps.remove(key);
+        if (type == null) {
+            return;
+        }
+
+        removePowerUp(getPlayerCellX(), getPlayerCellY());
+        applyLocalPowerUp(type);
+    }
+
+    protected void handlePowerUpSpawned(PowerUpSpawnedMessage msg) {
+        showPowerUp(msg.getX(), msg.getY(), msg.getPowerUpType());
+    }
+
+    protected void handlePowerUpCollected(PowerUpCollectedMessage msg) {
+        removePowerUp(msg.getX(), msg.getY());
+
+        String myId = PlayerConfig.getInstance().getPseudo();
+        if (!myId.equals(msg.getPlayerId())) {
+            return;
+        }
+
+        playerSpeedStat = msg.getSpeed();
+        playerBombRadius = msg.getBombRadius();
+        playerBombCountMax = msg.getBombCountMax();
+        playerBombTimer = msg.getBombTimer();
+        refreshPowerUpHud();
+    }
+
+    private void applyLocalPowerUp(PowerUpType type) {
+        switch (type) {
+            case SPEED -> playerSpeedStat = Math.min(playerSpeedStat + 2, 20);
+            case BOMB_TIMER -> playerBombTimer = Math.max(0.8, playerBombTimer - 0.25);
+            case BOMB_RADIUS -> playerBombRadius = Math.min(playerBombRadius + 1, 8);
+            case BOMB_COUNT -> playerBombCountMax = Math.min(playerBombCountMax + 1, 8);
+        }
+        refreshPowerUpHud();
+    }
+
+    private void refreshPowerUpHud() {
+        if (labelScore == null) {
+            return;
+        }
+
+        labelScore.setText(String.format("💣 %d   🔥 %d   ⚡ %d   ⏱ %.2fs", playerBombCountMax, playerBombRadius, playerSpeedStat, playerBombTimer));
+    }
+
+    private void showPowerUp(int x, int y, PowerUpType type) {
+        String key = toBombKey(x, y);
+        removePowerUp(x, y);
+
+        Circle circle = new Circle(TAILLE_TUILE * 0.22);
+        circle.setFill(Color.rgb(35, 35, 35, 0.92));
+        circle.setStroke(Color.GOLD);
+        circle.setStrokeWidth(2);
+
+        Label label = new Label(type.getIcon());
+        label.setMouseTransparent(true);
+        label.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+        StackPane badge = new StackPane(circle, label);
+        badge.setMouseTransparent(true);
+        badge.setPrefSize(TAILLE_TUILE, TAILLE_TUILE);
+        badge.setMinSize(TAILLE_TUILE, TAILLE_TUILE);
+        badge.setMaxSize(TAILLE_TUILE, TAILLE_TUILE);
+
+        plateauGrid.add(badge, x, y);
+        badge.toFront();
+        activePowerUpViews.put(key, badge);
+    }
+
+    private void removePowerUp(int x, int y) {
+        Node node = activePowerUpViews.remove(toBombKey(x, y));
+        if (node != null) {
+            plateauGrid.getChildren().remove(node);
+        }
+    }
+
+    private int getPlayerCellX() {
+        return (int) ((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
+    }
+
+    private int getPlayerCellY() {
+        return (int) ((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+    }
+
+    private double getCurrentMovementStep() {
+        return Math.max(1.5, playerSpeedStat / 5.0);
     }
 
     protected void checkPlayerCollision(List<GridPosition> fireCells) {
@@ -592,24 +746,26 @@ public abstract class JeuController {
         scene.setOnKeyPressed(event -> {
             if (tempsRestant <= 0 || deathSequenceRunning || endScreenDisplayed) return;
 
+            double moveStep = getCurrentMovementStep();
+
             switch (event.getCode()) {
                 case Z, UP -> {
-                    velocityY = -2;
+                    velocityY = -moveStep;
                     currentDirection = "N";
                     animationPerso.changerEtat("N");
                 }
                 case S, DOWN -> {
-                    velocityY = 2;
+                    velocityY = moveStep;
                     currentDirection = "S";
                     animationPerso.changerEtat("S");
                 }
                 case Q, LEFT -> {
-                    velocityX = -2;
+                    velocityX = -moveStep;
                     currentDirection = "W";
                     animationPerso.changerEtat("W");
                 }
                 case D, RIGHT -> {
-                    velocityX = 2;
+                    velocityX = moveStep;
                     currentDirection = "E";
                     animationPerso.changerEtat("E");
                 }
@@ -634,6 +790,9 @@ public abstract class JeuController {
         movementTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
+                if (!isServerAuthoritativeBombs()) {
+                    checkLocalPowerUpPickup();
+                }
                 updateMovement();
             }
         };

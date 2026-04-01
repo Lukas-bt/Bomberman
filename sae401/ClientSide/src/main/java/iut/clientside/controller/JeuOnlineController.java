@@ -4,6 +4,8 @@ import iut.Direction;
 import iut.clientside.model.PlayerConfig;
 import iut.clientside.model.OnlineGameConfig;
 import iut.messages.GameEndMessage;
+import iut.messages.PowerUpCollectedMessage;
+import iut.messages.PowerUpSpawnedMessage;
 import iut.clientside.network.NetworkManager;
 import iut.clientside.network.NetworkObserver;
 import iut.messages.BombExplodedMessage;
@@ -98,6 +100,18 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
                         removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
                         handleRemoteDeaths(bombMsg.getDeadPlayerIds());
+                    }
+                }
+
+                case POWERUP_SPAWNED -> {
+                    if (message instanceof PowerUpSpawnedMessage spawnMsg) {
+                        handlePowerUpSpawned(spawnMsg);
+                    }
+                }
+
+                case POWERUP_COLLECTED -> {
+                    if (message instanceof PowerUpCollectedMessage collectedMsg) {
+                        handlePowerUpCollected(collectedMsg);
                     }
                 }
 

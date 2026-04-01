@@ -169,6 +169,8 @@ public class Lobby {
 
         game = new Game(map);
         game.setOnBombExploded(this::broadcast);
+        game.setOnPowerUpSpawned(this::broadcast);
+        game.setOnPowerUpCollected(this::broadcast);
         game.setOnGameEnded(winnerId -> broadcast(new GameEndMessage(name, winnerId)));
 
         synchronized (players) {

@@ -6,6 +6,7 @@ package iut;
  */
 public class Cell {
     private Content content;
+    private PowerUpType powerUpType;
     private int id;
     public static int length = 48;
     public static int width = 48;
@@ -18,6 +19,7 @@ public class Cell {
         this.content = Content.EMPTY;
         this.id = 0;
         this.walls = new Boolean[]{true, true, true, true}; // N, E, S, W
+        this.powerUpType = null;
     }
 
     /**
@@ -30,6 +32,7 @@ public class Cell {
         this.content = content;
         this.id = id;
         this.walls = new Boolean[]{true, true, true, true}; // N, E, S, W
+        this.powerUpType = null;
     }
 
     /**
@@ -43,6 +46,7 @@ public class Cell {
         this.id = id;
         this.content = content;
         this.walls = walls;
+        this.powerUpType = null;
     }
 
     /**
@@ -117,5 +121,21 @@ public class Cell {
      */
     public void setContent(Content content) {
         this.content = content;
+    }
+
+    public PowerUpType getPowerUpType() {
+        return powerUpType;
+    }
+
+    public void setPowerUpType(PowerUpType powerUpType) {
+        this.powerUpType = powerUpType;
+    }
+
+    public boolean hasPowerUp() {
+        return powerUpType != null;
+    }
+
+    public void clearPowerUp() {
+        this.powerUpType = null;
     }
 }
