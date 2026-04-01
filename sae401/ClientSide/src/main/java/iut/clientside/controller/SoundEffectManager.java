@@ -17,12 +17,7 @@ public final class SoundEffectManager {
     private static final String BOMB_PLACE = "bomb_place";
     private static final String BOMB_EXPLOSION = "bomb_explosion";
     private static final String PLAYER_DEATH = "player_death";
-
-    static {
-        charger(BOMB_PLACE, "/iut/clientside/sounds/bomb_place.wav");
-        charger(BOMB_EXPLOSION, "/iut/clientside/sounds/bomb_explosion.wav");
-        charger(PLAYER_DEATH, "/iut/clientside/sounds/player_death.wav");
-    }
+    private static boolean loaded;
 
     private SoundEffectManager() {
     }
@@ -40,18 +35,38 @@ public final class SoundEffectManager {
     }
 
     private static void play(String key) {
+        ensureLoaded();
         PlayerConfig config = PlayerConfig.getInstance();
-        if (config.isMuted()) {
-            return;
-        }
-
         AudioClip clip = CLIPS.get(key);
         if (clip == null) {
             return;
         }
+        if (!shouldPlay(config, clip != null)) {
+            return;
+        }
 
-        double volume = Math.max(0.0, Math.min(1.0, config.getSfxVolume() / 100.0));
-        clip.play(volume);
+        clip.play(computeNormalizedVolume(config));
+    }
+
+    static boolean shouldPlay(PlayerConfig config, boolean clipAvailable) {
+        return config != null && !config.isMuted() && clipAvailable;
+    }
+
+    static double computeNormalizedVolume(PlayerConfig config) {
+        if (config == null) {
+            return 1.0;
+        }
+        return Math.max(0.0, Math.min(1.0, config.getSfxVolume() / 100.0));
+    }
+
+    private static synchronized void ensureLoaded() {
+        if (loaded) {
+            return;
+        }
+        charger(BOMB_PLACE, "/iut/clientside/sounds/bomb_place.wav");
+        charger(BOMB_EXPLOSION, "/iut/clientside/sounds/bomb_explosion.wav");
+        charger(PLAYER_DEATH, "/iut/clientside/sounds/player_death.wav");
+        loaded = true;
     }
 
     private static void charger(String key, String path) {
