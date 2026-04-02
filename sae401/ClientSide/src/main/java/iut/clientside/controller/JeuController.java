@@ -48,8 +48,7 @@ import java.util.List;
 import java.util.Set;
 
 
-public abstract class JeuController {
-
+public abstract class JeuController implements iut.clientside.network.NetworkObserver {
     private enum EndGameCause {
         TIME_UP,
         PLAYER_DEAD,
@@ -80,6 +79,12 @@ public abstract class JeuController {
     @FXML private Label labelPseudo;
     private Label joueurNameLabel;
     @FXML private Label labelVies;
+
+    @FXML private javafx.scene.control.ListView<String> chatListView;
+    @FXML private javafx.scene.control.TextField chatInputField;
+
+    // Sécurité pour ne pas bouger le perso en écrivant
+    private boolean isTyping = false;
 
     private final int NB_COLONNES = 15;
     private final int NB_LIGNES = 13;
@@ -139,6 +144,23 @@ public abstract class JeuController {
         creerJoueur();
         startMovementTimer();
         demarrerChrono();
+
+        // 🚨 LES LIGNES MANQUANTES POUR LE CHAT SONT ICI :
+        iut.clientside.network.NetworkManager.getInstance().addObserver(this);
+
+        if (chatInputField != null) {
+            // Envoyer le message avec la touche Entrée
+            chatInputField.setOnAction(e -> envoyerMessageChat());
+
+            // Empêcher le perso de bouger quand on clique sur le chat
+            chatInputField.focusedProperty().addListener((obs, oldVal, newVal) -> {
+                isTyping = newVal;
+                if (newVal) {
+                    velocityX = 0;
+                    velocityY = 0;
+                }
+            });
+        }
     }
 
     protected int getConfiguredDurationMinutes() {
@@ -351,6 +373,9 @@ public abstract class JeuController {
     }
 
     void finDePartie(EndGameCause cause) {
+        // 🚨 ON SE DÉSABONNE DU RÉSEAU ICI (pour le chat et les events)
+        iut.clientside.network.NetworkManager.getInstance().removeObserver(this);
+
         if (endScreenDisplayed) {
             return;
         }
@@ -1135,5 +1160,31 @@ public abstract class JeuController {
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
         pause.setOnFinished(e -> afficherEcranVictoire());
         pause.play();
+    }
+
+    private void envoyerMessageChat() {
+        if (chatInputField == null) return;
+        String texte = chatInputField.getText().trim();
+        if (!texte.isEmpty()) {
+            String pseudo = PlayerConfig.getInstance().getPseudo();
+            // Envoi au serveur
+            iut.clientside.network.NetworkManager.getInstance().send(new ChatMessage(pseudo, texte));
+
+            // On vide le champ et on redonne le focus au jeu
+            chatInputField.clear();
+            if (plateauGrid != null) plateauGrid.requestFocus();
+        }
+    }
+
+    @Override
+    public void onMessageReceived(Message message) {
+        if (message instanceof ChatMessage chatMsg) {
+            Platform.runLater(() -> {
+                if (chatListView != null) {
+                    chatListView.getItems().add(chatMsg.getPlayerId() + " : " + chatMsg.getContent());
+                    chatListView.scrollTo(chatListView.getItems().size() - 1); // Toujours voir le dernier message
+                }
+            });
+        }
     }
 }

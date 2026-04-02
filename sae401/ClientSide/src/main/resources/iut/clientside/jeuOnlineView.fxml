@@ -1,71 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:controller="iut.clientside.controller.JeuOnlineController"
-            style="-fx-background-color: #0d0d1a;"
-            xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1">
+<HBox prefHeight="720.0" prefWidth="1280.0" style="-fx-background-color: #1a1a2e;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iut.clientside.controller.JeuOnlineController">
 
-    <top>
-        <HBox alignment="CENTER" style="
-            -fx-padding: 10 20 10 20;
-            -fx-background-color: linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0.4));
-            -fx-border-color: rgba(255,255,255,0.08);
-            -fx-border-width: 0 0 1 0;
-        ">
-            <!-- GAUCHE : vies + pseudo -->
-            <VBox alignment="CENTER_LEFT" spacing="2" HBox.hgrow="ALWAYS">
-                <Label fx:id="labelPseudo" text="Joueur"
-                       style="-fx-text-fill: #f39c12; -fx-font-size: 13px; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
-                <Label fx:id="labelVies" text="❤ ❤ ❤"
-                       style="-fx-text-fill: #e74c3c; -fx-font-size: 24px;"/>
-            </VBox>
+    <VBox alignment="CENTER" HBox.hgrow="ALWAYS">
 
-            <!-- CENTRE : temps -->
-            <VBox alignment="CENTER" spacing="0">
-                <Label text="TEMPS" style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 10px; -fx-font-family: 'Monospaced'; -fx-font-weight: bold;"/>
-                <Label fx:id="labelTemps" text="3:00"
-                       style="
-                           -fx-text-fill: white;
-                           -fx-font-size: 36px;
-                           -fx-font-weight: bold;
-                           -fx-font-family: 'Monospaced';
-                           -fx-effect: dropshadow(gaussian, rgba(255,200,0,0.4), 12, 0.3, 0, 0);
-                       "/>
-            </VBox>
+        <HBox alignment="CENTER" style="-fx-padding: 8 16 8 16; -fx-background-color: rgba(0,0,0,0.5);">
+            <HBox fx:id="heartsBox" alignment="CENTER_LEFT" spacing="4" style="-fx-min-width: 160;">
+                <Label fx:id="labelVies" text="❤ ❤ ❤" style="-fx-text-fill: #e74c3c; -fx-font-size: 22px;"/>
+            </HBox>
 
-            <!-- DROITE : stats power-ups -->
-            <VBox alignment="CENTER_RIGHT" spacing="4" HBox.hgrow="ALWAYS">
-                <Label text="POWER-UPS" style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 10px; -fx-font-family: 'Monospaced'; -fx-font-weight: bold;"/>
-                <Label fx:id="labelScore" text="💣 1   🔥 1   ⚡ 10   ⏱ 2.00s"
-                       style="
-                           -fx-text-fill: #ecf0f1;
-                           -fx-font-size: 15px;
-                           -fx-font-weight: bold;
-                           -fx-font-family: 'Monospaced';
-                           -fx-background-color: rgba(255,255,255,0.06);
-                           -fx-background-radius: 8;
-                           -fx-padding: 4 10 4 10;
-                       "/>
-            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+
+            <HBox alignment="CENTER">
+                <Label fx:id="labelTemps" text="3:00" style="-fx-text-fill: white; -fx-font-size: 28px; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
+            </HBox>
+
+            <Region HBox.hgrow="ALWAYS" />
+
+            <HBox alignment="CENTER_RIGHT" spacing="12" style="-fx-min-width: 160;">
+                <Label fx:id="labelPseudo" text="Joueur" style="-fx-text-fill: #f39c12; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+            </HBox>
         </HBox>
-    </top>
 
-    <center>
-        <GridPane fx:id="plateauGrid" alignment="CENTER" hgap="0" vgap="0"/>
-    </center>
+        <GridPane fx:id="plateauGrid" alignment="CENTER" hgap="0" vgap="0" VBox.vgrow="ALWAYS"/>
+    </VBox>
 
-    <bottom>
-        <HBox alignment="CENTER" style="-fx-padding: 12; -fx-background-color: rgba(0,0,0,0.35);">
-            <Button fx:id="btnRetourMenus"
-                    text="Quitter la partie et revenir au menu"
-                    onAction="#retourAuxMenus"
-                    visible="false"
-                    managed="false"
-                    style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-background-color: #c0392b; -fx-text-fill: white; -fx-padding: 10 18 10 18;"/>
-        </HBox>
-    </bottom>
+    <VBox prefWidth="320.0" spacing="10.0" style="-fx-background-color: #1A1A24; -fx-border-color: #333; -fx-border-width: 0 0 0 2;">
+        <padding>
+            <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+        </padding>
 
-</BorderPane>
+        <Label style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Chat du Salon" textFill="WHITE" />
+
+        <ListView fx:id="chatListView" style="-fx-background-color: #22222E; -fx-control-inner-background: #22222E; -fx-text-fill: white; -fx-font-size: 14px;" VBox.vgrow="ALWAYS" />
+
+        <TextField fx:id="chatInputField" promptText="Appuyez sur 'T' pour parler..." style="-fx-background-color: #333344; -fx-text-fill: white; -fx-prompt-text-fill: #999; -fx-font-size: 14px; -fx-pref-height: 40px;" />
+    </VBox>
+
+</HBox>

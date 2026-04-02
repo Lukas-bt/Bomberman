@@ -42,14 +42,10 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     @Override
     public void initialize() {
+        // 1. On initialise le parent (qui gère le chat et les touches clavier)
         super.initialize();
-        NetworkManager.getInstance().addObserver(this);
 
-        if (btnRetourMenus != null) {
-            btnRetourMenus.setVisible(false);
-            btnRetourMenus.setManaged(false);
-        }
-
+        // 2. On synchronise la position du joueur au début
         Timeline syncSpawnTimeline = new Timeline(
                 new KeyFrame(Duration.millis(0), e -> envoyerPositionCourante()),
                 new KeyFrame(Duration.millis(300), e -> envoyerPositionCourante()),
@@ -57,6 +53,14 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         );
         syncSpawnTimeline.setCycleCount(1);
         syncSpawnTimeline.play();
+
+        // 3. 🚨 CORRECTION : On force le focus sur le plateau avec getPlateauGrid()
+        // pour pouvoir poser des bombes directement !
+        Platform.runLater(() -> {
+            if (getPlateauGrid() != null) {
+                getPlateauGrid().requestFocus();
+            }
+        });
     }
 
     @Override
@@ -158,6 +162,10 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     @Override
     public void onMessageReceived(Message message) {
+        // 1. 🚨 CORRECTION : On envoie d'abord le message au parent pour le CHAT
+        super.onMessageReceived(message);
+
+        // 2. On gère le reste des événements en ligne (déplacements, bombes...)
         Platform.runLater(() -> {
             switch (message.getType()) {
                 case MOVE -> handleRemoteMove((MoveMessage) message);
@@ -173,18 +181,6 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
                         removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
                         handleRemoteDeaths(bombMsg.getDeadPlayerIds());
-                    }
-                }
-
-                case POWERUP_SPAWNED -> {
-                    if (message instanceof PowerUpSpawnedMessage spawnMsg) {
-                        handlePowerUpSpawned(spawnMsg);
-                    }
-                }
-
-                case POWERUP_COLLECTED -> {
-                    if (message instanceof PowerUpCollectedMessage collectedMsg) {
-                        handlePowerUpCollected(collectedMsg);
                     }
                 }
 
