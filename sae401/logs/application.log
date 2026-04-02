@@ -1340,3 +1340,26 @@
 [2026-04-02 09:03:20] [INFO] [Serveur] Client #6 déconnecté
 [2026-04-02 09:07:01] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
 [2026-04-02 09:07:01] [INFO] [Serveur] Client #7 créé
+[2026-04-02 09:10:42] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 09:11:05] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:11:05] [INFO] [Serveur] Client #1 créé
+[2026-04-02 09:11:08] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:11:08] [INFO] [Serveur] Client #2 créé
+[2026-04-02 09:11:18] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:11:18] [INFO] [Serveur] Client #3 créé
+[2026-04-02 09:11:25] [INFO] [#1] A créé le salon : test
+[2026-04-02 09:12:04] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-04-02 09:12:05] [INFO] [Serveur] Client #2 déconnecté
+[2026-04-02 09:12:09] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:12:09] [INFO] [Serveur] Client #4 créé
+[2026-04-02 09:12:18] [INFO] [Serveur] Client #4 s'appelle : Banzai8
+[2026-04-02 09:12:18] [INFO] [#4 (Banzai8)] A rejoint le salon : test
+[2026-04-02 09:12:24] [INFO] [Serveur] Client #1 s'appelle : Nova78
+[2026-04-02 09:12:24] [INFO] [#1 (Nova78)] A rejoint le salon : test
+[2026-04-02 09:13:27] [INFO] [#1 (Nova78)] A quitté le salon : test
+[2026-04-02 09:13:52] [INFO] [#4 (Banzai8)] Client déconnecté ou erreur de flux.
+[2026-04-02 09:13:53] [ERROR] [#4 (Banzai8)] Erreur lors de l'envoi au client
+[2026-04-02 09:13:53] [INFO] [Serveur] Client #4 (Banzai8) déconnecté
+[2026-04-02 09:13:57] [INFO] [#1 (Nova78)] A créé le salon : dazd
+[2026-04-02 09:16:58] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:16:58] [INFO] [Serveur] Client #5 créé

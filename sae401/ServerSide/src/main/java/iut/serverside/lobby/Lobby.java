@@ -59,14 +59,23 @@ public class Lobby {
     }
 
     public synchronized void leave(ClientHandler player) {
+        // On retire le joueur
         players.remove(player);
         readyStatus.remove(player);
-        System.out.println(player.getNickname() + " a quitté le lobby " + this.name);
+        System.out.println("[SERVEUR] Joueur retiré. Reste : " + players.size() + " joueurs.");
 
-        // Si on perd un joueur pendant le compte à rebours, on annule
-        if (currentState == State.COUNTDOWN) {
+        // 🚨 LE CŒUR DU PROBLÈME EST ICI :
+        if (players.isEmpty()) {
+            this.currentState = State.PENDING; // On remet en attente
+            this.game = null;                  // On efface la partie
+            System.out.println("[SERVEUR] Le salon " + name + " est vide, retour EN ATTENTE.");
+        }
+        else if (currentState == State.COUNTDOWN) {
             cancelCountdown();
         }
+
+        // On prévient tous les clients connectés
+        iut.serverside.Server.broadcastLobbyList();
     }
 
     public synchronized void setPlayerReady(ClientHandler player, boolean isReady) {
@@ -343,5 +352,19 @@ public class Lobby {
             return "PLEIN";
         }
         return "EN ATTENTE";
+    }
+
+    public synchronized void onGameFinished() {
+        // 1. On repasse l'état à PENDING pour que "canJoin" redevienne true
+        this.currentState = State.PENDING;
+        this.game = null;
+
+        // 2. On réinitialise les statuts "Prêt" pour la prochaine partie
+        this.readyStatus.replaceAll((player, ready) -> false);
+
+        // 3. On informe tout le monde sur le menu principal (très important pour l'actualisation)
+        iut.serverside.Server.broadcastLobbyList();
+
+        System.out.println("[SERVEUR] Salon " + name + " réinitialisé après fin de partie.");
     }
 }
