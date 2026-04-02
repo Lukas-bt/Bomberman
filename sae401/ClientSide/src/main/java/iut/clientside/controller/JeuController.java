@@ -116,8 +116,8 @@ public abstract class JeuController {
     private final java.util.Map<String, ActiveBomb> activeBombs = new HashMap<>();
     private String passThroughBombKey;
 
-    private AnimationTimer movementTimer;
-    private Timeline chrono;
+    protected AnimationTimer movementTimer;
+    protected Timeline chrono;
 
     private int spawnCellX = 1;
     private int spawnCellY = 1;
@@ -335,11 +335,10 @@ public abstract class JeuController {
 
         joueurNameLabel = createPlayerNameLabel(PlayerConfig.getInstance().getPseudo());
 
-        plateauGrid.getChildren().add(joueurView);
-        plateauGrid.getChildren().add(joueurNameLabel);
-
         placerSprite(joueurView, playerX, playerY);
         placerPseudo(joueurNameLabel, playerX, playerY);
+
+        plateauGrid.getChildren().addAll(joueurView, joueurNameLabel);
     }
 
     /**
@@ -635,6 +634,8 @@ public abstract class JeuController {
         int bombY = bomb.getPosY() / TAILLE_TUILE;
 
         gameMap.getMap().get(bombY).get(bombX).setContent(Content.BOMB);
+        
+        SoundEffectManager.playBombPlaced();
 
         ImageView bombeView = new ImageView();
         bombeView.setFitWidth(TAILLE_TUILE);
@@ -669,20 +670,10 @@ public abstract class JeuController {
      * Gère l'explosion d'une bombe de bot
      */
     private void exploserBombeBot(Bomb bomb, int bombX, int bombY, ImageView bombeView) {
-        Player owner = activeBombOwners.get(bomb);
-
         plateauGrid.getChildren().remove(bombeView);
         activeBombViews.remove(bomb);
-        activeBombOwners.remove(bomb);
-        gameEngine.getBombs().remove(bomb);
-        if (owner != null && owner.getStockBombe() < owner.getStockBombeMax()) {
-            owner.setStockBombe(owner.getStockBombe() + 1);
-        }
-
-        // Remettre la case de la bombe à EMPTY
-        if (bombX >= 0 && bombX < NB_COLONNES && bombY >= 0 && bombY < NB_LIGNES) {
-            gameMap.getMap().get(bombY).get(bombX).setContent(Content.EMPTY);
-        }
+        
+        SoundEffectManager.playBombExplosion();
 
         List<ImageView> explosionViews = new ArrayList<>();
         List<GridPosition> fireCells = new ArrayList<>();
@@ -1432,31 +1423,79 @@ public abstract class JeuController {
             return;
         }
 
-        // Créer une pane pour l'écran de victoire
+        // Créer une pane globale pour l'écran de victoire (assombri)
         Pane victoryPane = new Pane();
+        // setManaged(false) pour qu'il se superpose au-dessus sans casser le layout du parent
         victoryPane.setManaged(false);
-        victoryPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
-        victoryPane.setPrefSize(scene.getWidth(), scene.getHeight());
-        victoryPane.setMinSize(scene.getWidth(), scene.getHeight());
-        victoryPane.setMaxSize(scene.getWidth(), scene.getHeight());
+        victoryPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.85);");
+        
+        // S'assurer que le pane prend toute la place de la fenêtre
+        victoryPane.layoutXProperty().bind(paneRoot.layoutXProperty().negate());
+        victoryPane.layoutYProperty().bind(paneRoot.layoutYProperty().negate());
+        victoryPane.prefWidthProperty().bind(scene.widthProperty());
+        victoryPane.prefHeightProperty().bind(scene.heightProperty());
 
-        // Label de victoire
-        Label victoryLabel = new Label("VICTOIRE !");
-        victoryLabel.setStyle("-fx-font-size: 48px; -fx-text-fill: gold; -fx-font-weight: bold;");
-        victoryLabel.setPrefWidth(scene.getWidth());
-        victoryLabel.setStyle(victoryLabel.getStyle() + "-fx-text-alignment: center;");
-        victoryLabel.setTranslateY(scene.getHeight() / 2 - 100);
+        // Boite intérieure pour le cadre stylisé
+        javafx.scene.layout.VBox innerBox = new javafx.scene.layout.VBox(25);
+        innerBox.setAlignment(javafx.geometry.Pos.CENTER);
+        innerBox.setStyle("-fx-background-color: linear-gradient(to bottom right, #FFD700, #FFA500); " +
+                "-fx-padding: 40 60; " +
+                "-fx-background-radius: 20; " +
+                "-fx-border-color: white; " +
+                "-fx-border-width: 4; " +
+                "-fx-border-radius: 20; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 15, 0, 0, 10);");
+        innerBox.setMaxWidth(450);
+
+        // Label de victoire principal
+        Label victoryLabel = new Label("🏆VICTOIRE");
+        victoryLabel.setStyle("-fx-font-size: 44px; -fx-text-fill: #2C3E50; -fx-font-weight: bold; -fx-font-family: 'Arial Black';");
+
+        // Sous-titre
+        Label subtitleLabel = new Label("Tous les adversaires sont vaincus !");
+        subtitleLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: #2C3E50; -fx-font-weight: bold;");
 
         // Bouton retour au menu
         javafx.scene.control.Button returnButton = new javafx.scene.control.Button("Retour au Menu");
-        returnButton.setStyle("-fx-font-size: 18px; -fx-padding: 10px 20px;");
-        returnButton.setPrefWidth(200);
-        returnButton.setTranslateX(scene.getWidth() / 2 - 100);
-        returnButton.setTranslateY(scene.getHeight() / 2 + 50);
+        String btnBaseStyle = "-fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 12px 30px; -fx-background-color: #2C3E50; -fx-text-fill: white; -fx-background-radius: 12; -fx-cursor: hand;";
+        String btnHoverStyle = "-fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 12px 30px; -fx-background-color: #1A252F; -fx-text-fill: gold; -fx-background-radius: 12; -fx-cursor: hand;";
+        
+        returnButton.setStyle(btnBaseStyle);
+        returnButton.setOnMouseEntered(e -> returnButton.setStyle(btnHoverStyle));
+        returnButton.setOnMouseExited(e -> returnButton.setStyle(btnBaseStyle));
         returnButton.setOnAction(e -> retournerAuMenu());
 
-        victoryPane.getChildren().addAll(victoryLabel, returnButton);
+        innerBox.getChildren().addAll(victoryLabel, subtitleLabel, returnButton);
+        victoryPane.getChildren().add(innerBox);
+
+        // Centrage manuel de la boite via des bindings
+        innerBox.layoutXProperty().bind(scene.widthProperty().subtract(innerBox.widthProperty()).divide(2));
+        innerBox.layoutYProperty().bind(scene.heightProperty().subtract(innerBox.heightProperty()).divide(2));
+
+        // Animation d'apparition (Scale + Fade)
+        innerBox.setScaleX(0.5);
+        innerBox.setScaleY(0.5);
+        innerBox.setOpacity(0);
+
+        javafx.animation.FadeTransition ft = new javafx.animation.FadeTransition(javafx.util.Duration.seconds(0.6), innerBox);
+        ft.setToValue(1);
+
+        javafx.animation.ScaleTransition st = new javafx.animation.ScaleTransition(javafx.util.Duration.seconds(0.6), innerBox);
+        st.setToX(1.0);
+        st.setToY(1.0);
+        st.setInterpolator(javafx.animation.Interpolator.EASE_OUT);
+
         paneRoot.getChildren().add(victoryPane);
+        ft.play();
+        st.play();
+
+        // Ajout d'animation de pulse sur le label
+        javafx.animation.ScaleTransition pulse = new javafx.animation.ScaleTransition(javafx.util.Duration.seconds(1.2), victoryLabel);
+        pulse.setByX(0.1);
+        pulse.setByY(0.1);
+        pulse.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        pulse.setAutoReverse(true);
+        pulse.play();
     }
 
     /**
