@@ -148,7 +148,7 @@ public class LobbyController implements NetworkObserver {
         if (lobbyIds != null && selectedIndex < lobbyIds.size()) {
             // 🚨 NOUVEAU : On empêche de rejoindre si le salon est plein ou en jeu
             String statutActuel = (statuses != null && selectedIndex < statuses.size()) ? statuses.get(selectedIndex) : "";
-            if (statutActuel.equals("PLEIN") || statutActuel.equals("EN PARTIE")) {
+            if (statutActuel.equals("PLEIN") || statutActuel.equals("EN PARTIE") || statutActuel.equals("LANCEMENT...")) {
                 System.out.println("Ce salon est " + statutActuel + ", vous ne pouvez pas le rejoindre !");
                 return; // On bloque !
             }

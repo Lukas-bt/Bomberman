@@ -156,6 +156,9 @@ public class Lobby {
 
         currentState = State.RUNNING;
 
+        // 🚨 LA LIGNE AJOUTÉE EST ICI : On actualise le menu de tout le monde !
+        iut.serverside.Server.broadcastLobbyList();
+
         long mapSeed = System.currentTimeMillis();
         boolean withBreakableWalls = true;
 
