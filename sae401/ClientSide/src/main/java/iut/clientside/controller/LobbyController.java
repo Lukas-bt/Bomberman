@@ -23,59 +23,25 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Contrôleur JavaFX pour l'écran de lobby (salon multijoueur).
- * Gère la connexion, la création de salons, la liste des arènes et l'entrée en jeu.
- */
 public class LobbyController implements NetworkObserver {
 
-    /** Panneau racine de la vue Lobby. */
     @FXML private StackPane racinePane;
-
-    /** Vue vidéo de fond. */
     @FXML private MediaView mediaViewFond;
-
-    /** Liste afficheant les différentes arènes / salons disponibles. */
     @FXML private ListView<String> listeArenes;
-
-    /** Champ texte pour le nom du nouveau salon à créer. */
     @FXML private javafx.scene.control.TextField nomSalonField;
-
-    /** Champ texte pour le nombre maximum de joueurs du nouveau salon. */
     @FXML private javafx.scene.control.TextField maxJoueursField;
-
-    /** Bouton permettant de rejoindre un salon sélectionné. */
     @FXML private javafx.scene.control.Button btnRejoindre;
-
-    /** Champ texte pour que le joueur puisse changer/saisir son pseudo. */
     @FXML private javafx.scene.control.TextField pseudoField;
 
-    /** Modèle de données observable lié à la ListView, contenant les chaînes formatées à afficher. */
     private ObservableList<String> lobbyItems = FXCollections.observableArrayList();
-    
-    /** Liste des identifiants synchronisée avec les éléments de la liste. */
     private List<String> lobbyIds;
-    
-    /** Liste des noms de salons synchronisée avec les éléments de la liste. */
     private List<String> lobbyNames;
-    
-    /** Liste de capacités maximales synchronisée avec les éléments de la liste. */
     private List<Integer> maxPlayers;
-    
-    /** Liste des nombres de joueurs actuels synchronisée avec les éléments de la liste. */
     private List<Integer> currentPlayers;
-    
-    /** La liste des statuts textuels (ex. "EN ATTENTE", "PLEIN") pour chaque salon. */
-    private List<String> statuses;
+    private List<String> statuses; // La liste des statuts
 
-    /** Lecteur multimédia pour la vidéo de fond. */
     private MediaPlayer mediaPlayer;
 
-    /**
-     * Initialise le contrôleur.
-     * Configure le bouton de rejoindre, remplit le champ pseudo et gère la sélection d'une arène.
-     * Configure également la vidéo de fond et enregistre le contrôleur comme observateur réseau.
-     */
     @FXML
     public void initialize() {
         btnRejoindre.setDisable(true);
@@ -140,10 +106,6 @@ public class LobbyController implements NetworkObserver {
         configurerFondVideo();
     }
 
-    /**
-     * Met à jour l'affichage de la liste des arènes/salons avec les dernières données du serveur.
-     * Formate le nom, le statut et le nombre de joueurs pour chaque salon.
-     */
     private void updateLobbyDisplay() {
         lobbyItems.clear();
         for (int i = 0; i < lobbyNames.size(); i++) {
@@ -158,9 +120,6 @@ public class LobbyController implements NetworkObserver {
         }
     }
 
-    /**
-     * Configure et lit la vidéo de fond de l'écran Lobby.
-     */
     private void configurerFondVideo() {
         URL mediaUrl = getClass().getResource("/iut/clientside/media/MainPage.mp4");
         if (mediaUrl != null) {
@@ -177,11 +136,6 @@ public class LobbyController implements NetworkObserver {
         }
     }
 
-    /**
-     * Tente de rejoindre l'arène/salon sélectionné dans la liste.
-     * Envoie un message au serveur et redirige vers la salle d'attente (Waiting Room) si accepté.
-     * @throws IOException Si la vue de la salle d'attente ne peut pas être chargée.
-     */
     @FXML
     private void rejoindreArene() throws IOException {
         int selectedIndex = listeArenes.getSelectionModel().getSelectedIndex();
@@ -192,11 +146,11 @@ public class LobbyController implements NetworkObserver {
         }
 
         if (lobbyIds != null && selectedIndex < lobbyIds.size()) {
-            // 🚨 NOUVEAU : On empêche de rejoindre si le salon est plein ou en jeu
+            // Empêche de rejoindre un salon déjà plein ou en cours de partie.
             String statutActuel = (statuses != null && selectedIndex < statuses.size()) ? statuses.get(selectedIndex) : "";
             if (statutActuel.equals("PLEIN") || statutActuel.equals("EN PARTIE") || statutActuel.equals("LANCEMENT...")) {
                 System.out.println("Ce salon est " + statutActuel + ", vous ne pouvez pas le rejoindre !");
-                return; // On bloque !
+                return;
             }
 
             String lobbyId = lobbyIds.get(selectedIndex);
@@ -218,19 +172,12 @@ public class LobbyController implements NetworkObserver {
         }
     }
 
-    /**
-     * Retourne au menu principal de l'application et se désabonne des événements réseau.
-     */
     @FXML
     private void retourMenu() {
         NetworkManager.getInstance().removeObserver(this);
         changerDeScene("/iut/clientside/helloView.fxml");
     }
 
-    /**
-     * Tente de créer un nouveau salon sur le serveur.
-     * Envoie la demande avec le nom et le nombre max de joueurs renseignés.
-     */
     @FXML
     private void creerArene() {
         String nom = nomSalonField.getText().trim();
@@ -255,9 +202,6 @@ public class LobbyController implements NetworkObserver {
         }
     }
 
-    /**
-     * Modifie le pseudo localement si le champ texte n'est pas vide.
-     */
     @FXML
     private void changerPseudo() {
         String nouveauPseudo = pseudoField.getText().trim();
@@ -269,10 +213,6 @@ public class LobbyController implements NetworkObserver {
         }
     }
 
-    /**
-     * Change la scène de l'application vers la vue spécifiée.
-     * @param fxmlPath Le chemin FXML de la nouvelle vue.
-     */
     private void changerDeScene(String fxmlPath) {
         try {
             stoperVideo();
@@ -294,18 +234,11 @@ public class LobbyController implements NetworkObserver {
         }
     }
 
-    /**
-     * Arrête la lecture vidéo en appelant l'utilitaire dédié.
-     */
     private void stoperVideo() {
         ViewControllerHelper.stoperVideo(mediaPlayer);
         mediaPlayer = null;
     }
 
-    /**
-     * Méthode appelée lors de la réception d'un événement réseau.
-     * @param message Le message reçu du serveur.
-     */
     @Override
     public void onMessageReceived(Message message) {
         Platform.runLater(() -> {

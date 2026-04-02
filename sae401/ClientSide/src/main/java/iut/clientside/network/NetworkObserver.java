@@ -3,15 +3,16 @@ package iut.clientside.network;
 import iut.messages.Message;
 
 /**
- * Interface permettant de suivre les communications réseau du client.
- * Toute classe implémentant cette interface (souvent des contrôleurs) peut s'inscrire
- * auprès du {@link NetworkManager} afin d'être notifiée lorsqu'un message est reçu du serveur.
+ * Contrat d'écoute des messages réseau côté client.
+ *
+ * <p>Les contrôleurs JavaFX implémentent généralement cette interface pour
+ * réagir aux événements de partie (chat, déplacements, bombes, power-ups...).</p>
  */
 public interface NetworkObserver {
-    
     /**
-     * Méthode appelée (callback) chaque fois que le client reçoit un message du serveur.
-     * @param message Le message réseau intercepté et transmis par le {@link NetworkManager}.
+     * Reçoit un message réseau déjà désérialisé.
+     *
+     * @param message message entrant en provenance du serveur
      */
     void onMessageReceived(Message message);
 }

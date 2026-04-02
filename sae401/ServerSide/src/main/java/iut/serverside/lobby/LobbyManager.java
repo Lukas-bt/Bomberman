@@ -6,11 +6,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Gestionnaire des lobbies (salons de jeu) du serveur.
- * Implémentation singleton assurant une unique instance.
- * Gère la création, la recherche et la suppression des lobbies.
- */
 public class LobbyManager {
     private static LobbyManager instance;
 
@@ -26,10 +21,6 @@ public class LobbyManager {
         nextLobbyId++;
     }
 
-    /**
-     * Retourne l'instance unique du LobbyManager (singleton).
-     * @return L'instance unique du gestionnaire
-     */
     public static synchronized LobbyManager getInstance() {
         if (instance == null) {
             instance = new LobbyManager();
@@ -37,11 +28,6 @@ public class LobbyManager {
         return instance;
     }
 
-    /**
-     * Recherche un lobby par son nom.
-     * @param name Le nom du lobby
-     * @return Le lobby trouvé, ou null s'il n'existe pas
-     */
     public Lobby getLobbyByName(String name) {
         synchronized (lobbies) {
             for (Lobby lobby : lobbies) {
@@ -53,11 +39,6 @@ public class LobbyManager {
         return null;
     }
 
-    /**
-     * Trouve le lobby auquel appartient un client.
-     * @param client Le client à rechercher
-     * @return Le lobby contenant le client, ou null s'il n'y en a pas
-     */
     public Lobby getLobbyByClient(ClientHandler client) {
         synchronized (lobbies) {
             for (Lobby lobby : lobbies) {
@@ -69,12 +50,6 @@ public class LobbyManager {
         return null;
     }
 
-    /**
-     * Crée un nouveau lobby avec le nom et le nombre de joueurs spécifiés.
-     * @param name Le nom du nouveau lobby
-     * @param maxPlayers Le nombre maximum de joueurs dans le lobby
-     * @return Le lobby créé, ou null s'il existe déjà un lobby avec ce nom
-     */
     public Lobby createLobby(String name, int maxPlayers) {
         synchronized (lobbies) {
             for (Lobby existingLobby : lobbies) {

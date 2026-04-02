@@ -26,6 +26,12 @@
 
             <Region HBox.hgrow="ALWAYS" />
 
+            <HBox alignment="CENTER" style="-fx-min-width: 380;">
+                <Label fx:id="labelScore" text="💣 1   🔥 1   ⚡ 10   ⏱ 2.00s" style="-fx-text-fill: #f1c40f; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            </HBox>
+
+            <Region HBox.hgrow="ALWAYS" />
+
             <HBox alignment="CENTER_RIGHT" spacing="12" style="-fx-min-width: 160;">
                 <Label fx:id="labelPseudo" text="Joueur" style="-fx-text-fill: #f39c12; -fx-font-size: 16px; -fx-font-weight: bold;"/>
             </HBox>

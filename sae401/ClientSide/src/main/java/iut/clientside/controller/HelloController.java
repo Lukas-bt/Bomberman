@@ -30,14 +30,8 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.net.URL;
 
-/**
- * Contrôleur principal de la vue d'accueil "Menu Principal" (helloView.fxml).
- * Fait le lien entre l'UI du menu (boutons, sliders, listes déroulantes) 
- * et la logique des préférences utilisateur ou la configuration de partie solo.
- */
 public class HelloController {
 
-    /** Panneau racine qui contient tous les éléments du menu. */
     @FXML
     private StackPane racinePane;
     @FXML
@@ -97,34 +91,16 @@ public class HelloController {
     private Button lives1Button;
     @FXML
     private Button lives2Button;
-    /**
-     * Bouton pour définir le nombre de vies à 3 en mode solo.
-     */
     @FXML
     private Button lives3Button;
 
-    /** Le sprite sélectionné par l'utilisateur. */
     private String selectedSprite;
-
-    /** Indique si les écouteurs d'événements ont déjà été ajoutés. */
     private boolean listenersAdded = false;
-
-    /** Indique si l'interface du mode solo a été initialisée. */
     private boolean soloUiInitialized = false;
-
-    /** Le nombre de bots sélectionnés pour le mode solo. */
     private int soloBotCount = 0;
-
-    /** Le nombre de vies sélectionné pour le mode solo (par défaut 3). */
     private int soloLives = 3;
-
-    /** Le lecteur multimédia pour la vidéo de fond. */
     private MediaPlayer mediaPlayer;
 
-    /**
-     * Initialise le contrôleur.
-     * Configure et lance la lecture de la vidéo de fond de la page d'accueil.
-     */
     @FXML
     public void initialize() {
         mediaPlayer = ViewControllerHelper.configurerFondVideo(
@@ -135,10 +111,6 @@ public class HelloController {
         );
     }
 
-    /**
-     * Initialise l'interface de configuration du mode solo la première fois qu'elle est requise.
-     * Configure le spinner de durée, les choix de carte, et les options des bots.
-     */
     private void initSoloUiIfNeeded() {
         if (soloUiInitialized) {
             return;
@@ -168,10 +140,6 @@ public class HelloController {
         soloUiInitialized = true;
     }
 
-    /**
-     * Ouvre ou ferme le panneau des paramètres.
-     * Charge les paramètres actuels du joueur et configure les écouteurs.
-     */
     @FXML
     protected void openSettings() {
         if (settingsPanel.isVisible()) {
@@ -206,10 +174,6 @@ public class HelloController {
         settingsPanel.prefWidthProperty().bind(racinePane.widthProperty().multiply(0.50));
     }
 
-    /**
-     * Ouvre ou ferme le panneau de configuration du mode solo.
-     * Bascule la visibilité et s'assure que le menu de configuration est initialisé.
-     */
     @FXML
     protected void openSoloConfig() {
         initSoloUiIfNeeded();
@@ -227,9 +191,6 @@ public class HelloController {
         soloConfigPanel.prefWidthProperty().bind(racinePane.widthProperty().multiply(0.50));
     }
 
-    /**
-     * Charge les paramètres actuels du mode solo dans les composants de l'interface utilisateur.
-     */
     private void loadSoloConfigToUi() {
         SoloGameConfig config = SoloGameConfig.getInstance();
 
@@ -255,9 +216,6 @@ public class HelloController {
         updateLivesButtonsStyle();
     }
 
-    /**
-     * Sauvegarde les paramètres de l'interface utilisateur dans la configuration du jeu solo.
-     */
     private void saveSoloConfigFromUi() {
         SoloGameConfig config = SoloGameConfig.getInstance();
         config.setBotCount(soloBotCount);
@@ -278,9 +236,6 @@ public class HelloController {
         config.getBotConfigs().get(2).setType(SoloGameConfig.BotTypeOption.valueOf(bot3TypeCombo.getValue()));
     }
 
-    /**
-     * Met à jour la visibilité des lignes de configuration des bots en fonction du nombre de bots sélectionné.
-     */
     private void updateBotRowsVisibility() {
         botCountLabel.setText("Bots : " + soloBotCount + " / " + SoloGameConfig.MAX_BOTS);
         setRowVisible(botRow1, soloBotCount >= 1);
@@ -288,30 +243,17 @@ public class HelloController {
         setRowVisible(botRow3, soloBotCount >= 3);
     }
 
-    /**
-     * Définit la visibilité et la gestion de l'espace d'une ligne de sélection de bot.
-     * @param row La ligne (HBox) à afficher ou masquer.
-     * @param visible true pour afficher, false pour masquer.
-     */
     private void setRowVisible(HBox row, boolean visible) {
         row.setVisible(visible);
         row.setManaged(visible);
     }
 
-    /**
-     * Met à jour le style visuel des boutons de sélection du nombre de vies.
-     */
     private void updateLivesButtonsStyle() {
         setLivesButtonStyle(lives1Button, soloLives == 1);
         setLivesButtonStyle(lives2Button, soloLives == 2);
         setLivesButtonStyle(lives3Button, soloLives == 3);
     }
 
-    /**
-     * Applique les classes CSS "active" ou enlève la classe "active" selon l'état du bouton.
-     * @param button Le bouton de sélection de vies (peut être null).
-     * @param active true si le bouton représente le nombre de vies actuellement choisi.
-     */
     private void setLivesButtonStyle(Button button, boolean active) {
         if (button == null) {
             return;
@@ -323,36 +265,24 @@ public class HelloController {
         }
     }
 
-    /**
-     * Définit le nombre de vies du joueur à 1 et met à jour l'interface.
-     */
     @FXML
     private void handleLives1() {
         soloLives = 1;
         updateLivesButtonsStyle();
     }
 
-    /**
-     * Définit le nombre de vies du joueur à 2 et met à jour l'interface.
-     */
     @FXML
     private void handleLives2() {
         soloLives = 2;
         updateLivesButtonsStyle();
     }
 
-    /**
-     * Définit le nombre de vies du joueur à 3 et met à jour l'interface.
-     */
     @FXML
     private void handleLives3() {
         soloLives = 3;
         updateLivesButtonsStyle();
     }
 
-    /**
-     * Incrémente le nombre de bots (jusqu'au maximum autorisé) et met à jour l'interface.
-     */
     @FXML
     private void handleAddBot() {
         if (soloBotCount < SoloGameConfig.MAX_BOTS) {
@@ -361,9 +291,6 @@ public class HelloController {
         }
     }
 
-    /**
-     * Décrémente le nombre de bots (au minimum 0) et met à jour l'interface.
-     */
     @FXML
     private void handleRemoveBot() {
         if (soloBotCount > 0) {
@@ -372,10 +299,6 @@ public class HelloController {
         }
     }
 
-    /**
-     * Charge les différents sprites disponibles pour le joueur.
-     * Met également en évidence le sprite actuellement sélectionné.
-     */
     private void loadSprites() {
         for (int i = 0; i < PlayerConfig.NB_CHARACTERS; i++) {
             String path = "/iut/clientside/output/characters/" + i + "/S_0.png";
@@ -405,12 +328,6 @@ public class HelloController {
         }
     }
 
-    /**
-     * Sélectionne le sprite cliqué, met en évidence l'imageView et à jour l'aperçu.
-     * @param name Le nom/index du sprite.
-     * @param clicked Le noeud ImageView cliqué.
-     * @param image L'image du sprite.
-     */
     private void selectSprite(String name, ImageView clicked, Image image) {
         spriteContainer.getChildren().forEach(node -> node.setStyle("-fx-effect: dropshadow(gaussian, transparent, 4, 0, 0, 0);"));
         clicked.setStyle("-fx-effect: dropshadow(gaussian, #ffcc00, 8, 0.8, 0, 0);");
@@ -419,10 +336,6 @@ public class HelloController {
         spriteNameLabel.setText("Personnage " + name);
     }
 
-    /**
-     * Sauvegarde les paramètres généraux (pseudo, volume, sprite, plein écran),
-     * puis applique et ferme le panneau. Affiche une alerte si le pseudo est invalide.
-     */
     @FXML
     private void handleSave() {
         String pseudo = pseudoField.getText().trim();
@@ -449,41 +362,26 @@ public class HelloController {
         closeSettingsPanel();
     }
 
-    /**
-     * Annule les modifications et ferme le panneau des paramètres.
-     */
     @FXML
     private void handleCancel() {
         closeSettingsPanel();
     }
 
-    /**
-     * Ferme le panneau des paramètres généraux en masquant la vue.
-     */
     private void closeSettingsPanel() {
         settingsPanel.setVisible(false);
         settingsPanel.setManaged(false);
     }
 
-    /**
-     * Annule la configuration du jeu solo.
-     */
     @FXML
     private void handleSoloCancel() {
         closeSoloConfigPanel();
     }
 
-    /**
-     * Ferme le panneau de configuration du jeu solo.
-     */
     private void closeSoloConfigPanel() {
         soloConfigPanel.setVisible(false);
         soloConfigPanel.setManaged(false);
     }
 
-    /**
-     * Sauvegarde la configuration solo, puis lance le jeu localement.
-     */
     @FXML
     private void handleSoloLaunch() {
         try {
@@ -496,18 +394,12 @@ public class HelloController {
         }
     }
 
-    /**
-     * Quitte l'application de jeu et arrête la plateforme JavaFX.
-     */
     @FXML
     protected void quitterJeu() {
         Platform.exit();
         System.exit(0);
     }
 
-    /**
-     * Change la scène pour lancer la page du Lobby (multijoueur).
-     */
     @FXML
     private void lancerLobby() {
         try {
@@ -518,19 +410,11 @@ public class HelloController {
         }
     }
 
-    /**
-     * Arrête la lecture vidéo en fond et libère l'instance mediaPlayer.
-     */
     private void stoperVideo() {
         ViewControllerHelper.stoperVideo(mediaPlayer);
         mediaPlayer = null;
     }
 
-    /**
-     * Change la scène de l'application (bascule vers une nouvelle vue FXML).
-     * @param fxmlPath Le chemin vers le fichier FXML de la nouvelle scène.
-     * @throws IOException Si le chargement du fichier FXML échoue.
-     */
     private void changerScene(String fxmlPath) throws IOException {
         if (racinePane == null || racinePane.getScene() == null) {
             return;
@@ -550,9 +434,6 @@ public class HelloController {
         }
     }
 
-    /**
-     * Lance le processus de configuration du jeu solo (bouton "JOUER EN SOLO").
-     */
     @FXML
     private void lancerJeuSolo() {
         openSoloConfig();

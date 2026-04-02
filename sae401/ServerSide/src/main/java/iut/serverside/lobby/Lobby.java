@@ -14,22 +14,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import iut.Cell;
 import iut.Entites.Player;
 
-/**
- * Représente un lobby (salon de jeu) côté serveur.
- * Gère les joueurs, l'état du lobby et l'initialisation de la partie.
- * Supporte les états : PENDING (en attente), COUNTDOWN (compte à rebours) et RUNNING (en cours).
- */
 public class Lobby {
     private final String name;
     private final int maxPlayers;
     private static final int COUNTDOWN_SECONDS = 5;
     private final Map<ClientHandler, Player> serverPlayers = new HashMap<>();
 
-    /**
-     * Retourne le joueur serveur associé à un client.
-     * @param client Le client à rechercher
-     * @return Le joueur associé, ou null s'il n'existe pas
-     */
     public Player getServerPlayer(ClientHandler client) {
         return serverPlayers.get(client);
     }
@@ -46,56 +36,38 @@ public class Lobby {
     private final Map<ClientHandler, Boolean> readyStatus = new ConcurrentHashMap<>();
     private Game game;
 
-    /**
-     * Constructeur du lobby.
-     * @param name Le nom du lobby
-     * @param maxPlayers Le nombre maximum de joueurs autorisés
-     */
     public Lobby(String name, int maxPlayers) {
         this.name = name;
         this.maxPlayers = maxPlayers;
     }
 
-    /**
-     * Retourne la partie en cours dans ce lobby.
-     * @return L'instance du jeu, ou null si aucune partie n'est lancée
-     */
     public Game getGame() {
         return game;
     }
 
-    /**
-     * Ajoute un joueur au lobby.
-     * Ne permet que si le lobby est en attente et pas plein.
-     * @param player Le client joueur à ajouter
-     * @return true si le joueur a été ajouté, false sinon
-     */
     public synchronized boolean join(ClientHandler player) {
+        // Règle du sujet : Interdit de rejoindre un salon plein ou commencé
         if (currentState != State.PENDING || players.size() >= maxPlayers) {
             return false;
         }
 
         players.add(player);
-        readyStatus.put(player, false);
+        readyStatus.put(player, false); // Par défaut, le joueur n'est pas prêt
 
         System.out.println(player.getNickname() + " a rejoint le lobby " + this.name);
         return true;
     }
 
-    /**
-     * Retire un joueur du lobby.
-     * Annule le compte à rebours si un joueur part pendant celui-ci.
-     * @param player Le client joueur à retirer
-     */
     public synchronized void leave(ClientHandler player) {
         // On retire le joueur
         players.remove(player);
         readyStatus.remove(player);
         System.out.println("[SERVEUR] Joueur retiré. Reste : " + players.size() + " joueurs.");
 
+        // 🚨 LE CŒUR DU PROBLÈME EST ICI :
         if (players.isEmpty()) {
-            this.currentState = State.PENDING; 
-            this.game = null;
+            this.currentState = State.PENDING; // On remet en attente
+            this.game = null;                  // On efface la partie
             System.out.println("[SERVEUR] Le salon " + name + " est vide, retour EN ATTENTE.");
         }
         else if (currentState == State.COUNTDOWN) {
@@ -106,12 +78,6 @@ public class Lobby {
         iut.serverside.Server.broadcastLobbyList();
     }
 
-    /**
-     * Marque un joueur comme prêt ou non prêt.
-     * Peut déclencher le compte à rebours si tous les joueurs sont prêts.
-     * @param player Le client joueur à marquer
-     * @param isReady true si le joueur est prêt, false sinon
-     */
     public synchronized void setPlayerReady(ClientHandler player, boolean isReady) {
         if (!players.contains(player))
             return;
@@ -122,13 +88,8 @@ public class Lobby {
         checkLobbyStart();
     }
 
-    /**
-     * Vérifie si le lobby doit être lancé.
-     * Lance le compte à rebours si au moins 2 joueurs sont prêts.
-     * Annule le compte à rebours si un joueur n'est plus prêt.
-     */
     private void checkLobbyStart() {
-        // Un salon se lance quand il possède au moins deux joueurs...
+        // Règle du sujet : Un salon se lance quand il possède au moins deux joueurs...
         if (players.size() < 2) {
             if (currentState == State.COUNTDOWN) {
                 cancelCountdown();
@@ -152,10 +113,6 @@ public class Lobby {
         }
     }
 
-    /**
-     * Démarre le compte à rebours de 5 secondes avant le lancement de la partie.
-     * Envoie des messages de compte à rebours à tous les joueurs.
-     */
     private void startCountdown() {
         if (currentState != State.PENDING) {
             return;
@@ -165,22 +122,21 @@ public class Lobby {
         currentState = State.COUNTDOWN;
         System.out.println("Tous les joueurs sont prêts ! Lancement du compte à rebours...");
 
+        // 🚨 NOUVEAU : On prévient immédiatement le menu que ça va partir !
+        iut.serverside.Server.broadcastLobbyList();
+
         countdownThread = new Thread(() -> {
             try {
                 for (int remaining = COUNTDOWN_SECONDS; remaining > 0; remaining--) {
                     synchronized (Lobby.this) {
-                        if (!isCountdownStillValid(localVersion)) {
-                            return;
-                        }
+                        if (!isCountdownStillValid(localVersion)) return;
                     }
                     broadcast(new ChatMessage("SERVEUR", "La partie démarre dans " + remaining + "..."));
                     Thread.sleep(1000);
                 }
 
                 synchronized (Lobby.this) {
-                    if (!isCountdownStillValid(localVersion)) {
-                        return;
-                    }
+                    if (!isCountdownStillValid(localVersion)) return;
                 }
 
                 startGame(localVersion);
@@ -193,17 +149,15 @@ public class Lobby {
         countdownThread.start();
     }
 
-    /**
-     * Lance la partie du jeu.
-     * Crée la map, initialise les joueurs et diffuse le message de démarrage.
-     * @param localVersion La version du countdown pour éviter les conditions de course
-     */
     private synchronized void startGame(int localVersion) {
         if (!isCountdownStillValid(localVersion)) {
             return;
         }
 
         currentState = State.RUNNING;
+
+        // 🚨 LA LIGNE AJOUTÉE EST ICI : On actualise le menu de tout le monde !
+        iut.serverside.Server.broadcastLobbyList();
 
         long mapSeed = System.currentTimeMillis();
         boolean withBreakableWalls = true;
@@ -220,11 +174,14 @@ public class Lobby {
         map.setSeed(mapSeed);
         map.generateLabyrinthByRandomPathMerging();
 
+        // Important : dimensions utilisées par getCellByPixel côté serveur
         Cell.length = 48;
         Cell.width = 48;
 
         game = new Game(map);
         game.setOnBombExploded(this::broadcast);
+        game.setOnPowerUpSpawned(this::broadcast);
+        game.setOnPowerUpCollected(this::broadcast);
         game.setOnGameEnded(winnerId -> broadcast(new GameEndMessage(name, winnerId)));
 
         synchronized (players) {
@@ -264,12 +221,6 @@ public class Lobby {
         System.out.println("Partie lancée dans le lobby " + name + " avec spawns personnalisés.");
     }
 
-    /**
-     * Retourne la position de spawn pour un joueur selon son index et le nombre total de joueurs.
-     * @param index L'index du joueur (0 à 3)
-     * @param playerCount Le nombre total de joueurs
-     * @return La position de spawn correspondante
-     */
     private GridPosition getSpawnForPlayerIndex(int index, int playerCount) {
         return switch (playerCount) {
             case 2 -> switch (index) {
@@ -293,10 +244,6 @@ public class Lobby {
         };
     }
 
-    /**
-     * Annule le compte à rebours en cours.
-     * Informe les joueurs de l'annulation.
-     */
     private void cancelCountdown() {
         countdownVersion++;
         currentState = State.PENDING;
@@ -305,21 +252,15 @@ public class Lobby {
         }
         System.out.println("Un joueur n'est plus prêt, compte à rebours annulé.");
         broadcast(new ChatMessage("SERVEUR", "Compte à rebours annulé."));
+
+        // 🚨 NOUVEAU : On prévient le menu que c'est annulé
+        iut.serverside.Server.broadcastLobbyList();
     }
 
-    /**
-     * Vérifie si le compte à rebours actuel est toujours valide.
-     * @param localVersion La version du compte à rebours à vérifier
-     * @return true si le compte à rebours est toujours actif, false sinon
-     */
     private boolean isCountdownStillValid(int localVersion) {
         return currentState == State.COUNTDOWN && countdownVersion == localVersion;
     }
 
-    /**
-     * Diffuse un message à tous les joueurs du lobby.
-     * @param message Le message à envoyer
-     */
     public void broadcast(Message message) {
         synchronized (players) {
             for (ClientHandler player : players) {
@@ -328,11 +269,6 @@ public class Lobby {
         }
     }
 
-    /**
-     * Envoie un message de chat formaté à tous les joueurs du lobby.
-     * @param sender Le client qui envoie le message
-     * @param messageContent Le contenu du message
-     */
     public void broadcastMessage(ClientHandler sender, String messageContent) {
         // Formatage basique pour ressembler à la figure du sujet
         String formattedMessage = "[" + java.time.LocalTime.now().withNano(0) + "] "
@@ -349,42 +285,22 @@ public class Lobby {
         System.out.println("Chat [" + this.name + "] " + sender.getNickname() + " : " + messageContent);
     }
 
-    /**
-     * Retourne le nom du lobby.
-     * @return Le nom du lobby
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * Retourne l'état actuel du lobby.
-     * @return L'état (PENDING, COUNTDOWN ou RUNNING)
-     */
     public State getCurrentState() {
         return currentState;
     }
 
-    /**
-     * Retourne le nombre de joueurs actuellement dans le lobby.
-     * @return Le nombre de joueurs
-     */
     public int getPlayerCount() {
         return players.size();
     }
 
-    /**
-     * Retourne le nombre maximum de joueurs autorisés.
-     * @return Le nombre max de joueurs
-     */
     public int getMaxPlayers() {
         return maxPlayers;
     }
 
-    /**
-     * Retourne la liste des pseudos de tous les joueurs du lobby.
-     * @return La liste des pseudos
-     */
     public List<String> getPlayerNicknames() {
         synchronized (players) {
             List<String> nicknames = new ArrayList<>();
@@ -396,26 +312,18 @@ public class Lobby {
     }
 
     /**
-     * Vérifie si un joueur peut rejoindre ce lobby.
+     * Vérifie si un joueur peut rejoindre ce lobby
+     * 
      * @return true si le lobby n'est pas plein et n'a pas commencé
      */
     public synchronized boolean canJoin() {
         return currentState == State.PENDING && players.size() < maxPlayers;
     }
 
-    /**
-     * Vérifie si un client est membre de ce lobby.
-     * @param client Le client à vérifier
-     * @return true si le client est dans ce lobby
-     */
     public boolean hasClient(ClientHandler client) {
         return players.contains(client);
     }
 
-    /**
-     * Diffuse un message (version surchargée pour Object).
-     * @param message L'objet message à envoyer
-     */
     public void broadcast(Object message) {
         synchronized (players) {
             for (ClientHandler player : players) {
@@ -424,10 +332,7 @@ public class Lobby {
         }
     }
 
-    /**
-     * Retourne la liste formatée des joueurs avec leurs statuts.
-     * @return La liste formatée des joueurs
-     */
+
     public List<String> getFormattedPlayerList() {
         List<String> formattedList = new ArrayList<>();
 
@@ -449,6 +354,7 @@ public class Lobby {
         if (this.currentState == State.RUNNING) {
             return "EN PARTIE";
         }
+        // 🚨 NOUVEAU STATUT : Si le chrono tourne
         if (this.currentState == State.COUNTDOWN) {
             return "LANCEMENT...";
         }

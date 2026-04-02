@@ -8,50 +8,34 @@ import java.util.List;
 import iut.messages.Message;
 
 /**
- * Gère la communication réseau (connexion, envois, réceptions) du client avec le serveur.
- * Implémenté selon le pattern Singleton pour assurer qu'une seule et unique connexion
- * réseau est utilisée à travers toute l'application. 
- * Il notifie toutes les vues/contrôleurs abonnés via le pattern Observateur.
+ * Gère la connexion TCP client vers le serveur et la diffusion des messages
+ * vers les observateurs de l'interface.
  */
 public class NetworkManager {
 
-    /** L'instance singleton du gestionnaire réseau. */
     private static NetworkManager instance;
-    
-    /** Le socket assurant le lien TCP avec le serveur. */
     private Socket socket;
-    
-    /** Flux d'écriture pour l'envoi d'objets (Message) sur le réseau. */
     private ObjectOutputStream out;
-    
-    /** Flux de lecture pour la récupération d'objets (Message) via le réseau. */
     private ObjectInputStream in;
-    
-    /** Liste des abonnés à notifier lors de la réception de messages. */
     private List<NetworkObserver> observers = new ArrayList<>();
-    
-    /** Constructeur privé (Singleton). */
     private NetworkManager() {}
 
     /**
-     * Permet d'enregistrer un contrôleur / un objet comme écouteur des événements réseau.
-     * @param observer L'observateur voulant souscrire aux messages.
+     * Abonne un observateur aux messages entrants.
      */
     public void addObserver(NetworkObserver observer) {
         observers.add(observer);
     }
 
     /**
-     * Permet de retirer un observateur de la liste pour qu'il cesse de recevoir les messages.
-     * @param observer L'observateur à désabonner.
+     * Retire un observateur de la liste d'abonnement.
      */
     public void removeObserver(NetworkObserver observer) {
         observers.remove(observer);
     }
 
     /**
-     * Distribue le message intercepté pour chaque observateur enregistré.
-     * @param msg Le message réseau reçu du serveur.
+     * Notifie tous les observateurs d'un message reçu.
      */
     private void notifyObservers(Message msg) {
         for (NetworkObserver observer : observers) {
@@ -62,8 +46,7 @@ public class NetworkManager {
 
 
     /**
-     * Fournit l'accès unique au gestionnaire réseau.
-     * @return L'instance unique de {@link NetworkManager}.
+     * Retourne l'instance unique du gestionnaire réseau.
      */
     public static NetworkManager getInstance() {
         if (instance == null) {
@@ -73,10 +56,10 @@ public class NetworkManager {
     }
 
     /**
-     * Établit la connexion TCP avec le serveur de jeu, initialise les flux de communication
-     * et démarre automatiquement le thread d'écoute en parallèle.
-     * @param ip L'adresse IP du serveur cible.
-     * @param port Le port cible sur lequel le serveur écoute.
+     * Ouvre une connexion TCP vers le serveur puis démarre l'écoute asynchrone.
+     *
+     * @param ip adresse du serveur
+     * @param port port d'écoute du serveur
      */
     public void connect(String ip, int port) {
         try {
@@ -93,8 +76,7 @@ public class NetworkManager {
     }
 
     /**
-     * Fonction exécutée en tâche de fond (Thread) chargée d'observer activement la socket
-     * et de distribuer les objets Messages entrants aux observateurs inscrits.
+     * Boucle de réception réseau exécutée dans un thread dédié.
      */
     private void listen() {
         try {
@@ -112,8 +94,9 @@ public class NetworkManager {
     }
 
     /**
-     * Envoie un message au serveur à travers le flux défini.
-     * @param msg Le message encapsulé à transmettre.
+     * Envoie un message au serveur si la connexion est active.
+     *
+     * @param msg message à transmettre
      */
     public void send(Message msg) {
         if (out == null) {

@@ -48,6 +48,13 @@ import java.util.List;
 import java.util.Set;
 
 
+/**
+ * Contrôleur de base pour les vues de jeu (solo et online).
+ *
+ * <p>Il centralise la génération de map, le déplacement, les bombes,
+ * les collisions, l'UI HUD et la gestion visuelle des power-ups. Les classes
+ * filles branchent ensuite la logique réseau ou locale via les hooks protégés.</p>
+ */
 public abstract class JeuController implements iut.clientside.network.NetworkObserver {
     private enum EndGameCause {
         TIME_UP,
@@ -55,7 +62,6 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         PLAYER_WIN
     }
 
-    /** Entité interne représentant une bombe active sur le terrain. */
     private static final class ActiveBomb {
         private final int x;
         private final int y;
@@ -92,21 +98,15 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     private final int NB_COLONNES = 15;
     private final int NB_LIGNES = 13;
     private final int TAILLE_TUILE = 48;
-    
-    // Marges de collision (hitbox du joueur)
     private static final double COLLISION_MARGIN_X = 10;
     private static final double COLLISION_MARGIN_Y_TOP = 15;
     private static final double COLLISION_MARGIN_Y_BOT = 5;
 
-    // Ressources graphiques (sprites) du terrain
     private Image imgSolHerbe;
     private Image imgMurIndestructible;
     private Image imgMurCassable;
-    
-    /** Carte mathématique (matrice) actuelle chargée. */
     private Map gameMap;
 
-    // Gestion du joueur local
     private ImageView joueurView;
     private AnimationJoueur animationPerso;
     private int tempsRestant = 180;
@@ -117,21 +117,15 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     private String currentDirection = "";
     private int sendCounter = 0;
     private int playerLives = 3;
-    
-    // Suivi d'état et d'interface
     private boolean deathSequenceRunning = false;
     private boolean deathAnimationCompleted = false;
     private boolean endScreenDisplayed = false;
     private Pane deathOverlayPane;
     private EndGameCause endGameCause = EndGameCause.TIME_UP;
-    
-    // Collections et inventaires internes
     private final java.util.Map<String, ActiveBomb> activeBombs = new HashMap<>();
     private final java.util.Map<String, Node> activePowerUpViews = new HashMap<>();
     private final java.util.Map<String, PowerUpType> localPowerUps = new HashMap<>();
     private String passThroughBombKey;
-    
-    // Statistiques des power-ups
     private int playerSpeedStat = 10;
     private int playerBombRadius = 1;
     private int playerBombCountMax = 1;
@@ -139,18 +133,12 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     private int activeLocalBombCount = 0;
     private static final double LOCAL_POWER_UP_DROP_CHANCE = 0.35;
 
-    // Moteurs temps et rendu
     private AnimationTimer movementTimer;
     private Timeline chrono;
 
-    // Position de réapparition
     private int spawnCellX = 1;
     private int spawnCellY = 1;
 
-    /**
-     * Initialise l'interface, les données du joueur, le HUD, génère la carte
-     * et démarre les horloges (chronomètre, mouvements).
-     */
     @FXML
     public void initialize() {
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
@@ -166,7 +154,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         startMovementTimer();
         demarrerChrono();
 
-        // 🚨 LES LIGNES MANQUANTES POUR LE CHAT SONT ICI :
+        // Abonnement réseau : nécessaire pour recevoir chat et événements de partie.
         iut.clientside.network.NetworkManager.getInstance().addObserver(this);
 
         if (chatInputField != null) {
@@ -184,37 +172,26 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         }
     }
 
-    /** Permet aux sous-classes de forcer la durée spécifique par mode de jeu. */
     protected int getConfiguredDurationMinutes() {
         return 3;
     }
 
-    /** Permet aux sous-classes de définir le capital de vies initial. */
     protected int getConfiguredPlayerLives() {
         return 3;
     }
 
-    /** Détermine si la carte doit contenir des murs destructibles. */
     protected boolean useBreakableWalls() {
         return true;
     }
 
-    /** Obtient la seed (graine) imposée pour générer la carte. Null en mode solo. */
     protected Long getForcedMapSeed() {
         return null;
     }
 
-    /** 
-     * Définit la cellule de réapparition [x,y] à utiliser. 
-     * Null si dynamique. 
-     */
     protected int[] getConfiguredSpawnCell() {
         return null;
     }
 
-    /**
-     * Charge les images des éléments de la carte (sol, murs, murs cassables).
-     */
     private void chargerSprites() {
         try {
             URL solUrl = getClass().getResource("/iut/clientside/output/ground/ground_01.png");
@@ -229,10 +206,6 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         }
     }
 
-    /**
-     * Génère de manière procédurale les murs de la carte selon les algorithmes fournis,
-     * puis instancie les `ImageView` dans la `plateauGrid`.
-     */
     private void genererPlateauProcedural() {
         plateauGrid.getChildren().clear();
 
@@ -283,10 +256,6 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     }
 
 
-    /**
-     * Recherche une position valide pour que le personnage apparaisse (sans mur).
-     * Si aucune position valide, prend le milieu du plateau.
-     */
     private void findValidSpawnPosition() {
         int[] configuredSpawn = getConfiguredSpawnCell();
         if (configuredSpawn != null && configuredSpawn.length == 2) {
@@ -335,9 +304,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     }
 
     /**
-     * Crée l'étiquette (Label) flottante affichant le pseudo du joueur.
-     * @param pseudo Le pseudo à afficher.
-     * @return Le Label configuré.
+     * Crée le label affiché au-dessus d'un personnage.
      */
     protected Label createPlayerNameLabel(String pseudo) {
         Label label = new Label(pseudo);
@@ -355,10 +322,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     }
 
     /**
-     * Place graphiquement le sprite d'une entité à des coordonnées précises.
-     * @param view L'imageView du sprite.
-     * @param x Coordonnée X en pixels.
-     * @param y Coordonnée Y en pixels.
+     * Place visuellement un sprite joueur à des coordonnées pixel.
      */
     protected void placerSprite(ImageView view, double x, double y) {
         view.relocate(x, y);
@@ -366,10 +330,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     }
 
     /**
-     * Centre le label pseudo juste au-dessus des coordonnées du sprite.
-     * @param label Le label contenant le pseudo.
-     * @param x Coordonnée X de base de l'entité.
-     * @param y Coordonnée Y de base de l'entité.
+     * Positionne le pseudo au-dessus du sprite correspondant.
      */
     protected void placerPseudo(Label label, double x, double y) {
         label.applyCss();
@@ -380,10 +341,6 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         label.toFront();
     }
 
-    /**
-     * Initialise l'affichage et l'animation du joueur local. 
-     * Récupère le skin sélectionné, le place sur la carte et ajoute son nom au-dessus.
-     */
     private void creerJoueur() {
         joueurView = new ImageView();
         joueurView.setManaged(false);
@@ -410,10 +367,6 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         placerPseudo(joueurNameLabel, playerX, playerY);
     }
 
-    /**
-     * Lance le compte à rebours de fin de partie.
-     * À l'expiration du temps, déclenche la méthode de fin du jeu correspondante.
-     */
     private void demarrerChrono() {
         chrono = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             if (tempsRestant > 0) {
@@ -429,11 +382,6 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         chrono.play();
     }
 
-    /**
-     * Construit le message adapté selon la cause de fin du jeu.
-     * @param cause La condition ayant menée à l'arrêt de la partie.
-     * @return Le message correspondant.
-     */
     private String buildEndMessage(EndGameCause cause) {
         return switch (cause) {
             case PLAYER_DEAD -> "Vous êtes mort !";
@@ -442,13 +390,8 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         };
     }
 
-    /**
-     * Stoppe alors la logique de jeu (chrono, mouvement) et bascule vers la scène de fin de jeu
-     * avec le message approprié (victoire/défaite).
-     * @param cause La cause finale de l'arrêt du jeu.
-     */
     void finDePartie(EndGameCause cause) {
-        // 🚨 ON SE DÉSABONNE DU RÉSEAU ICI (pour le chat et les events)
+        // Évite les messages résiduels après changement de scène.
         iut.clientside.network.NetworkManager.getInstance().removeObserver(this);
 
         if (endScreenDisplayed) {
@@ -479,33 +422,19 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         }
     }
 
-    /**
-     * Raccourci de fin de partie utilisant la dernière cause enregistrée
-     * (par défaut TIME_UP).
-     */
     void finDePartie() {
         finDePartie(endGameCause);
     }
 
-    /**
-     * Génère une clé unique pour chaque cellule (x,y), afin de retrouver des éléments (bombes).
-     * @param x Coordonnée de la tuile en X
-     * @param y Coordonnée de la tuile en Y
-     */
     private String toBombKey(int x, int y) {
         return x + ":" + y;
     }
 
-    /** Vérifie si une bombe active est présente à ces coordonnées. */
     private boolean hasActiveBombAt(int x, int y) {
         ActiveBomb bomb = activeBombs.get(toBombKey(x, y));
         return bomb != null && !bomb.exploded;
     }
 
-    /**
-     * Déclenche et résout l'explosion visuelle (flammes) et logique (destruction)
-     * d'une bombe spécifique sur le plateau.
-     */
     private void triggerBombExplosion(int x, int y) {
         String key = toBombKey(x, y);
         ActiveBomb bomb = activeBombs.get(key);
@@ -521,17 +450,10 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         if (!isServerAuthoritativeBombs()) {
             activeLocalBombCount = Math.max(0, activeLocalBombCount - 1);
         }
-        if(bomb.fuseTimeline != null){
-            bomb.fuseTimeline.stop();
-        }
+        bomb.fuseTimeline.stop();
         exploserBombe(bomb);
     }
 
-    /**
-     * Gère la pose d'une bombe sur le terrain.
-     * En solo, s'occupe intégralement de son animation, de son compte à rebours et du tracking.
-     * En multijoueur, délègue sa gestion au serveur via un message.
-     */
     private void poserBombeGraphique() {
         if (tempsRestant <= 0) return;
 
@@ -574,11 +496,6 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
 
-    /**
-     * Traite tous les effets consécutifs à l'explosion d'une bombe (destruction de murs,
-     * flammes, dégâts aux joueurs et bots, probabilité de loot).
-     * @param bomb La bombe venant d'exploser.
-     */
     private void exploserBombe(ActiveBomb bomb) {
         plateauGrid.getChildren().remove(bomb.view);
         SoundEffectManager.playBombExplosion();
@@ -698,10 +615,17 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         applyLocalPowerUp(type);
     }
 
+    /**
+     * Affiche un power-up apparu sur la map (principalement en online).
+     */
     protected void handlePowerUpSpawned(PowerUpSpawnedMessage msg) {
         showPowerUp(msg.getX(), msg.getY(), msg.getPowerUpType());
     }
 
+    /**
+     * Applique la collecte d'un power-up : suppression visuelle puis mise à jour
+     * des stats locales si le ramassage concerne le joueur courant.
+     */
     protected void handlePowerUpCollected(PowerUpCollectedMessage msg) {
         removePowerUp(msg.getX(), msg.getY());
 
@@ -717,6 +641,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         refreshPowerUpHud();
     }
 
+    /**
+     * Applique immédiatement un bonus en mode local (hors autorité serveur).
+     */
     private void applyLocalPowerUp(PowerUpType type) {
         switch (type) {
             case SPEED -> playerSpeedStat = Math.min(playerSpeedStat + 2, 20);
@@ -727,6 +654,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         refreshPowerUpHud();
     }
 
+    /**
+     * Met à jour l'affichage des statistiques de power-ups dans la barre HUD.
+     */
     private void refreshPowerUpHud() {
         if (labelScore == null) {
             return;
@@ -735,6 +665,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         labelScore.setText(String.format("💣 %d   🔥 %d   ⚡ %d   ⏱ %.2fs", playerBombCountMax, playerBombRadius, playerSpeedStat, playerBombTimer));
     }
 
+    /**
+     * Affiche l'icône d'un power-up sur une case donnée.
+     */
     private void showPowerUp(int x, int y, PowerUpType type) {
         String key = toBombKey(x, y);
         removePowerUp(x, y);
@@ -762,6 +695,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         activePowerUpViews.put(key, powerUpView);
     }
 
+    /**
+     * Retire l'icône de power-up présente sur la case donnée.
+     */
     private void removePowerUp(int x, int y) {
         Node node = activePowerUpViews.remove(toBombKey(x, y));
         if (node != null) {
@@ -911,14 +847,13 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     }
 
     public void initKeyboard(Scene scene) {
-        // 🚨 LE FILTRE ANTI-VOL DE TOUCHE ESPACE
-        // Ce filtre attrape la touche Espace AVANT tout le reste
+        // Gère Espace en priorité pour éviter qu'il parte dans le champ de chat.
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == javafx.scene.input.KeyCode.SPACE) {
-                // Si on n'est PAS en train de taper du texte dans la barre de chat
+                // On pose une bombe seulement si le chat n'est pas actif.
                 if (chatInputField == null || !chatInputField.isFocused()) {
-                    poserBombeGraphique(); // On pose la bombe
-                    event.consume(); // 🛑 On détruit l'événement pour que le chat ne l'utilise pas !
+                    poserBombeGraphique();
+                    event.consume();
                 }
             }
         });
@@ -926,7 +861,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         scene.setOnKeyPressed(event -> {
             if (tempsRestant <= 0 || deathSequenceRunning || endScreenDisplayed) return;
 
-            // Focus le chat automatiquement avec la touche 'T'
+            // T donne rapidement le focus au chat pendant la partie.
             if (event.getCode() == javafx.scene.input.KeyCode.T) {
                 if (chatInputField != null && !chatInputField.isFocused()) {
                     chatInputField.requestFocus();
@@ -935,7 +870,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
                 }
             }
 
-            // Bloquer les mouvements du joueur si on est en train d'écrire
+            // Quand on tape dans le chat, on ignore les commandes de déplacement.
             if (isTyping) return;
 
             double moveStep = getCurrentMovementStep();
@@ -961,7 +896,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
                     currentDirection = "E";
                     animationPerso.changerEtat("E");
                 }
-                // (J'ai retiré le case SPACE d'ici, car il est géré en priorité par le filtre au-dessus !)
+                // Espace est volontairement traité dans le filtre ci-dessus.
                 default -> {}
             }
         });
