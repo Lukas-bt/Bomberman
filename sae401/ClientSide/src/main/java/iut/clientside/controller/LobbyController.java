@@ -74,11 +74,29 @@ public class LobbyController implements NetworkObserver {
                     cellule.setStyle("-fx-background-color: transparent;");
                 } else {
                     cellule.setText(item);
+
+                    // 🎨 LOGIQUE DES COULEURS AMÉLIORÉE
+                    String styleBase = "-fx-font-weight: bold; -fx-padding: 10; -fx-text-fill: white; -fx-border-color: rgba(255,255,255,0.1); -fx-border-width: 0 0 1 0; ";
+                    String couleurFond;
+
                     if (selected) {
-                        cellule.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10;");
+                        // BLEU : Quand le joueur clique sur la ligne
+                        couleurFond = "-fx-background-color: #2196F3; ";
+                    } else if (item.contains("[EN ATTENTE]")) {
+                        // VERT : Il y a de la place, on peut y aller !
+                        couleurFond = "-fx-background-color: rgba(76, 175, 80, 0.5); ";
+                    } else if (item.contains("[PLEIN]")) {
+                        // ROUGE : Salon complet
+                        couleurFond = "-fx-background-color: rgba(244, 67, 54, 0.5); ";
+                    } else if (item.contains("[EN PARTIE]")) {
+                        // VIOLET : Partie déjà lancée
+                        couleurFond = "-fx-background-color: rgba(156, 39, 176, 0.5); ";
                     } else {
-                        cellule.setStyle("-fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.05); -fx-font-weight: bold; -fx-padding: 10;");
+                        // GRIS de secours
+                        couleurFond = "-fx-background-color: rgba(255,255,255,0.1); ";
                     }
+
+                    cellule.setStyle(styleBase + couleurFond);
                 }
             }
         });
