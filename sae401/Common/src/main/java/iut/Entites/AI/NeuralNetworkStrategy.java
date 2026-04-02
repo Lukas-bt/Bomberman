@@ -1,9 +1,7 @@
 package iut.Entites.AI;
 
-import iut.*;
-import iut.Entites.*;
+import iut.Entites.Player;
 import iut.Game;
-import iut.Player;
 import iut.Entites.Strategy;
 
 /**

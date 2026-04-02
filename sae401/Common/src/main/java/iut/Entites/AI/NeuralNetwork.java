@@ -1,12 +1,14 @@
 package iut.Entites.AI;
 
-import iut.*;
-import iut.Entites.*;
-import java.util.Random;
 import iut.BotDifficulty;
+import iut.Cell;
+import iut.Content;
 import iut.Game;
-import iut.Player;
-import iut.PlayerState;
+import iut.Entites.Player;
+import iut.Entites.PlayerState;
+import iut.Map;
+
+import java.util.Random;
 
 /**
  * Réseau de neurones pour un bot IA intelligent avec apprentissage génétique

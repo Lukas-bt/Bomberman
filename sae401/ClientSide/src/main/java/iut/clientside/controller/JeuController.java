@@ -14,6 +14,7 @@ import iut.Entites.AI.AggressiveStrategy;
 import iut.Entites.AI.SafeStrategy;
 import iut.Entites.AI.StealerStrategy;
 import iut.Entites.AI.QLearningStrategy;
+import iut.clientside.model.SoloGameConfig;
 import iut.clientside.model.PlayerConfig;
 import iut.messages.*;
 import iut.messages.BombExplodedMessage;
@@ -54,7 +55,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.Set;
 
 
@@ -771,6 +771,12 @@ public abstract class JeuController {
     private void exploserBombe(ActiveBomb bomb) {
         plateauGrid.getChildren().remove(bomb.view);
         SoundEffectManager.playBombExplosion();
+
+        // Nettoie la case centrale de la bombe locale.
+        if (bomb.y >= 0 && bomb.y < NB_LIGNES && bomb.x >= 0 && bomb.x < NB_COLONNES) {
+            gameMap.getMap().get(bomb.y).get(bomb.x).setContent(Content.EMPTY);
+        }
+
         List<ImageView> explosionViews = new ArrayList<>();
         List<GridPosition> fireCells = new ArrayList<>();
         Set<String> chainedBombKeys = new LinkedHashSet<>();
@@ -1013,6 +1019,16 @@ public abstract class JeuController {
     }
 
     protected void applyBombExplosionState(BombExplodedMessage bombMsg) {
+        // La case d'origine de la bombe doit redevenir traversable.
+        if (gameMap != null
+                && bombMsg.getY() >= 0
+                && bombMsg.getY() < gameMap.getMap().size()
+                && bombMsg.getX() >= 0
+                && bombMsg.getX() < gameMap.getMap().get(bombMsg.getY()).size()) {
+
+            gameMap.getMap().get(bombMsg.getY()).get(bombMsg.getX()).setContent(Content.EMPTY);
+        }
+
         for (GridPosition destroyedWall : bombMsg.getDestroyedWalls()) {
             if (gameMap != null
                     && destroyedWall.getY() >= 0
@@ -1325,7 +1341,7 @@ public abstract class JeuController {
     /**
      * Lance la séquence de victoire quand tous les bots sont morts
      */
-    private void lancerSequenceVictoire() {
+    protected void lancerSequenceVictoire() {
         if (endScreenDisplayed) {
             return;
         }
@@ -1455,8 +1471,6 @@ public abstract class JeuController {
         playerX = newX;
         playerY = newY;
 
-        joueurView.setTranslateX(playerX);
-        joueurView.setTranslateY(playerY);
 
         // Synchroniser avec le Game engine
         if (joueur != null) {
@@ -1626,25 +1640,5 @@ public abstract class JeuController {
         }
         return true;
     }
-    protected void lancerSequenceVictoire() {
-        if (endScreenDisplayed) {
-            return;
-        }
 
-        velocityX = 0;
-        velocityY = 0;
-
-        if (movementTimer != null) {
-            movementTimer.stop();
-        }
-        if (chrono != null) {
-            chrono.stop();
-        }
-
-        animationPerso.changerEtat("V");
-
-        PauseTransition pause = new PauseTransition(Duration.seconds(2));
-        pause.setOnFinished(e -> finDePartie());
-        pause.play();
-    }
 }
