@@ -83,6 +83,8 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     @FXML private javafx.scene.control.ListView<String> chatListView;
     @FXML private javafx.scene.control.TextField chatInputField;
 
+
+
     // Sécurité pour ne pas bouger le perso en écrivant
     private boolean isTyping = false;
 
@@ -810,8 +812,32 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     }
 
     public void initKeyboard(Scene scene) {
+        // 🚨 LE FILTRE ANTI-VOL DE TOUCHE ESPACE
+        // Ce filtre attrape la touche Espace AVANT tout le reste
+        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == javafx.scene.input.KeyCode.SPACE) {
+                // Si on n'est PAS en train de taper du texte dans la barre de chat
+                if (chatInputField == null || !chatInputField.isFocused()) {
+                    poserBombeGraphique(); // On pose la bombe
+                    event.consume(); // 🛑 On détruit l'événement pour que le chat ne l'utilise pas !
+                }
+            }
+        });
+
         scene.setOnKeyPressed(event -> {
             if (tempsRestant <= 0 || deathSequenceRunning || endScreenDisplayed) return;
+
+            // Focus le chat automatiquement avec la touche 'T'
+            if (event.getCode() == javafx.scene.input.KeyCode.T) {
+                if (chatInputField != null && !chatInputField.isFocused()) {
+                    chatInputField.requestFocus();
+                    event.consume();
+                    return;
+                }
+            }
+
+            // Bloquer les mouvements du joueur si on est en train d'écrire
+            if (isTyping) return;
 
             double moveStep = getCurrentMovementStep();
 
@@ -836,10 +862,11 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
                     currentDirection = "E";
                     animationPerso.changerEtat("E");
                 }
-                case SPACE -> poserBombeGraphique();
+                // (J'ai retiré le case SPACE d'ici, car il est géré en priorité par le filtre au-dessus !)
                 default -> {}
             }
         });
+
         scene.setOnKeyReleased(event -> {
             if (deathSequenceRunning || endScreenDisplayed) {
                 velocityX = 0;
