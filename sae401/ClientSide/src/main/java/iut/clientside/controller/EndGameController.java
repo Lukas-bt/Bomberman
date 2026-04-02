@@ -41,27 +41,29 @@ public class EndGameController {
     @FXML
     private void retourMenu() {
         try {
-            stoperVideo();
-            Stage stage = (Stage) racinePane.getScene().getWindow();
-            boolean fullscreen = PlayerConfig.getInstance().isFullscreen();
-            double targetWidth = Math.max(stage.getWidth(), 1280);
-            double targetHeight = Math.max(stage.getHeight(), 720);
+            // 🚨 1. L'ÉTAPE CRUCIALE : Dire au serveur qu'on quitte la partie
+            String pseudo = iut.clientside.model.PlayerConfig.getInstance().getPseudo();
+            iut.clientside.network.NetworkManager.getInstance().send(new iut.messages.PlayerLeaveMessage(pseudo));
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/iut/clientside/helloView.fxml"));
-            Scene scene = new Scene(loader.load(), targetWidth, targetHeight);
-            stage.setScene(scene);
-
-            if (!fullscreen) {
-                stage.setWidth(targetWidth);
-                stage.setHeight(targetHeight);
-                stage.centerOnScreen();
+            // 2. On arrête la vidéo de fond
+            if (mediaPlayer != null) {
+                mediaPlayer.stop();
             }
 
-            Platform.runLater(() -> stage.setFullScreen(fullscreen));
-        } catch (IOException e) {
+            // 3. On retourne sur l'écran des salons (LobbyView)
+            Stage stage = (Stage) racinePane.getScene().getWindow();
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/iut/clientside/lobbyView.fxml"));
+            javafx.scene.Scene scene = new javafx.scene.Scene(loader.load());
+            stage.setScene(scene);
+
+            // 4. On remet le plein écran si besoin
+            javafx.application.Platform.runLater(() -> stage.setFullScreen(iut.clientside.model.PlayerConfig.getInstance().isFullscreen()));
+
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
 
     private void stoperVideo() {
         ViewControllerHelper.stoperVideo(mediaPlayer);

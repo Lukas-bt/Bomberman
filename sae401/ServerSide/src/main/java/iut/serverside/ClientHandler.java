@@ -277,19 +277,22 @@ public class ClientHandler extends Thread {
     }
 
     private void handlePlayerLeave(PlayerLeaveMessage msg, ClientHandler client) {
+        // 1. On cherche dans quel salon est ce joueur
         Lobby lobby = client.getCurrentLobby();
 
-        // Si le joueur était bien dans un salon
         if (lobby != null) {
-            lobby.leave(client); // On le retire physiquement du salon
-            client.currentLobby = null; // Il n'a plus de salon attitré
+            // 2. On le supprime du salon (c'est ça qui va vider le salon !)
+            lobby.leave(client);
+
+            // 3. Il n'a plus de salon attitré
+            client.currentLobby = null;
 
             Logger.getInstance().info(getLogIdentifier(), "A quitté le salon : " + lobby.getName());
 
-            // On prévient ceux qui sont encore dans la salle d'attente (pour faire disparaître son nom)
+            // 4. On rafraîchit la salle d'attente pour ceux qui y sont encore
             broadcastLobbyUpdate(lobby);
 
-            // On renvoie la nouvelle liste globale à tout le monde (pour mettre à jour le nombre de places)
+            // 5. On renvoie la nouvelle liste à TOUT LE MONDE sur le menu !
             Server.broadcastLobbyList();
         }
     }

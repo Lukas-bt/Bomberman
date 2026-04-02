@@ -74,11 +74,26 @@ public class LobbyController implements NetworkObserver {
                     cellule.setStyle("-fx-background-color: transparent;");
                 } else {
                     cellule.setText(item);
+
+                    // 🎨 LOGIQUE DES COULEURS AMÉLIORÉE
+                    String styleBase = "-fx-font-weight: bold; -fx-padding: 10; -fx-text-fill: white; -fx-border-color: rgba(255,255,255,0.1); -fx-border-width: 0 0 1 0; ";
+                    String couleurFond;
+
                     if (selected) {
-                        cellule.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10;");
+                        couleurFond = "-fx-background-color: #2196F3; "; // Bleu si sélectionné
+                    } else if (item.contains("[EN ATTENTE]")) {
+                        couleurFond = "-fx-background-color: rgba(76, 175, 80, 0.5); "; // Vert
+                    } else if (item.contains("[LANCEMENT...]")) {
+                        couleurFond = "-fx-background-color: rgba(255, 152, 0, 0.5); "; // 🚨 Orange !
+                    } else if (item.contains("[PLEIN]")) {
+                        couleurFond = "-fx-background-color: rgba(244, 67, 54, 0.5); "; // Rouge
+                    } else if (item.contains("[EN PARTIE]")) {
+                        couleurFond = "-fx-background-color: rgba(156, 39, 176, 0.5); "; // Violet
                     } else {
-                        cellule.setStyle("-fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.05); -fx-font-weight: bold; -fx-padding: 10;");
+                        couleurFond = "-fx-background-color: rgba(255,255,255,0.05); "; // Gris
                     }
+
+                    cellule.setStyle(styleBase + couleurFond);
                 }
             }
         });
@@ -133,7 +148,7 @@ public class LobbyController implements NetworkObserver {
         if (lobbyIds != null && selectedIndex < lobbyIds.size()) {
             // 🚨 NOUVEAU : On empêche de rejoindre si le salon est plein ou en jeu
             String statutActuel = (statuses != null && selectedIndex < statuses.size()) ? statuses.get(selectedIndex) : "";
-            if (statutActuel.equals("PLEIN") || statutActuel.equals("EN PARTIE")) {
+            if (statutActuel.equals("PLEIN") || statutActuel.equals("EN PARTIE") || statutActuel.equals("LANCEMENT...")) {
                 System.out.println("Ce salon est " + statutActuel + ", vous ne pouvez pas le rejoindre !");
                 return; // On bloque !
             }

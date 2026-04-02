@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 [2026-04-01 12:47:31] [INFO] [Serveur] Démarrage du serveur...
 [2026-04-01 12:47:40] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
 [2026-04-01 12:47:40] [INFO] [Serveur] Client #1 créé
@@ -1307,3 +1308,90 @@
 [2026-04-02 09:57:23] [INFO] [Serveur] Client #2 déconnecté
 [2026-04-02 09:57:34] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
 [2026-04-02 09:57:34] [INFO] [Serveur] Client #3 créé
+=======
+[2026-04-02 09:24:57] [INFO] [#1 (Boomer47)] A créé le salon : azdazdazd
+[2026-04-02 09:25:00] [INFO] [Serveur] Client #1 s'appelle : Boomer47
+[2026-04-02 09:25:00] [INFO] [#1 (Boomer47)] A rejoint le salon : azdazdazd
+[2026-04-02 09:25:08] [INFO] [#2 (Pyro35)] Client déconnecté ou erreur de flux.
+[2026-04-02 09:25:08] [INFO] [Serveur] Client #2 (Pyro35) déconnecté
+[2026-04-02 09:25:14] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:25:14] [INFO] [Serveur] Client #4 créé
+[2026-04-02 09:25:17] [INFO] [Serveur] Client #4 s'appelle : Rocket91
+[2026-04-02 09:25:17] [INFO] [#4 (Rocket91)] A rejoint le salon : azdazdazd
+[2026-04-02 09:33:59] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 09:34:16] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:34:16] [INFO] [Serveur] Client #1 créé
+[2026-04-02 09:35:38] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:35:38] [INFO] [Serveur] Client #2 créé
+[2026-04-02 09:35:39] [INFO] [#1] A créé le salon : test
+[2026-04-02 09:35:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:35:41] [INFO] [Serveur] Client #3 créé
+[2026-04-02 09:35:45] [INFO] [Serveur] Client #1 s'appelle : Boomer77
+[2026-04-02 09:35:45] [INFO] [#1 (Boomer77)] A rejoint le salon : test
+[2026-04-02 09:35:47] [INFO] [Serveur] Client #2 s'appelle : Pyro73
+[2026-04-02 09:35:47] [INFO] [#2 (Pyro73)] A rejoint le salon : test
+[2026-04-02 09:36:22] [INFO] [#2 (Pyro73)] A quitté le salon : test
+[2026-04-02 09:36:27] [INFO] [#1 (Boomer77)] A quitté le salon : test
+[2026-04-02 09:36:30] [INFO] [Serveur] Client #1 s'appelle : Boomer77
+[2026-04-02 09:36:30] [INFO] [#1 (Boomer77)] A rejoint le salon : test
+[2026-04-02 09:36:31] [INFO] [Serveur] Client #2 s'appelle : Pyro73
+[2026-04-02 09:36:31] [INFO] [#2 (Pyro73)] A rejoint le salon : test
+[2026-04-02 09:38:15] [INFO] [#1 (Boomer77)] A quitté le salon : test
+[2026-04-02 09:38:21] [INFO] [#3] A créé le salon : zdazda
+[2026-04-02 09:38:23] [INFO] [Serveur] Client #1 s'appelle : Boomer77
+[2026-04-02 09:38:24] [INFO] [#1 (Boomer77)] A rejoint le salon : zdazda
+[2026-04-02 09:38:26] [INFO] [#2 (Pyro73)] Client déconnecté ou erreur de flux.
+[2026-04-02 09:38:26] [ERROR] [#2 (Pyro73)] Erreur lors de l'envoi au client
+[2026-04-02 09:38:26] [ERROR] [#2 (Pyro73)] Erreur lors de l'envoi au client
+[2026-04-02 09:38:26] [INFO] [Serveur] Client #2 (Pyro73) déconnecté
+[2026-04-02 09:38:30] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:38:30] [INFO] [Serveur] Client #4 créé
+[2026-04-02 09:38:34] [INFO] [Serveur] Client #4 s'appelle : Kaboom55
+[2026-04-02 09:38:34] [INFO] [#4 (Kaboom55)] A rejoint le salon : zdazda
+[2026-04-02 09:38:54] [INFO] [#4 (Kaboom55)] A quitté le salon : zdazda
+[2026-04-02 09:44:44] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 09:44:51] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:44:51] [INFO] [Serveur] Client #1 créé
+[2026-04-02 09:44:56] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:44:56] [INFO] [Serveur] Client #2 créé
+[2026-04-02 09:44:58] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:44:58] [INFO] [Serveur] Client #3 créé
+[2026-04-02 09:45:06] [INFO] [#1] A créé le salon : test
+[2026-04-02 09:45:11] [INFO] [Serveur] Client #2 s'appelle : Pyro55
+[2026-04-02 09:45:11] [INFO] [#2 (Pyro55)] A rejoint le salon : test
+[2026-04-02 09:45:13] [INFO] [Serveur] Client #1 s'appelle : Banzai67
+[2026-04-02 09:45:13] [INFO] [#1 (Banzai67)] A rejoint le salon : test
+[2026-04-02 09:45:39] [INFO] [#2 (Pyro55)] A quitté le salon : test
+[2026-04-02 09:47:49] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 09:47:50] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:47:50] [INFO] [Serveur] Client #1 créé
+[2026-04-02 09:48:04] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:48:04] [INFO] [Serveur] Client #2 créé
+[2026-04-02 09:48:04] [INFO] [#1] A créé le salon : 22
+[2026-04-02 09:48:07] [INFO] [Serveur] Client #1 s'appelle : Banzai84
+[2026-04-02 09:48:07] [INFO] [#1 (Banzai84)] A rejoint le salon : 22
+[2026-04-02 09:48:10] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:48:10] [INFO] [Serveur] Client #3 créé
+[2026-04-02 09:48:18] [INFO] [Serveur] Client #3 s'appelle : Boomer61
+[2026-04-02 09:48:18] [INFO] [#3 (Boomer61)] A rejoint le salon : 22
+[2026-04-02 09:48:48] [INFO] [#1 (Banzai84)] A quitté le salon : 22
+[2026-04-02 09:49:34] [INFO] [#3 (Boomer61)] A quitté le salon : 22
+[2026-04-02 09:49:36] [INFO] [Serveur] Client #2 s'appelle : Pyro54
+[2026-04-02 09:49:36] [INFO] [#2 (Pyro54)] A rejoint le salon : 22
+[2026-04-02 09:49:44] [INFO] [Serveur] Client #1 s'appelle : Banzai84
+[2026-04-02 09:49:44] [INFO] [#1 (Banzai84)] A rejoint le salon : 22
+[2026-04-02 09:50:05] [INFO] [Serveur] Client #3 s'appelle : Boomer61
+[2026-04-02 09:50:37] [INFO] [#2 (Pyro54)] A quitté le salon : 22
+[2026-04-02 09:50:38] [INFO] [#1 (Banzai84)] A quitté le salon : 22
+[2026-04-02 09:50:42] [INFO] [Serveur] Client #3 s'appelle : Boomer61
+[2026-04-02 09:50:42] [INFO] [#3 (Boomer61)] A rejoint le salon : 22
+[2026-04-02 09:50:45] [INFO] [Serveur] Client #1 s'appelle : Banzai84
+[2026-04-02 09:50:46] [INFO] [#1 (Banzai84)] A rejoint le salon : 22
+[2026-04-02 09:50:48] [INFO] [Serveur] Client #2 s'appelle : Pyro54
+[2026-04-02 09:50:52] [INFO] [Serveur] Client #2 s'appelle : Pyro54
+[2026-04-02 09:50:58] [INFO] [Serveur] Client #2 s'appelle : Pyro54
+[2026-04-02 09:51:13] [INFO] [#3 (Boomer61)] Client déconnecté ou erreur de flux.
+[2026-04-02 09:51:13] [ERROR] [#3 (Boomer61)] Erreur lors de l'envoi au client
+[2026-04-02 09:51:13] [ERROR] [#3 (Boomer61)] Erreur lors de l'envoi au client
+[2026-04-02 09:51:13] [INFO] [Serveur] Client #3 (Boomer61) déconnecté
+>>>>>>> origin/LobbyV4
