@@ -1,6 +1,7 @@
 package iut.Entites;
 
 import iut.Cell;
+import iut.Content;
 
 public class Bomb {
     private final Cell cell;
