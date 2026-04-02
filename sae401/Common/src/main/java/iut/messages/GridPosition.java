@@ -20,4 +20,5 @@ public class GridPosition implements Serializable {
     public int getY() {
         return y;
     }
+
 }

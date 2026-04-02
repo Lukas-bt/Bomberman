@@ -2,27 +2,8 @@ package iut.Entites;
 
 import iut.Map;
 import iut.Content;
-import iut.Cell;
+import iut.BotDifficulty;
 
-
-/**
- * Énumération des niveaux de difficulté pour les bots.
- */
-enum BotDifficulty {
-    EASY(2, 2, 0.5),      // Vision réduite, réaction lente, peu de stratégie
-    MEDIUM(3, 3, 0.7),    // Vision normale, réaction normale, bonne stratégie
-    HARD(5, 4, 0.9);      // Vision large, réaction rapide, stratégie avancée
-
-    public final int visionRadius;
-    public final int dangerRadius;
-    public final double aggressiveness; // 0.0 à 1.0
-
-    BotDifficulty(int dangerRadius, int visionRadius, double aggressiveness) {
-        this.dangerRadius = dangerRadius;
-        this.visionRadius = visionRadius;
-        this.aggressiveness = aggressiveness;
-    }
-}
 
 public class Player {
 
@@ -49,7 +30,8 @@ public class Player {
     private BotDifficulty botDifficulty;
     private Strategy strategy;
 
-    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy) {
+    public Player(int id, String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy) {
+        this.id = id;
         this.name = name;
         this.posX = posX;
         this.posY = posY;
@@ -93,8 +75,8 @@ public class Player {
     /**
      * Constructeur avec difficulté spécifiée pour les bots.
      */
-    public Player(String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy, BotDifficulty difficulty) {
-        this(name, posX, posY, state, bombTimer, maxHealth, stockBombeMax, map, speed, bombRadius, isBot, strategy);
+    public Player(int id, String name, int posX, int posY,  PlayerState state, double bombTimer, int maxHealth, int stockBombeMax, Map map, int speed, int bombRadius, boolean isBot, Strategy strategy, BotDifficulty difficulty) {
+        this(id, name, posX, posY, state, bombTimer, maxHealth, stockBombeMax, map, speed, bombRadius, isBot, strategy);
         this.botDifficulty = difficulty;
     }
 
@@ -123,6 +105,7 @@ public class Player {
 
     public Bomb putBomb() {
         if (stockBombe <= 0) {
+            System.err.println("Bot " + name + " cannot put bomb: stockBombe = " + stockBombe);
             return null;
         }
 
@@ -148,6 +131,20 @@ public class Player {
             bombCell.setContent(Content.BOMB);
             stockBombe--;
             return bomb;
+        try {
+            Content content = map.getCellByPixel(posX, posY).getContent();
+            if (content == Content.EMPTY) {
+                Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
+                map.getCellByPixel(posX, posY).setContent(Content.BOMB);
+                stockBombe--;
+                System.out.println("Bot " + name + " PLACED bomb at " + posX + "," + posY);
+                return bomb;
+            } else {
+                System.err.println("Bot " + name + " cannot put bomb: cell content = " + content);
+            }
+        } catch (Exception e) {
+            System.err.println("Bot " + name + " exception in putBomb: " + e.getMessage());
+            e.printStackTrace();
         }
 
         return null;
@@ -251,10 +248,22 @@ public class Player {
     public double getDyingTimer() {
         return dyingTimer;
     }
-
     public void setDyingTimer(double dyingTimer) {
         this.dyingTimer = dyingTimer;
     }
+
+    public int getId() {
+        return id;
+    }
+
+    public int getBombRadius() {
+        return bombRadius;
+    }
+
+    public void setBombRadius(int bombRadius) {
+        this.bombRadius = bombRadius;
+    }
+
     public BotDifficulty getBotDifficulty() {
         return botDifficulty;
     }
