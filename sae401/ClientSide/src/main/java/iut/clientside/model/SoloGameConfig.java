@@ -73,14 +73,30 @@ public class SoloGameConfig {
         }
     }
 
+    /**
+     * Instance unique du singleton pour stocker la configuration de la partie hors-ligne.
+     */
     private static SoloGameConfig instance;
 
+    /** Le nombre de bots actuels configurés pour le match solo. */
     private int botCount = 0;
+    
+    /** Le nombre de vies allouées au joueur. */
     private int playerLives = 3;
+    
+    /** La durée limite en minutes avant la fin de la partie. */
     private int durationMinutes = 3;
+    
+    /** Le type de carte choisie (par défaut, avec murs destructibles). */
     private MapTypeOption mapType = MapTypeOption.WITH_BREAKABLE_WALLS;
+    
+    /** La liste des configurations individuelles stockées pour un maximum de 3 bots. */
     private final List<BotConfig> botConfigs = new ArrayList<>();
 
+    /**
+     * Constructeur privé qui s'assure que dès l'accès, des configurations de base
+     * sont assignées aux variables IA avec une difficulté medium et une tactique safe par défaut.
+     */
     private SoloGameConfig() {
         for (int i = 0; i < MAX_BOTS; i++) {
             botConfigs.add(new BotConfig(BotDifficultyOption.MEDIUM, BotTypeOption.SAFE));
@@ -131,15 +147,27 @@ public class SoloGameConfig {
         this.durationMinutes = Math.max(MIN_DURATION_MINUTES, Math.min(MAX_DURATION_MINUTES, durationMinutes));
     }
 
-    public MapTypeOption getMapType() {
-        return mapType;
-    }
+    /**
+     * @return Le type de carte jouée (avec ou sans obstacles destructibles).
+     */
+    public MapTypeOption getMapType() { return mapType; }
 
-    public void setMapType(MapTypeOption mapType) {
-        this.mapType = mapType;
-    }
+    /**
+     * Configure le choix de l'état structurel du terrain.
+     * @param mapType Enum stipulant si oui ou non la partie inclut des obstacles cassables.
+     */
+    public void setMapType(MapTypeOption mapType) { this.mapType = mapType; }
 
-    public List<BotConfig> getBotConfigs() {
-        return botConfigs;
+    /**
+     * Permet la modification granulaire des paramètres d'un bot défini selon son index.
+     * @param index L'index (de 0 à MAX_BOTS-1) désignant le bot à modifier.
+     * @return L'instance {@link BotConfig} pour la modification (difficulté, type).
+     *         Retourne null si l'indexé est en-dehors des dimensions tolérées.
+     */
+    public BotConfig getBotConfig(int index) {
+        if (index >= 0 && index < botConfigs.size()) {
+            return botConfigs.get(index);
+        }
+        return null;
     }
 }

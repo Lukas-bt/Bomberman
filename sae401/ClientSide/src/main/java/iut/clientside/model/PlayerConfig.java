@@ -70,15 +70,44 @@ public class PlayerConfig {
     /** @param v Le nouveau volume de la musique. */
     public void setMusicVolume(int v) { this.musicVolume = v; }
 
+    /**
+     * @return Le volume actuel des effets sonores (Sound Effects) (0-100).
+     */
     public int getSfxVolume() { return sfxVolume; }
+
+    /**
+     * @param v Le nouveau volume affectant le système SFX.
+     */
     public void setSfxVolume(int v) { this.sfxVolume = v; }
 
+    /**
+     * @return true si l'application est placée en mode sourdine, false sinon.
+     */
     public boolean isMuted() { return muted; }
+
+    /**
+     * @param muted Mettre à true coupe le son global, false le rétablit.
+     */
     public void setMuted(boolean muted) { this.muted = muted; }
 
+    /**
+     * @return true si la fenêtre est configurée pour occuper le plein écran, false en fenêtré.
+     */
     public boolean isFullscreen() { return fullscreen; }
+
+    /**
+     * @param f Mettre à true force le mode plein écran pour le client.
+     */
     public void setFullscreen(boolean f) { this.fullscreen = f; }
 
+    /**
+     * @return Le nom du lobby dans lequel le joueur se trouve actuellement (lors d'une session multijoueur).
+     */
     public String getCurrentLobbyName() { return currentLobbyName; }
+
+    /**
+     * Définit le nom de la salle réseau active du joueur.
+     * @param currentLobbyName Le nom officiel du lobby distant.
+     */
     public void setCurrentLobbyName(String currentLobbyName) { this.currentLobbyName = currentLobbyName; }
 }

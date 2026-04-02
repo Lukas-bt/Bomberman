@@ -50,13 +50,25 @@ public class LobbyController implements NetworkObserver {
     /** Champ texte pour que le joueur puisse changer/saisir son pseudo. */
     @FXML private javafx.scene.control.TextField pseudoField;
 
+    /** Modèle de données observable lié à la ListView, contenant les chaînes formatées à afficher. */
     private ObservableList<String> lobbyItems = FXCollections.observableArrayList();
+    
+    /** Liste des identifiants synchronisée avec les éléments de la liste. */
     private List<String> lobbyIds;
+    
+    /** Liste des noms de salons synchronisée avec les éléments de la liste. */
     private List<String> lobbyNames;
+    
+    /** Liste de capacités maximales synchronisée avec les éléments de la liste. */
     private List<Integer> maxPlayers;
+    
+    /** Liste des nombres de joueurs actuels synchronisée avec les éléments de la liste. */
     private List<Integer> currentPlayers;
-    private List<String> statuses; // La liste des statuts
+    
+    /** La liste des statuts textuels (ex. "EN ATTENTE", "PLEIN") pour chaque salon. */
+    private List<String> statuses;
 
+    /** Lecteur multimédia pour la vidéo de fond. */
     private MediaPlayer mediaPlayer;
 
     /**
