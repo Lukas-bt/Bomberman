@@ -183,7 +183,7 @@ public class NeuralNetwork {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         int distance = Math.abs(i) + Math.abs(j);
                         if (distance < minDistance) {
@@ -236,7 +236,7 @@ public class NeuralNetwork {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BREAKABLE_WALL) {
                         wallCount++;
                     }
@@ -262,7 +262,7 @@ public class NeuralNetwork {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.TREASURE) {
                         powerupCount++;
                     }

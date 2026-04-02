@@ -105,18 +105,23 @@ public class Player {
 
     public Bomb putBomb() {
         if (stockBombe <= 0) {
+            System.err.println("Bot " + name + " cannot put bomb: stockBombe = " + stockBombe);
             return null;
         }
         try {
-            if (map.getCellByPixel(posX, posY).getContent() == Content.EMPTY) {
+            Content content = map.getCellByPixel(posX, posY).getContent();
+            if (content == Content.EMPTY) {
                 Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
                 map.getCellByPixel(posX, posY).setContent(Content.BOMB);
                 stockBombe--;
+                System.out.println("Bot " + name + " PLACED bomb at " + posX + "," + posY);
                 return bomb;
+            } else {
+                System.err.println("Bot " + name + " cannot put bomb: cell content = " + content);
             }
-        } catch (IndexOutOfBoundsException e) {
-            // Ignorer silencieusement si la bombe est hors de la map
-            // Cela peut arriver si le joueur/bot est à la limite de la map
+        } catch (Exception e) {
+            System.err.println("Bot " + name + " exception in putBomb: " + e.getMessage());
+            e.printStackTrace();
         }
         return null;
     }

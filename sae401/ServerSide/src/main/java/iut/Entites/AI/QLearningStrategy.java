@@ -116,7 +116,7 @@ public class QLearningStrategy implements Strategy {
                 break;
             case "PLACE_BOMB":
                 if (player.getStockBombe() > 0) {
-                    player.putBomb();
+                    player.setWantsToPutBomb(true);
                 }
                 break;
         }
@@ -211,7 +211,7 @@ public class QLearningStrategy implements Strategy {
                         int x = playerCoord[0] + i;
                         int y = playerCoord[1] + j;
                         if (isValidCoord(game.getMap(), x, y)) {
-                            Cell cell = game.getMap().getCellByPixel(x, y);
+                            Cell cell = game.getMap().getMap().get(y).get(x);
                             if (cell.getContent() == Content.BREAKABLE_WALL) {
                                 currentWallsCount++;
                             }
@@ -275,7 +275,7 @@ public class QLearningStrategy implements Strategy {
                     int x = playerCoord[0] + i;
                     int y = playerCoord[1] + j;
                     if (isValidCoord(game.getMap(), x, y)) {
-                        Cell cell = game.getMap().getCellByPixel(x, y);
+                        Cell cell = game.getMap().getMap().get(y).get(x);
                         if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                             int dist = Math.abs(i) + Math.abs(j);
                             minDistance = Math.min(minDistance, dist);
@@ -322,7 +322,7 @@ public class QLearningStrategy implements Strategy {
                     int x = playerCoord[0] + i;
                     int y = playerCoord[1] + j;
                     if (isValidCoord(game.getMap(), x, y)) {
-                        Cell cell = game.getMap().getCellByPixel(x, y);
+                        Cell cell = game.getMap().getMap().get(y).get(x);
                         if (cell.getContent() == Content.BREAKABLE_WALL) wallCount++;
                     }
                 }
@@ -346,7 +346,7 @@ public class QLearningStrategy implements Strategy {
                     int x = playerCoord[0] + i;
                     int y = playerCoord[1] + j;
                     if (isValidCoord(game.getMap(), x, y)) {
-                        Cell cell = game.getMap().getCellByPixel(x, y);
+                        Cell cell = game.getMap().getMap().get(y).get(x);
                         if (cell.getContent() == Content.TREASURE) powerupCount++;
                     }
                 }

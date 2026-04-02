@@ -128,7 +128,7 @@ public class SafeStrategy implements Strategy {
                 int y = playerCoord[1] + j;
                 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         return true;
                     }
@@ -179,7 +179,7 @@ public class SafeStrategy implements Strategy {
                 int y = playerCoord[1] + j;
                 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         int distance = Math.abs(i) + Math.abs(j);
                         if (distance < minDistance) {
@@ -255,7 +255,7 @@ public class SafeStrategy implements Strategy {
         if (player.getStockBombe() > 0) {
             double attackChance = Math.min(1.0, difficulty.aggressiveness + 0.3); // +30% en mode agressif
             if (random.nextDouble() < attackChance) {
-                player.putBomb();
+                player.setWantsToPutBomb(true);
             }
         }
         
@@ -333,7 +333,7 @@ public class SafeStrategy implements Strategy {
                 int y = playerCoord[1] + j;
                 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.TREASURE) {
                         moveTowardsPowerUp(player, game, i, j);
                         return true;
@@ -377,7 +377,7 @@ public class SafeStrategy implements Strategy {
 
         if (canBreakWallNearby(player, game) && random.nextDouble() < wallBreakChance) {
             if (player.getStockBombe() > 0) {
-                player.putBomb();
+                player.setWantsToPutBomb(true);
             }
         }
 
@@ -409,7 +409,7 @@ public class SafeStrategy implements Strategy {
 
         if (canBreakWallNearby(player, game) && random.nextDouble() < safeWallBreakChance) {
             if (player.getStockBombe() > 0) {
-                player.putBomb();
+                player.setWantsToPutBomb(true);
             }
         }
 
@@ -440,7 +440,7 @@ public class SafeStrategy implements Strategy {
                 int y = playerCoord[1] + j;
                 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BREAKABLE_WALL) {
                         return true;
                     }

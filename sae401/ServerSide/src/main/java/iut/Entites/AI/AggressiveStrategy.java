@@ -66,9 +66,15 @@ public class AggressiveStrategy implements Strategy {
      * 4. Explorer et détruire les murs
      */
     private void executeChaoticPhase(Player player, Game game, BotDifficulty difficulty) {
+        // 0. SEULEMENT si danger : fuir (priorité absolue)
+        if (isBombNearbyVeryDangerous(player, game, difficulty)) {
+            fleeBomb(player, game, difficulty);
+            return;
+        }
+
         // 1. Poser une bombe OFFENSIF (créer du chaos)
         if (shouldPlaceBombOffensive(player, game, difficulty)) {
-            player.putBomb();
+            player.setWantsToPutBomb(true);
             return;
         }
 
@@ -145,6 +151,7 @@ public class AggressiveStrategy implements Strategy {
      */
     private boolean isPlayerNearby(Player player, Game game, BotDifficulty difficulty) {
         int radius = difficulty.visionRadius + 1; // Vision augmentée pour l'agression
+        int[] myCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
 
         // Chercher les autres joueurs dans la liste de la Game
         for (Player otherPlayer : game.getPlayers()) {
@@ -153,9 +160,10 @@ public class AggressiveStrategy implements Strategy {
                 continue;
             }
 
-            // Calculer la distance jusqu'à cet autre joueur
-            int dx = Math.abs(otherPlayer.getPosX() - player.getPosX());
-            int dy = Math.abs(otherPlayer.getPosY() - player.getPosY());
+            int[] otherCoord = game.getMap().getCoordonatesByPixel(otherPlayer.getPosX(), otherPlayer.getPosY());
+            // Calculer la distance jusqu'à cet autre joueur (EN CASES)
+            int dx = Math.abs(otherCoord[0] - myCoord[0]);
+            int dy = Math.abs(otherCoord[1] - myCoord[1]);
             int distance = dx + dy; // Manhattan distance
 
             if (distance <= radius && distance > 0) {
@@ -169,88 +177,145 @@ public class AggressiveStrategy implements Strategy {
      * Attaque le joueur le plus proche (phase chaos).
      * Ajoute logique : Casser les murs qui bloquent le chemin vers le joueur.
      */
-    private void attackNearestPlayer(Player player, Game game, BotDifficulty difficulty) {
-        // Poser une bombe offensive
-        if (player.getStockBombe() > 0 && random.nextDouble() < difficulty.aggressiveness) {
-            player.putBomb();
-        }
-
-        // Se déplacer vers le joueur le plus proche
+    private String getBestDirectionTowardsPlayer(Player player, Game game, BotDifficulty difficulty) {
+        int[] myCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         String[] directions = {"N", "S", "E", "W"};
         int minDistance = Integer.MAX_VALUE;
-        String bestDirection = null;
+        String bestDir = null;
 
-        for (String dir : directions) {
-            int distance = calculateDistanceToPlayer(player, game, dir);
-            if (distance < minDistance && distance > 0) {
-                minDistance = distance;
-                bestDirection = dir;
-            }
-        }
+        for (Player otherPlayer : game.getPlayers()) {
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) continue;
+            int[] otherCoord = game.getMap().getCoordonatesByPixel(otherPlayer.getPosX(), otherPlayer.getPosY());
 
-        // NOUVEAU : Si pas de chemin direct vers le joueur (distance très grande),
-        // essayer de casser les murs pour créer un accès
-        if (bestDirection == null || minDistance > difficulty.visionRadius) {
-            if (shouldDestroyWallToReachPlayer(player, game, difficulty)) {
-                if (player.getStockBombe() > 0) {
-                    player.putBomb();
+            for (String dir : directions) {
+                int nextX = myCoord[0];
+                int nextY = myCoord[1];
+                switch (dir) {
+                    case "N" -> nextY--;
+                    case "S" -> nextY++;
+                    case "E" -> nextX++;
+                    case "W" -> nextX--;
                 }
-                return;
+
+                if (!isValidCoordinate(game.getMap(), nextX, nextY)) continue;
+                Content nextContent = game.getMap().getMap().get(nextY).get(nextX).getContent();
+                
+                // On ne va jamais volontairement dans un mur indestructible ou une bombe
+                if (nextContent == Content.WALL || nextContent == Content.BOMB) continue;
+
+                int dx = otherCoord[0] - nextX;
+                int dy = otherCoord[1] - nextY;
+                int distance = Math.abs(dx) + Math.abs(dy);
+
+                // Pénalité temporaire si c'est un mur cassable (on préfère marcher dans le vide si c'est la même distance)
+                if (nextContent == Content.BREAKABLE_WALL) {
+                    distance += 2;
+                }
+
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    bestDir = dir;
+                }
             }
         }
-
-        if (bestDirection != null) {
-            player.deplacer(bestDirection);
-        }
+        return bestDir;
     }
 
-    /**
-     * Attaque intensément l'adversaire (phase duel).
-     * Adaptation par difficulté : EASY prend des risques, HARD esquive mieux.
-     * NOUVEAU : Casse les murs pour accéder à l'adversaire si nécessaire.
-     */
-    private void attackAdversaryIntensely(Player player, Game game, BotDifficulty difficulty) {
-        // Chance de poser une bombe (augmentée en duel)
-        double bombChanceIntensity = switch (difficulty) {
-            case EASY -> 0.8;    // 80% - Pose des bombes constamment (risqué)
-            case MEDIUM -> 0.65; // 65% - Pose régulièrement
-            case HARD -> 0.45;   // 45% - Pose stratégiquement
-        };
-
-        if (player.getStockBombe() > 0 && random.nextDouble() < bombChanceIntensity) {
-            player.putBomb();
+    private void attackNearestPlayer(Player player, Game game, BotDifficulty difficulty) {
+        boolean playerVeryClose = false;
+        int[] myCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        for (Player other : game.getPlayers()) {
+            if (other == player || other.getState() == PlayerState.DYING) continue;
+            int[] otherCoord = game.getMap().getCoordonatesByPixel(other.getPosX(), other.getPosY());
+            int dist = Math.abs(otherCoord[0] - myCoord[0]) + Math.abs(otherCoord[1] - myCoord[1]);
+            if (dist <= 2) { playerVeryClose = true; break; }
         }
 
-        // Se déplacer vers l'adversaire
-        String[] directions = {"N", "S", "E", "W"};
-        int minDistance = Integer.MAX_VALUE;
-        String bestDirection = null;
+        if (player.getStockBombe() > 0 && (playerVeryClose || random.nextDouble() < difficulty.aggressiveness)) {
+            player.setWantsToPutBomb(true);
+        }
 
-        for (String dir : directions) {
-            int distance = calculateDistanceToPlayer(player, game, dir);
-            if (distance < minDistance && distance > 0) {
-                minDistance = distance;
-                bestDirection = dir;
+        String bestDirection = getBestDirectionTowardsPlayer(player, game, difficulty);
+
+        if (bestDirection == null) {
+            if (shouldDestroyWallToReachPlayer(player, game, difficulty) && player.getStockBombe() > 0) {
+                player.setWantsToPutBomb(true);
             }
+            return;
         }
 
-        // NOUVEAU : Si pas de chemin direct vers l'adversaire,
-        // essayer de casser les murs pour le coincer
-        if (bestDirection == null || minDistance > difficulty.visionRadius) {
-            if (shouldDestroyWallToReachPlayer(player, game, difficulty)) {
-                if (player.getStockBombe() > 0) {
-                    player.putBomb();
-                }
+        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        int nextX = playerCoord[0];
+        int nextY = playerCoord[1];
+        switch (bestDirection) {
+            case "N" -> nextY--;
+            case "S" -> nextY++;
+            case "E" -> nextX++;
+            case "W" -> nextX--;
+        }
+        
+        if (isValidCoordinate(game.getMap(), nextX, nextY)) {
+            Content nextContent = game.getMap().getMap().get(nextY).get(nextX).getContent();
+            if (nextContent == Content.BREAKABLE_WALL && player.getStockBombe() > 0) {
+                player.setWantsToPutBomb(true);
                 return;
             }
         }
 
-        // EASY : Plus stupide, charge l'adversaire même si dangereux
+        player.deplacer(bestDirection);
+    }
+
+    private void attackAdversaryIntensely(Player player, Game game, BotDifficulty difficulty) {
+        double bombChanceIntensity = switch (difficulty) {
+            case EASY -> 0.8;
+            case MEDIUM -> 0.65;
+            case HARD -> 0.45;
+        };
+
+        boolean playerVeryClose = false;
+        int[] myCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        for (Player other : game.getPlayers()) {
+            if (other == player || other.getState() == PlayerState.DYING) continue;
+            int[] otherCoord = game.getMap().getCoordonatesByPixel(other.getPosX(), other.getPosY());
+            int dist = Math.abs(otherCoord[0] - myCoord[0]) + Math.abs(otherCoord[1] - myCoord[1]);
+            if (dist <= 2) { playerVeryClose = true; break; }
+        }
+
+        if (player.getStockBombe() > 0 && (playerVeryClose || random.nextDouble() < bombChanceIntensity)) {
+            player.setWantsToPutBomb(true);
+        }
+
+        String bestDirection = getBestDirectionTowardsPlayer(player, game, difficulty);
+
+        if (bestDirection == null) {
+            if (shouldDestroyWallToReachPlayer(player, game, difficulty) && player.getStockBombe() > 0) {
+                player.setWantsToPutBomb(true);
+            }
+            return;
+        }
+
         if (difficulty == BotDifficulty.EASY && random.nextDouble() < 0.3) {
-            bestDirection = null; // Parfois ne fait rien de stupide
+            bestDirection = null;
         }
 
         if (bestDirection != null) {
+            int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+            int nextX = playerCoord[0];
+            int nextY = playerCoord[1];
+            switch (bestDirection) {
+                case "N" -> nextY--;
+                case "S" -> nextY++;
+                case "E" -> nextX++;
+                case "W" -> nextX--;
+            }
+            
+            if (isValidCoordinate(game.getMap(), nextX, nextY)) {
+                Content nextContent = game.getMap().getMap().get(nextY).get(nextX).getContent();
+                if (nextContent == Content.BREAKABLE_WALL && player.getStockBombe() > 0) {
+                    player.setWantsToPutBomb(true);
+                    return;
+                }
+            }
             player.deplacer(bestDirection);
         }
     }
@@ -264,19 +329,23 @@ public class AggressiveStrategy implements Strategy {
      */
     private boolean isBombNearbyVeryDangerous(Player player, Game game, BotDifficulty difficulty) {
         int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        int dangerRadiusVery = 2; // Très proche
+        return isCellDangerous(game, playerCoord[0], playerCoord[1]);
+    }
 
-        for (int i = -dangerRadiusVery; i <= dangerRadiusVery; i++) {
-            for (int j = -dangerRadiusVery; j <= dangerRadiusVery; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
+    private boolean isCellDangerous(Game game, int targetX, int targetY) {
+        if (!isValidCoordinate(game.getMap(), targetX, targetY)) return true;
+        Cell cell = game.getMap().getMap().get(targetY).get(targetX);
+        if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) return true;
 
-                if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
-                        return true;
-                    }
-                }
+        int[][] dirs = {{0,1}, {0,-1}, {1,0}, {-1,0}};
+        for(int[] d : dirs) {
+            for(int i=1; i<=3; i++) { // rayon explosion par défaut 3
+                int nx = targetX + d[0]*i;
+                int ny = targetY + d[1]*i;
+                if (!isValidCoordinate(game.getMap(), nx, ny)) break;
+                Content c = game.getMap().getMap().get(ny).get(nx).getContent();
+                if (c == Content.WALL || c == Content.BREAKABLE_WALL) break;
+                if (c == Content.BOMB) return true;
             }
         }
         return false;
@@ -286,15 +355,39 @@ public class AggressiveStrategy implements Strategy {
      * Fuit une bombe (seulement en danger extrême).
      */
     private void fleeBomb(Player player, Game game, BotDifficulty difficulty) {
+        int[] myCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         String[] directions = {"N", "S", "E", "W"};
-        int maxDistance = -1;
         String bestDirection = null;
 
+        // 1. Chercher d'abord une case sûre (hors de tout rayon)
         for (String dir : directions) {
-            int distance = calculateDistanceToBomb(player, game, dir);
-            if (distance > maxDistance) {
-                maxDistance = distance;
+            int targetX = myCoord[0];
+            int targetY = myCoord[1];
+            switch (dir) {
+                case "N" -> targetY--;
+                case "S" -> targetY++;
+                case "E" -> targetX++;
+                case "W" -> targetX--;
+            }
+            if (!isValidCoordinate(game.getMap(), targetX, targetY)) continue;
+            Content c = game.getMap().getMap().get(targetY).get(targetX).getContent();
+            if (c == Content.WALL || c == Content.BREAKABLE_WALL || c == Content.BOMB) continue;
+            
+            if (!isCellDangerous(game, targetX, targetY)) {
                 bestDirection = dir;
+                break;
+            }
+        }
+
+        // 2. Si aucune case sûre directe n'a été trouvée, on continue à s'éloigner conventionnellement
+        if (bestDirection == null) {
+            int maxDistance = -1;
+            for (String dir : directions) {
+                int distance = calculateDistanceToBomb(player, game, dir);
+                if (distance > maxDistance) {
+                    maxDistance = distance;
+                    bestDirection = dir;
+                }
             }
         }
 
@@ -327,8 +420,10 @@ public class AggressiveStrategy implements Strategy {
             if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
                 continue;
             }
-            int dx = Math.abs(otherPlayer.getPosX() - player.getPosX());
-            int dy = Math.abs(otherPlayer.getPosY() - player.getPosY());
+
+            int[] otherCoord = game.getMap().getCoordonatesByPixel(otherPlayer.getPosX(), otherPlayer.getPosY());
+            int dx = Math.abs(otherCoord[0] - playerCoord[0]);
+            int dy = Math.abs(otherCoord[1] - playerCoord[1]);
             int distance = dx + dy;
             if (distance < closestPlayerDistance) {
                 closestPlayerDistance = distance;
@@ -342,7 +437,7 @@ public class AggressiveStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.TREASURE) {
                         // Calculer la distance au powerup
                         int powerupDistance = Math.abs(i) + Math.abs(j);
@@ -395,7 +490,7 @@ public class AggressiveStrategy implements Strategy {
 
         if (canBreakWallNearby(player, game) && random.nextDouble() < wallBreakChance) {
             if (player.getStockBombe() > 0) {
-                player.putBomb();
+                player.setWantsToPutBomb(true);
             }
         }
 
@@ -426,7 +521,7 @@ public class AggressiveStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BREAKABLE_WALL) {
                         return true;
                     }
@@ -451,21 +546,25 @@ public class AggressiveStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    // Si c'est un mur cassable ET qu'il y a un joueur derrière
+                    Cell cell = game.getMap().getMap().get(y).get(x);
+                    // Si c'est un mur cassable
                     if (cell.getContent() == Content.BREAKABLE_WALL) {
-                        // Chercher si un joueur est plus loin dans cette direction
-                        for (Player otherPlayer : game.getPlayers()) {
-                            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
-                                continue;
-                            }
-                            int dxPlayer = otherPlayer.getPosX() - player.getPosX();
-                            int dyPlayer = otherPlayer.getPosY() - player.getPosY();
-                            
-                            // Vérifier si le joueur est dans la même direction que le mur
-                            if ((i > 0 && dxPlayer > i) || (i < 0 && dxPlayer < i) ||
-                                (j > 0 && dyPlayer > j) || (j < 0 && dyPlayer < j)) {
-                                return true; // Le mur est sur le chemin, à casser
+                        // Si le mur est immédiatement adjacent à nous, c'est un bon candidat pour être cassé
+                        if (Math.abs(i) <= 1 && Math.abs(j) <= 1 && (i != 0 || j != 0)) {
+                             // Chercher si un joueur est grosso-modo dans la direction de ce mur
+                            for (Player otherPlayer : game.getPlayers()) {
+                                if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                                    continue;
+                                }
+                                int[] otherCoord = game.getMap().getCoordonatesByPixel(otherPlayer.getPosX(), otherPlayer.getPosY());
+                                int dxPlayer = otherCoord[0] - playerCoord[0];
+                                int dyPlayer = otherCoord[1] - playerCoord[1];
+                                
+                                // Vérifier si le joueur est dans la même direction que le mur
+                                if ((i != 0 && Integer.signum(i) == Integer.signum(dxPlayer)) ||
+                                    (j != 0 && Integer.signum(j) == Integer.signum(dyPlayer))) {
+                                    return true; // Le mur est sur le chemin, à casser
+                                }
                             }
                         }
                     }
@@ -484,6 +583,7 @@ public class AggressiveStrategy implements Strategy {
      */
     private int calculateDistanceToPlayer(Player player, Game game, String direction) {
         int minDistance = Integer.MAX_VALUE;
+        int[] myCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
 
         // Chercher le plus proche joueur dans la direction donnée
         for (Player otherPlayer : game.getPlayers()) {
@@ -492,14 +592,15 @@ public class AggressiveStrategy implements Strategy {
                 continue;
             }
 
-            int dx = otherPlayer.getPosX() - player.getPosX();
-            int dy = otherPlayer.getPosY() - player.getPosY();
+            int[] otherCoord = game.getMap().getCoordonatesByPixel(otherPlayer.getPosX(), otherPlayer.getPosY());
+            int dx = otherCoord[0] - myCoord[0];
+            int dy = otherCoord[1] - myCoord[1];
 
             // Vérifier si le joueur est dans la direction demandée
             boolean inDirection = false;
             switch (direction) {
-                case "N" -> inDirection = (dy > 0);      // Nord = augmenter Y
-                case "S" -> inDirection = (dy < 0);      // Sud = diminuer Y
+                case "N" -> inDirection = (dy < 0);      // Nord = diminuer Y (les coord y descendent vers le nord sur un écran)
+                case "S" -> inDirection = (dy > 0);      // Sud = augmenter Y
                 case "E" -> inDirection = (dx > 0);      // Est = augmenter X
                 case "W" -> inDirection = (dx < 0);      // Ouest = diminuer X
             }
@@ -512,7 +613,7 @@ public class AggressiveStrategy implements Strategy {
             }
         }
 
-        return minDistance == Integer.MAX_VALUE ? 0 : minDistance;
+        return minDistance == Integer.MAX_VALUE ? 100 : minDistance; // Remplacer le 0 si pas de joueur par 100 (distance arbitraire)
     }
 
     /**
@@ -520,16 +621,35 @@ public class AggressiveStrategy implements Strategy {
      */
     private int calculateDistanceToBomb(Player player, Game game, String direction) {
         int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        
+        int targetX = playerCoord[0];
+        int targetY = playerCoord[1];
+        
+        switch (direction) {
+            case "N" -> targetY--;
+            case "S" -> targetY++;
+            case "E" -> targetX++;
+            case "W" -> targetX--;
+        }
+
+        if (!isValidCoordinate(game.getMap(), targetX, targetY)) return -1;
+        
+        Cell targetCell = game.getMap().getMap().get(targetY).get(targetX);
+        Content cellContent = targetCell.getContent();
+        if (cellContent == Content.WALL || cellContent == Content.BREAKABLE_WALL || cellContent == Content.BOMB) {
+            return -1; // Ne peut pas fuir dans cette direction car il y a un mur ou une bombe
+        }
+
         int minDistance = Integer.MAX_VALUE;
         int radius = 5;
 
         for (int i = -radius; i <= radius; i++) {
             for (int j = -radius; j <= radius; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
+                int x = targetX + i;
+                int y = targetY + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         int distance = Math.abs(i) + Math.abs(j);
                         if (distance < minDistance) {
@@ -540,7 +660,7 @@ public class AggressiveStrategy implements Strategy {
             }
         }
 
-        return minDistance == Integer.MAX_VALUE ? 0 : minDistance;
+        return minDistance == Integer.MAX_VALUE ? 100 : minDistance;
     }
 
     /**

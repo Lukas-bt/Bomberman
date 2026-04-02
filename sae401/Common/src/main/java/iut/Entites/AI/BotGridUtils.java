@@ -233,6 +233,102 @@ final class BotGridUtils {
         return path;
     }
 
+    /**
+     * BFS qui peut traverser les BREAKABLE_WALL (les traite comme couloirs).
+     * Seuls les WALL indestructibles sont bloquants.
+     * Retourne le chemin "idéal" si tous les murs cassables étaient déjà détruits.
+     */
+    static ArrayList<int[]> bfsPathThroughBreakableWalls(
+            ArrayList<ArrayList<Cell>> map, int[] start, int[] goal) {
+        if (!inBounds(map, start[0], start[1]) || !inBounds(map, goal[0], goal[1])) return null;
+        if (start[0] == goal[0] && start[1] == goal[1]) {
+            ArrayList<int[]> s = new ArrayList<>();
+            s.add(new int[]{start[0], start[1]});
+            return s;
+        }
+        int height = map.size(), width = map.get(0).size();
+        boolean[][] visited = new boolean[height][width];
+        int[][][] parent = new int[height][width][2];
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                parent[y][x][0] = parent[y][x][1] = -1;
+
+        Deque<int[]> queue = new ArrayDeque<>();
+        queue.addLast(new int[]{start[0], start[1]});
+        visited[start[1]][start[0]] = true;
+
+        while (!queue.isEmpty()) {
+            int[] cur = queue.removeFirst();
+            for (int[] d : DIRS) {
+                int nx = cur[0] + d[0], ny = cur[1] + d[1];
+                if (!inBounds(map, nx, ny) || visited[ny][nx]) continue;
+                // Seuls les murs indestructibles bloquent
+                if (map.get(ny).get(nx).getContent() == Content.WALL) continue;
+                visited[ny][nx] = true;
+                parent[ny][nx] = Arrays.copyOf(cur, 2);
+                queue.addLast(new int[]{nx, ny});
+            }
+        }
+        if (!visited[goal[1]][goal[0]]) return null;
+
+        ArrayList<int[]> rev = new ArrayList<>();
+        int cx = goal[0], cy = goal[1];
+        rev.add(new int[]{cx, cy});
+        while (!(cx == start[0] && cy == start[1])) {
+            int px = parent[cy][cx][0], py = parent[cy][cx][1];
+            if (px < 0 || py < 0) return null;
+            cx = px; cy = py;
+            rev.add(new int[]{cx, cy});
+        }
+        ArrayList<int[]> path = new ArrayList<>();
+        for (int i = rev.size() - 1; i >= 0; i--) path.add(rev.get(i));
+        return path;
+    }
+
+    /**
+     * Retourne le premier BREAKABLE_WALL sur le chemin idéal (à travers murs cassables)
+     * entre start et goal. Null si aucun mur cassable sur le chemin ou chemin impossible.
+     */
+    static int[] findFirstBreakableWallOnPath(
+            ArrayList<ArrayList<Cell>> map, int[] start, int[] goal) {
+        ArrayList<int[]> path = bfsPathThroughBreakableWalls(map, start, goal);
+        if (path == null) return null;
+        for (int[] cell : path) {
+            if (inBounds(map, cell[0], cell[1]) &&
+                    map.get(cell[1]).get(cell[0]).getContent() == Content.BREAKABLE_WALL)
+                return cell;
+        }
+        return null;
+    }
+
+    /**
+     * Parmi les cases walkable adjacentes à `wall`, retourne la plus proche de `from`
+     * en évitant les cellules de danger. Fallback sur toutes les adjacentes si nécessaire.
+     */
+    static int[] bestApproachToWall(
+            ArrayList<ArrayList<Cell>> map, int[] wall, int[] from, Set<String> danger) {
+        int[][] dirs = {{0,-1},{0,1},{-1,0},{1,0}};
+        int[] best = null; int bestDist = Integer.MAX_VALUE;
+        // 1er passage : cases sûres seulement
+        for (int[] d : dirs) {
+            int nx = wall[0]+d[0], ny = wall[1]+d[1];
+            if (!isWalkable(map, nx, ny)) continue;
+            if (danger != null && danger.contains(key(nx, ny))) continue;
+            int dist = manhattan(from, new int[]{nx, ny});
+            if (dist < bestDist) { bestDist = dist; best = new int[]{nx, ny}; }
+        }
+        if (best != null) return best;
+        // 2e passage : accepte cases dangereuses si aucune autre option
+        bestDist = Integer.MAX_VALUE;
+        for (int[] d : dirs) {
+            int nx = wall[0]+d[0], ny = wall[1]+d[1];
+            if (!isWalkable(map, nx, ny)) continue;
+            int dist = manhattan(from, new int[]{nx, ny});
+            if (dist < bestDist) { bestDist = dist; best = new int[]{nx, ny}; }
+        }
+        return best;
+    }
+
     static Player findClosestOpponent(Player self, Game game) {
         Player nearest = null;
         int best = Integer.MAX_VALUE;

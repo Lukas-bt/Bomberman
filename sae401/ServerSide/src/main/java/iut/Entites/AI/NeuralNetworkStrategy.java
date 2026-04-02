@@ -87,7 +87,7 @@ public class NeuralNetworkStrategy implements Strategy {
         
         double bombOutput = brain.outputPlaceBomb(combatActivation, destructActivation);
         if (brain.shouldPlaceBomb(bombOutput, bombStock)) {
-            player.putBomb();
+            player.setWantsToPutBomb(true);
         }
     }
 

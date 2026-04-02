@@ -193,7 +193,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.TREASURE) {
                         moveTowardCoordinate(player, game, x, y, i, j);
                         return true;
@@ -224,7 +224,7 @@ public class StealerStrategy implements Strategy {
         };
 
         if (player.getStockBombe() > 0 && random.nextDouble() < wallBreakChance) {
-            player.putBomb();
+            player.setWantsToPutBomb(true);
             return true;
         }
         return false;
@@ -243,7 +243,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BREAKABLE_WALL) {
                         return true;
                     }
@@ -270,7 +270,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         return true;
                     }
@@ -293,7 +293,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         return true;
                     }
@@ -343,7 +343,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         int distance = Math.abs(i) + Math.abs(j);
                         if (distance < minDistance) {
@@ -375,7 +375,7 @@ public class StealerStrategy implements Strategy {
         };
 
         if (player.getStockBombe() > 0 && random.nextDouble() < bombChanceOffensive) {
-            player.putBomb();
+            player.setWantsToPutBomb(true);
         }
 
         // Se déplacer vers l'adversaire
@@ -411,7 +411,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BREAKABLE_WALL) {
                         // Trouver le mur et s'en approcher, puis le casser
                         moveTowardCoordinate(player, game, x, y, i, j);
@@ -424,7 +424,7 @@ public class StealerStrategy implements Strategy {
                         };
 
                         if (player.getStockBombe() > 0 && random.nextDouble() < wallBreakChance) {
-                            player.putBomb();
+                            player.setWantsToPutBomb(true);
                             return true;
                         }
                         return true; // Au moins on s'approche du mur

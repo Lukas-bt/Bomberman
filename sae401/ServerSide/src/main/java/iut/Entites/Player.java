@@ -105,13 +105,23 @@ public class Player {
 
     public Bomb putBomb() {
         if (stockBombe <= 0) {
+            System.err.println("Bot " + name + " cannot put bomb: stockBombe = " + stockBombe);
             return null;
         }
-        if (map.getCellByPixel(posX, posY).getContent() == Content.EMPTY) {
-            Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
-            map.getCellByPixel(posX, posY).setContent(Content.BOMB);
-            stockBombe--;
-            return bomb;
+        try {
+            Content content = map.getCellByPixel(posX, posY).getContent();
+            if (content == Content.EMPTY) {
+                Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
+                map.getCellByPixel(posX, posY).setContent(Content.BOMB);
+                stockBombe--;
+                System.out.println("Bot " + name + " PLACED bomb at " + posX + "," + posY);
+                return bomb;
+            } else {
+                System.err.println("Bot " + name + " cannot put bomb: cell content = " + content);
+            }
+        } catch (Exception e) {
+            System.err.println("Bot " + name + " exception in putBomb: " + e.getMessage());
+            e.printStackTrace();
         }
         return null;
     }
@@ -220,6 +230,14 @@ public class Player {
 
     public int getId() {
         return id;
+    }
+
+    public int getBombRadius() {
+        return bombRadius;
+    }
+
+    public void setBombRadius(int bombRadius) {
+        this.bombRadius = bombRadius;
     }
 
     public BotDifficulty getBotDifficulty() {
