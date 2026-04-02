@@ -1167,7 +1167,7 @@ public abstract class JeuController {
                 // 1) Exécuter la stratégie (met à jour bot.getDirection())
                 try {
                     if (bot.getStrategy() != null) {
-                        bot.getStrategy().execute(bot, gameEngine.getBombs(), gameEngine.getPlayers());
+                        bot.getStrategy().execute(bot, gameEngine);
                         bot.getStrategy().incrementTicks(); // Incrémenter le compteur de ticks
                     }
                 } catch (Exception e) {
@@ -1196,7 +1196,7 @@ public abstract class JeuController {
                         // NOUVELLE LOGIQUE DE FUITE IMMÉDIATE
                         int bombCellX = bomb.getPosX() / TAILLE_TUILE;
                         int bombCellY = bomb.getPosY() / TAILLE_TUILE;
-                        String fleeDirection = findFleeDirection(bombCellX, bombCellY);
+                        String fleeDirection = findFleeDirection(bombCellX, bombCellY, bot);
                         if (fleeDirection != null) {
                             bot.setDirection(fleeDirection);
                             // On saute le reste de la logique de décision pour ce tick
@@ -1229,13 +1229,13 @@ public abstract class JeuController {
                 int cellY = posY / TAILLE_TUILE;
                 String chosenDir = bot.getDirection();
 
-                if (!isDirectionWalkable(chosenDir, cellX, cellY)) {
+                if (!isDirectionWalkable(chosenDir, cellX, cellY, bot)) {
                     // La stratégie a donné une direction bloquée → chercher une alternative aléatoire
                     List<String> candidates = new ArrayList<>(List.of("N", "S", "E", "W"));
                     Collections.shuffle(candidates, new Random());
                     String alt = null;
                     for (String d : candidates) {
-                        if (isDirectionWalkable(d, cellX, cellY)) {
+                        if (isDirectionWalkable(d, cellX, cellY, bot)) {
                             alt = d;
                             break;
                         }
@@ -1293,7 +1293,7 @@ public abstract class JeuController {
      * Bloque sur les murs (solides), les cases occupées par une bombe, et les cases
      * qui sont dans le rayon d'une explosion imminente.
      */
-    private boolean isDirectionWalkable(String dir, int cellX, int cellY) {
+    private boolean isDirectionWalkable(String dir, int cellX, int cellY, Player bot) {
         int nx = cellX, ny = cellY;
         switch (dir) {
             case "N" -> ny--;
@@ -1303,15 +1303,29 @@ public abstract class JeuController {
             default  -> { return false; }
         }
         // La case cible ne doit pas être un mur, ni une bombe, ni une zone dangereuse.
-        return !isSolid(nx, ny) && !isBombCell(nx, ny) && !isCellDangerous(nx, ny);
+        return !isSolid(nx, ny) && !isBombCell(nx, ny) && !isCellDangerous(nx, ny, bot);
     }
 
     /**
      * Vérifie si une case (cellX, cellY) est dans le rayon d'explosion d'une bombe active.
      * C'est une vérification de sécurité pour empêcher les bots de marcher dans le feu.
      */
-    private boolean isCellDangerous(int cellX, int cellY) {
+    private boolean isCellDangerous(int cellX, int cellY, Player bot) {
         if (gameEngine == null || gameEngine.getBombs() == null) return false;
+
+        // Introduire de l'aléatoire basé sur la difficulté
+        if (bot != null && bot.getBotDifficulty() != null) {
+            double mistakeProbability = 0.0;
+            if (bot.getBotDifficulty() == iut.BotDifficulty.EASY) {
+                mistakeProbability = 0.3; // 30% de chance d'ignorer le danger
+            } else if (bot.getBotDifficulty() == iut.BotDifficulty.MEDIUM) {
+                mistakeProbability = 0.1; // 10% de chance d'ignorer le danger
+            }
+
+            if (Math.random() < mistakeProbability) {
+                return false; // Le bot "ne voit pas" le danger
+            }
+        }
 
         for (Bomb bomb : gameEngine.getBombs()) {
             int bombCellX = bomb.getPosX() / TAILLE_TUILE;
@@ -1351,12 +1365,11 @@ public abstract class JeuController {
      *   HARD   → 3 px/frame  (16 frames / case ≈ 0,27 s)
      */
     private int getBotSpeed(Player bot) {
-        // La vitesse ne dépend plus de la difficulté,
-        // elle ne change que via les power-ups.
-        // On retourne la vitesse de base du bot.
-        // Puisque le jeu s'attend à avancer par multiples pour tomber juste (TAILLE_TUILE = 48)
-        // 2 est une bonne vitesse par défaut.
-        return 2;
+        // La vitesse ne dépend plus de la difficulté, mais seulement des powerups affectant le joueur de base
+        // Option 1 : Utiliser une vitesse fixe pour tout le monde (ex: 2 px / frame)
+        // Option 2 : Retourner bot.getSpeed()
+        // On retourne 2 de base pour ne pas changer le gameplay standard.
+        return 2; 
     }
 
     /**
@@ -1705,7 +1718,7 @@ public abstract class JeuController {
      * @param startY La coordonnée Y de départ (case de la bombe).
      * @return La direction ("N", "S", "E", "W") ou null si aucune fuite n'est possible.
      */
-    private String findFleeDirection(int startX, int startY) {
+    private String findFleeDirection(int startX, int startY, Player bot) {
         java.util.Queue<GridPosition> queue = new java.util.LinkedList<>();
         java.util.Map<GridPosition, GridPosition> parentMap = new HashMap<>();
         Set<GridPosition> visited = new HashSet<>();
@@ -1743,7 +1756,7 @@ public abstract class JeuController {
                     int nextY = current.getY() + dy[i];
                     GridPosition nextPos = new GridPosition(nextX, nextY);
 
-                    if (isWalkableForFlee(nextX, nextY) && !visited.contains(nextPos)) {
+                    if (isWalkableForFlee(nextX, nextY) && !visited.contains(nextPos) && !isCellDangerous(nextX, nextY, bot)) {
                         visited.add(nextPos);
                         queue.add(nextPos);
                         parentMap.put(nextPos, current);
