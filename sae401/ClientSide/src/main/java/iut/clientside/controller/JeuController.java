@@ -1196,7 +1196,22 @@ public abstract class JeuController {
                             // On saute le reste de la logique de décision pour ce tick
                             // pour forcer le mouvement de fuite.
                             bot.setWantsToPutBomb(false); // S'assurer que la demande est consommée
-                            updateBotMovement(bot, speed); // Appliquer le mouvement immédiatement
+
+                            // --- DEBUT DU CODE DE DEPLACEMENT DUPLIQUE ---
+                            int dx = 0, dy = 0;
+                            switch (bot.getDirection()) {
+                                case "N" -> dy = -speed;
+                                case "S" -> dy =  speed;
+                                case "W" -> dx = -speed;
+                                case "E" -> dx =  speed;
+                            }
+                            double newBotX = posX + dx;
+                            double newBotY = posY + dy;
+                            if (!checkEntityCollision(newBotX, newBotY, posX, posY)) {
+                                bot.setPosX((int)newBotX);
+                                bot.setPosY((int)newBotY);
+                            }
+                            // --- FIN DU CODE DE DEPLACEMENT ---
                             continue;
                         }
                     }
