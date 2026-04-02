@@ -7,6 +7,10 @@ import java.util.List;
 
 import iut.messages.Message;
 
+/**
+ * Gère la connexion TCP client vers le serveur et la diffusion des messages
+ * vers les observateurs de l'interface.
+ */
 public class NetworkManager {
 
     private static NetworkManager instance;
@@ -16,14 +20,23 @@ public class NetworkManager {
     private List<NetworkObserver> observers = new ArrayList<>();
     private NetworkManager() {}
 
+    /**
+     * Abonne un observateur aux messages entrants.
+     */
     public void addObserver(NetworkObserver observer) {
         observers.add(observer);
     }
 
+    /**
+     * Retire un observateur de la liste d'abonnement.
+     */
     public void removeObserver(NetworkObserver observer) {
         observers.remove(observer);
     }
 
+    /**
+     * Notifie tous les observateurs d'un message reçu.
+     */
     private void notifyObservers(Message msg) {
         for (NetworkObserver observer : observers) {
             observer.onMessageReceived(msg);
@@ -32,6 +45,9 @@ public class NetworkManager {
 
 
 
+    /**
+     * Retourne l'instance unique du gestionnaire réseau.
+     */
     public static NetworkManager getInstance() {
         if (instance == null) {
             instance = new NetworkManager();
@@ -39,6 +55,12 @@ public class NetworkManager {
         return instance;
     }
 
+    /**
+     * Ouvre une connexion TCP vers le serveur puis démarre l'écoute asynchrone.
+     *
+     * @param ip adresse du serveur
+     * @param port port d'écoute du serveur
+     */
     public void connect(String ip, int port) {
         try {
             socket = new Socket(ip, port);
@@ -53,6 +75,9 @@ public class NetworkManager {
         }
     }
 
+    /**
+     * Boucle de réception réseau exécutée dans un thread dédié.
+     */
     private void listen() {
         try {
             Object received;
@@ -68,6 +93,11 @@ public class NetworkManager {
         }
     }
 
+    /**
+     * Envoie un message au serveur si la connexion est active.
+     *
+     * @param msg message à transmettre
+     */
     public void send(Message msg) {
         if (out == null) {
             System.out.println("Impossible d'envoyer le message : pas connecté au serveur");

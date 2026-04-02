@@ -136,11 +136,11 @@ public class WaitingRoomController implements NetworkObserver {
                 case LOBBY_UPDATE:
                     LobbyUpdateMessage update = (LobbyUpdateMessage) message;
 
-                    // 1. On met à jour la liste visuelle (les noms)
+                    // Met à jour la liste des joueurs affichés.
                     listeJoueurs.getItems().clear();
                     listeJoueurs.getItems().addAll(update.getPlayerIds());
 
-                    // 2. 🚨 LA CORRECTION : On met à jour le compteur de joueurs !
+                    // Met à jour le compteur courant/max pour garder l'UI cohérente.
                     int nbActuel = update.getPlayerIds().size();
                     int nbMax = update.getMaxPlayers();
 

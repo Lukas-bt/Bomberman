@@ -41,22 +41,22 @@ public class EndGameController {
     @FXML
     private void retourMenu() {
         try {
-            // 🚨 1. L'ÉTAPE CRUCIALE : Dire au serveur qu'on quitte la partie
+            // Informe le serveur que le joueur quitte la partie.
             String pseudo = iut.clientside.model.PlayerConfig.getInstance().getPseudo();
             iut.clientside.network.NetworkManager.getInstance().send(new iut.messages.PlayerLeaveMessage(pseudo));
 
-            // 2. On arrête la vidéo de fond
+            // Libère la vidéo de fond avant de changer d'écran.
             if (mediaPlayer != null) {
                 mediaPlayer.stop();
             }
 
-            // 3. On retourne sur l'écran des salons (LobbyView)
+            // Retour vers l'écran des salons.
             Stage stage = (Stage) racinePane.getScene().getWindow();
             javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/iut/clientside/lobbyView.fxml"));
             javafx.scene.Scene scene = new javafx.scene.Scene(loader.load());
             stage.setScene(scene);
 
-            // 4. On remet le plein écran si besoin
+            // Réapplique la préférence plein écran utilisateur.
             javafx.application.Platform.runLater(() -> stage.setFullScreen(iut.clientside.model.PlayerConfig.getInstance().isFullscreen()));
 
         } catch (Exception e) {

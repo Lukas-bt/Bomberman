@@ -7,7 +7,6 @@ import iut.messages.GameEndMessage;
 import iut.messages.PowerUpCollectedMessage;
 import iut.messages.PowerUpSpawnedMessage;
 import iut.clientside.network.NetworkManager;
-import iut.clientside.network.NetworkObserver;
 import iut.messages.BombExplodedMessage;
 import iut.messages.BombPlacedMessage;
 import iut.messages.Message;
@@ -30,7 +29,14 @@ import java.io.IOException;
 
 import java.util.List;
 
-public class JeuOnlineController extends JeuController implements NetworkObserver {
+/**
+ * Contrôleur de la vue de jeu en multijoueur.
+ *
+ * <p>Cette classe étend le comportement local de {@link JeuController} en
+ * y ajoutant la synchronisation réseau : déplacements des autres joueurs,
+ * bombes distantes, power-ups et fin de partie.</p>
+ */
+public class JeuOnlineController extends JeuController {
 
     private final Map<String, ImageView> otherPlayerViews = new HashMap<>();
     private final Map<String, AnimationJoueur> otherPlayerAnimations = new HashMap<>();
@@ -40,12 +46,16 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     private boolean spectating = false;
     private boolean returningToMenu = false;
 
+    /**
+     * Initialise la vue online et force une courte resynchronisation de la position
+     * locale juste après le spawn.
+     */
     @Override
     public void initialize() {
-        // 1. On initialise le parent (qui gère le chat et les touches clavier)
+        // Initialise la base (map, joueur local, chat, timers).
         super.initialize();
 
-        // 2. On synchronise la position du joueur au début
+        // Envoie plusieurs positions au démarrage pour éviter un décalage visuel.
         Timeline syncSpawnTimeline = new Timeline(
                 new KeyFrame(Duration.millis(0), e -> envoyerPositionCourante()),
                 new KeyFrame(Duration.millis(300), e -> envoyerPositionCourante()),
@@ -54,8 +64,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         syncSpawnTimeline.setCycleCount(1);
         syncSpawnTimeline.play();
 
-        // 3. 🚨 CORRECTION : On force le focus sur le plateau avec getPlateauGrid()
-        // pour pouvoir poser des bombes directement !
+        // Le plateau garde le focus clavier pour les déplacements et la pose de bombe.
         Platform.runLater(() -> {
             if (getPlateauGrid() != null) {
                 getPlateauGrid().requestFocus();
@@ -83,9 +92,11 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         if (spectating) {
             return;
         }
+        // Le joueur local ne contrôle plus son perso mais peut suivre la partie.
         spectating = true;
 
         if (btnRetourMenus != null) {
+            // Rend le bouton retour visible uniquement après l'élimination.
             btnRetourMenus.setVisible(true);
             btnRetourMenus.setManaged(true);
             btnRetourMenus.toFront();
@@ -97,6 +108,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         if (returningToMenu) {
             return;
         }
+        // Évite les doubles clics qui enverraient plusieurs messages de sortie.
         returningToMenu = true;
 
         String pseudo = PlayerConfig.getInstance().getPseudo();
@@ -106,6 +118,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     private void changerDeScene(String fxmlPath) {
         try {
+            // Important: on retire l'observateur avant de quitter la vue online.
             NetworkManager.getInstance().removeObserver(this);
             Stage stage = (Stage) getPlateauGrid().getScene().getWindow();
             double targetWidth = Math.max(stage.getWidth(), 1280);
@@ -146,6 +159,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     @Override
     protected void onPlayerMove(String playerId, int pixelX, int pixelY, Direction direction) {
         if (spectating) {
+            // En mode spectateur, on n'envoie plus de commandes de déplacement.
             return;
         }
 
@@ -160,12 +174,18 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     }
 
 
+    /**
+     * Point d'entrée de tous les messages réseau reçus côté client online.
+     *
+     * <p>Le parent traite d'abord les éléments communs (notamment le chat),
+     * puis ce contrôleur applique la logique spécifique au multijoueur.</p>
+     */
     @Override
     public void onMessageReceived(Message message) {
-        // 1. 🚨 CORRECTION : On envoie d'abord le message au parent pour le CHAT
+        // Le parent traite les événements communs (chat, comportements de base).
         super.onMessageReceived(message);
 
-        // 2. On gère le reste des événements en ligne (déplacements, bombes...)
+        // La vue online gère ensuite les événements réseau spécifiques.
         Platform.runLater(() -> {
             switch (message.getType()) {
                 case MOVE -> handleRemoteMove((MoveMessage) message);
@@ -181,6 +201,18 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
                         removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
                         handleRemoteDeaths(bombMsg.getDeadPlayerIds());
+                    }
+                }
+
+                case POWERUP_SPAWNED -> {
+                    if (message instanceof PowerUpSpawnedMessage spawnedMsg) {
+                        handlePowerUpSpawned(spawnedMsg);
+                    }
+                }
+
+                case POWERUP_COLLECTED -> {
+                    if (message instanceof PowerUpCollectedMessage collectedMsg) {
+                        handlePowerUpCollected(collectedMsg);
                     }
                 }
 
@@ -202,10 +234,14 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         });
     }
 
+    /**
+     * Met à jour (ou crée) le rendu d'un joueur distant après un message de déplacement.
+     */
     private void handleRemoteMove(MoveMessage msg) {
         String myId = PlayerConfig.getInstance().getPseudo();
 
         if (msg.getPlayerId().equals(myId)) {
+            // Les mouvements locaux sont déjà rendus par le contrôleur de base.
             return;
         }
 
@@ -214,6 +250,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         Label remoteLabel = otherPlayerLabels.get(msg.getPlayerId());
 
         if (remoteView == null) {
+            // Première apparition du joueur distant: crée sprite, animation et pseudo.
             remoteView = new ImageView();
             remoteView.setManaged(false);
             remoteView.setFitWidth(getTileSize());
@@ -244,6 +281,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     }
 
     private void removeRemotePlayer(String playerId) {
+        // Nettoie complètement les vues JavaFX liées à un joueur sortant.
         ImageView view = otherPlayerViews.remove(playerId);
         Label label = otherPlayerLabels.remove(playerId);
         otherPlayerAnimations.remove(playerId);
@@ -266,14 +304,19 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         return x + ":" + y;
     }
 
+    /**
+     * Affiche une bombe posée par un joueur distant.
+     */
     private void handleRemoteBombPlaced(BombPlacedMessage msg) {
         if (spectating && msg.getPlayerId().equals(PlayerConfig.getInstance().getPseudo())) {
+            // Le joueur local éliminé n'a pas besoin de réafficher sa propre bombe.
             return;
         }
 
         String key = bombKey(msg.getX(), msg.getY());
 
         if (activeBombViews.containsKey(key)) {
+            // Ignore les doublons réseau éventuels.
             return;
         }
 
@@ -295,6 +338,9 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         activeBombViews.put(key, bombView);
     }
 
+    /**
+     * Supprime la vue d'une bombe distante après explosion.
+     */
     private void removeBombView(int x, int y) {
         String key = bombKey(x, y);
         ImageView bombView = activeBombViews.remove(key);
@@ -303,6 +349,10 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
             getPlateauGrid().getChildren().remove(bombView);
         }
     }
+
+    /**
+     * Joue l'animation de mort des joueurs distants impactés par une explosion.
+     */
     private void handleRemoteDeaths(List<String> deadPlayerIds) {
         String myId = PlayerConfig.getInstance().getPseudo();
 
@@ -321,6 +371,9 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         }
     }
 
+    /**
+     * Bascule vers l'écran de fin en fonction du gagnant annoncé par le serveur.
+     */
     private void handleGameEnd(GameEndMessage msg) {
         String myId = PlayerConfig.getInstance().getPseudo();
 

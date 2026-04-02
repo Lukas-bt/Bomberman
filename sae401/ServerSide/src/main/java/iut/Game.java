@@ -215,10 +215,16 @@ public class Game {
         this.onBombExploded = callback;
     }
 
+    /**
+     * Enregistre le callback invoqué lorsqu'un power-up devient visible sur la carte.
+     */
     public void setOnPowerUpSpawned(Consumer<PowerUpSpawnedMessage> callback) {
         this.onPowerUpSpawned = callback;
     }
 
+    /**
+     * Enregistre le callback invoqué lorsqu'un joueur ramasse un power-up.
+     */
     public void setOnPowerUpCollected(Consumer<PowerUpCollectedMessage> callback) {
         this.onPowerUpCollected = callback;
     }
@@ -321,6 +327,9 @@ public class Game {
         }
     }
 
+    /**
+     * Décide si un mur cassable détruit libère un power-up caché.
+     */
     private void maybeHidePowerUpBehindWall(Cell cell) {
         if (Math.random() > POWER_UP_DROP_CHANCE) {
             cell.clearPowerUp();
@@ -330,6 +339,9 @@ public class Game {
         cell.setPowerUpType(PowerUpType.randomType());
     }
 
+    /**
+     * Gère la collecte d'un power-up par un joueur et diffuse l'événement réseau.
+     */
     private void collectPowerUpIfPresent(Player player) {
         double playerCenterX = player.getPosX() + Cell.length / 2.0;
         double playerCenterY = player.getPosY() + Cell.width / 2.0;
@@ -360,6 +372,9 @@ public class Game {
         }
     }
 
+    /**
+     * Convertit une cellule de la map vers sa position grille.
+     */
     private GridPosition toGridPosition(Cell cell) {
         for (int y = 0; y < map.getMap().size(); y++) {
             ArrayList<Cell> row = map.getMap().get(y);
@@ -372,6 +387,9 @@ public class Game {
         return new GridPosition(-1, -1);
     }
 
+    /**
+     * Ajoute une position uniquement si elle n'est pas déjà présente dans la liste.
+     */
     private void addUniqueGridPosition(ArrayList<GridPosition> positions, GridPosition position) {
         for (GridPosition existing : positions) {
             if (existing.getX() == position.getX() && existing.getY() == position.getY()) {
@@ -381,6 +399,9 @@ public class Game {
         positions.add(position);
     }
 
+    /**
+     * Vérifie si la cellule d'un joueur appartient à la zone de feu active.
+     */
     private boolean containsCell(Cell playerCell, ArrayList<GridPosition> fireCells) {
         GridPosition playerPosition = toGridPosition(playerCell);
         for (GridPosition fireCell : fireCells) {

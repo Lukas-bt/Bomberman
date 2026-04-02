@@ -48,6 +48,13 @@ import java.util.List;
 import java.util.Set;
 
 
+/**
+ * Contrôleur de base pour les vues de jeu (solo et online).
+ *
+ * <p>Il centralise la génération de map, le déplacement, les bombes,
+ * les collisions, l'UI HUD et la gestion visuelle des power-ups. Les classes
+ * filles branchent ensuite la logique réseau ou locale via les hooks protégés.</p>
+ */
 public abstract class JeuController implements iut.clientside.network.NetworkObserver {
     private enum EndGameCause {
         TIME_UP,
@@ -147,7 +154,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         startMovementTimer();
         demarrerChrono();
 
-        // 🚨 LES LIGNES MANQUANTES POUR LE CHAT SONT ICI :
+        // Abonnement réseau : nécessaire pour recevoir chat et événements de partie.
         iut.clientside.network.NetworkManager.getInstance().addObserver(this);
 
         if (chatInputField != null) {
@@ -296,6 +303,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         playerY = spawnCellY * TAILLE_TUILE;
     }
 
+    /**
+     * Crée le label affiché au-dessus d'un personnage.
+     */
     protected Label createPlayerNameLabel(String pseudo) {
         Label label = new Label(pseudo);
         label.setMouseTransparent(true);
@@ -311,11 +321,17 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         return label;
     }
 
+    /**
+     * Place visuellement un sprite joueur à des coordonnées pixel.
+     */
     protected void placerSprite(ImageView view, double x, double y) {
         view.relocate(x, y);
         view.toFront();
     }
 
+    /**
+     * Positionne le pseudo au-dessus du sprite correspondant.
+     */
     protected void placerPseudo(Label label, double x, double y) {
         label.applyCss();
         label.autosize();
@@ -375,7 +391,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     }
 
     void finDePartie(EndGameCause cause) {
-        // 🚨 ON SE DÉSABONNE DU RÉSEAU ICI (pour le chat et les events)
+        // Évite les messages résiduels après changement de scène.
         iut.clientside.network.NetworkManager.getInstance().removeObserver(this);
 
         if (endScreenDisplayed) {
@@ -599,10 +615,17 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         applyLocalPowerUp(type);
     }
 
+    /**
+     * Affiche un power-up apparu sur la map (principalement en online).
+     */
     protected void handlePowerUpSpawned(PowerUpSpawnedMessage msg) {
         showPowerUp(msg.getX(), msg.getY(), msg.getPowerUpType());
     }
 
+    /**
+     * Applique la collecte d'un power-up : suppression visuelle puis mise à jour
+     * des stats locales si le ramassage concerne le joueur courant.
+     */
     protected void handlePowerUpCollected(PowerUpCollectedMessage msg) {
         removePowerUp(msg.getX(), msg.getY());
 
@@ -618,6 +641,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         refreshPowerUpHud();
     }
 
+    /**
+     * Applique immédiatement un bonus en mode local (hors autorité serveur).
+     */
     private void applyLocalPowerUp(PowerUpType type) {
         switch (type) {
             case SPEED -> playerSpeedStat = Math.min(playerSpeedStat + 2, 20);
@@ -628,6 +654,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         refreshPowerUpHud();
     }
 
+    /**
+     * Met à jour l'affichage des statistiques de power-ups dans la barre HUD.
+     */
     private void refreshPowerUpHud() {
         if (labelScore == null) {
             return;
@@ -636,6 +665,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         labelScore.setText(String.format("💣 %d   🔥 %d   ⚡ %d   ⏱ %.2fs", playerBombCountMax, playerBombRadius, playerSpeedStat, playerBombTimer));
     }
 
+    /**
+     * Affiche l'icône d'un power-up sur une case donnée.
+     */
     private void showPowerUp(int x, int y, PowerUpType type) {
         String key = toBombKey(x, y);
         removePowerUp(x, y);
@@ -663,6 +695,9 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         activePowerUpViews.put(key, powerUpView);
     }
 
+    /**
+     * Retire l'icône de power-up présente sur la case donnée.
+     */
     private void removePowerUp(int x, int y) {
         Node node = activePowerUpViews.remove(toBombKey(x, y));
         if (node != null) {
@@ -812,14 +847,13 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
     }
 
     public void initKeyboard(Scene scene) {
-        // 🚨 LE FILTRE ANTI-VOL DE TOUCHE ESPACE
-        // Ce filtre attrape la touche Espace AVANT tout le reste
+        // Gère Espace en priorité pour éviter qu'il parte dans le champ de chat.
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == javafx.scene.input.KeyCode.SPACE) {
-                // Si on n'est PAS en train de taper du texte dans la barre de chat
+                // On pose une bombe seulement si le chat n'est pas actif.
                 if (chatInputField == null || !chatInputField.isFocused()) {
-                    poserBombeGraphique(); // On pose la bombe
-                    event.consume(); // 🛑 On détruit l'événement pour que le chat ne l'utilise pas !
+                    poserBombeGraphique();
+                    event.consume();
                 }
             }
         });
@@ -827,7 +861,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
         scene.setOnKeyPressed(event -> {
             if (tempsRestant <= 0 || deathSequenceRunning || endScreenDisplayed) return;
 
-            // Focus le chat automatiquement avec la touche 'T'
+            // T donne rapidement le focus au chat pendant la partie.
             if (event.getCode() == javafx.scene.input.KeyCode.T) {
                 if (chatInputField != null && !chatInputField.isFocused()) {
                     chatInputField.requestFocus();
@@ -836,7 +870,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
                 }
             }
 
-            // Bloquer les mouvements du joueur si on est en train d'écrire
+            // Quand on tape dans le chat, on ignore les commandes de déplacement.
             if (isTyping) return;
 
             double moveStep = getCurrentMovementStep();
@@ -862,7 +896,7 @@ public abstract class JeuController implements iut.clientside.network.NetworkObs
                     currentDirection = "E";
                     animationPerso.changerEtat("E");
                 }
-                // (J'ai retiré le case SPACE d'ici, car il est géré en priorité par le filtre au-dessus !)
+                // Espace est volontairement traité dans le filtre ci-dessus.
                 default -> {}
             }
         });
