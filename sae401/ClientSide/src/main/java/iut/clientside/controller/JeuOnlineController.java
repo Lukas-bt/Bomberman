@@ -170,6 +170,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
                 case BOMB_EXPLODED -> {
                     if (message instanceof BombExplodedMessage bombMsg) {
+                        SoundEffectManager.playBombExplosion();
                         removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
                         handleRemoteDeaths(bombMsg.getDeadPlayerIds());
@@ -280,6 +281,8 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         if (activeBombViews.containsKey(key)) {
             return;
         }
+        
+        SoundEffectManager.playBombPlaced();
 
         ImageView bombView = new ImageView();
         bombView.setFitWidth(getTileSize());
@@ -322,6 +325,34 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
                     // On laisse le corps affiché, on ne supprime pas le joueur ici
                 });
             }
+        }
+    }
+
+    @Override
+    protected void lancerSequenceVictoire() {
+        if (movementTimer != null) {
+            movementTimer.stop();
+        }
+        if (chrono != null) {
+            chrono.stop();
+        }
+
+        try {
+            javafx.stage.Stage stage = (javafx.stage.Stage) getPlateauGrid().getScene().getWindow();
+            double targetWidth = Math.max(stage.getWidth(), 1280);
+            double targetHeight = Math.max(stage.getHeight(), 720);
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/iut/clientside/endGameView.fxml"));
+            javafx.scene.Parent root = loader.load();
+            iut.clientside.controller.EndGameController controller = loader.getController();
+            if (controller != null) {
+                // On peut modifier le message pour refléter la victoire en multijoueur
+                controller.setEndGameMessage("Vous avez gagné !");
+            }
+            javafx.scene.Scene scene = new javafx.scene.Scene(root, targetWidth, targetHeight);
+            stage.setScene(scene);
+            stage.show();
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
         }
     }
 
