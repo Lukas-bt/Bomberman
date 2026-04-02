@@ -227,6 +227,14 @@ public class Player {
         return id;
     }
 
+    public int getBombRadius() {
+        return bombRadius;
+    }
+
+    public void setBombRadius(int bombRadius) {
+        this.bombRadius = bombRadius;
+    }
+
     public BotDifficulty getBotDifficulty() {
         return botDifficulty;
     }

@@ -66,9 +66,16 @@ public class AggressiveStrategy implements Strategy {
             currentPath = directPath;
             pathIndex = 1;
             if (BotGridUtils.manhattan(me, enemyCell) == BOMB_ATTACK_DISTANCE && player.getStockBombe() > 0) {
-                player.setWantsToPutBomb(true);
-                Set<String> postBombDanger = BotGridUtils.computePredictedBombDanger(map, me, 1);
-                replanToSafeCell(me, map, postBombDanger);
+                // Ne poser la bombe QUE si une échappatoire est garantie
+                Set<String> postBombDanger = BotGridUtils.computePredictedBombDanger(map, me, player.getBombRadius());
+                ArrayList<int[]> escPath = buildEscapePath(me, map, postBombDanger);
+                if (escPath != null) {
+                    player.setWantsToPutBomb(true);
+                    currentPath = escPath;
+                    pathIndex = 1;
+                    targetCell = escPath.get(escPath.size() - 1);
+                }
+                // Sinon on n'expllose pas : on continue à avancer vers l'ennemi
             }
             return;
         }
@@ -83,9 +90,14 @@ public class AggressiveStrategy implements Strategy {
 
         if (BotGridUtils.manhattan(me, wall) == 1) {
             if (player.getStockBombe() > 0) {
-                player.setWantsToPutBomb(true);
-                Set<String> postBombDanger = BotGridUtils.computePredictedBombDanger(map, me, 1);
-                replanToSafeCell(me, map, postBombDanger);
+                Set<String> postBombDanger = BotGridUtils.computePredictedBombDanger(map, me, player.getBombRadius());
+                ArrayList<int[]> escPath = buildEscapePath(me, map, postBombDanger);
+                if (escPath != null) {
+                    player.setWantsToPutBomb(true);
+                    currentPath = escPath;
+                    pathIndex = 1;
+                    targetCell = escPath.get(escPath.size() - 1);
+                }
             }
             return;
         }
@@ -106,29 +118,37 @@ public class AggressiveStrategy implements Strategy {
 
     private void replanEscape(Player player, Game game, int[] me, Set<String> danger) {
         ArrayList<ArrayList<Cell>> map = game.getMap().getMap();
-        int[] safe = findClosestSafeCell(map, me, danger);
-        if (safe == null) {
-            return;
-        }
-        ArrayList<int[]> escapePath = BotGridUtils.bfsPath(map, me, safe, danger);
-        if (escapePath != null) {
-            currentPath = escapePath;
+        ArrayList<int[]> path = buildEscapePath(me, map, danger);
+        if (path != null) {
+            currentPath = path;
             pathIndex = 1;
-            targetCell = safe;
+            targetCell = path.get(path.size() - 1);
         }
     }
 
     private void replanToSafeCell(int[] me, ArrayList<ArrayList<Cell>> map, Set<String> dangerAfterBomb) {
-        int[] safe = findClosestSafeCell(map, me, dangerAfterBomb);
-        if (safe == null) {
-            return;
-        }
-        ArrayList<int[]> path = BotGridUtils.bfsPath(map, me, safe, dangerAfterBomb);
+        ArrayList<int[]> path = buildEscapePath(me, map, dangerAfterBomb);
         if (path != null) {
             currentPath = path;
             pathIndex = 1;
-            targetCell = safe;
+            targetCell = path.get(path.size() - 1);
         }
+    }
+
+    /**
+     * Construit un chemin de fuite vers la cellule sûre la plus proche.
+     * 1er essai : BFS en évitant les cellules de danger (chemin sans risque).
+     * 2e essai  : BFS sans contrainte (passage en urgence à travers le blast si nécessaire).
+     * Retourne null si le bot est complètement cerné.
+     */
+    private ArrayList<int[]> buildEscapePath(int[] me, ArrayList<ArrayList<Cell>> map, Set<String> danger) {
+        int[] safe = findClosestSafeCell(map, me, danger);
+        if (safe == null) return null;
+        // Tentative sans risque
+        ArrayList<int[]> path = BotGridUtils.bfsPath(map, me, safe, danger);
+        if (path != null) return path;
+        // Couloir piégé : passer à travers le blast vaut mieux que rester sur place
+        return BotGridUtils.bfsPath(map, me, safe, null);
     }
 
     private int[] findClosestSafeCell(ArrayList<ArrayList<Cell>> map, int[] from, Set<String> danger) {

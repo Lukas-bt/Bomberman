@@ -99,17 +99,22 @@ public class SafeStrategy implements Strategy {
 
         int[] adjacentWall = findAdjacentBreakableWall(map, me);
         if (adjacentWall != null && player.getStockBombe() > 0) {
-            player.setWantsToPutBomb(true);
-            waitingPostBombRetreat = true;
-            int[] retreat = findSafeRetreatCell(map, me, danger, RETREAT_AFTER_BOMB_TILES);
+            Set<String> postDanger = BotGridUtils.computePredictedBombDanger(map, me, player.getBombRadius());
+            int[] retreat = findSafeRetreatCell(map, me, postDanger, RETREAT_AFTER_BOMB_TILES);
+            if (retreat == null) retreat = findClosestSafeCell(map, me, postDanger);
             if (retreat != null) {
-                ArrayList<int[]> retreatPath = BotGridUtils.bfsPath(map, me, retreat, danger);
+                // Essai chemin sans danger, sinon passage forcé
+                ArrayList<int[]> retreatPath = BotGridUtils.bfsPath(map, me, retreat, postDanger);
+                if (retreatPath == null) retreatPath = BotGridUtils.bfsPath(map, me, retreat, null);
                 if (retreatPath != null) {
+                    player.setWantsToPutBomb(true);
+                    waitingPostBombRetreat = true;
                     currentPath = retreatPath;
                     pathIndex = 1;
                     return;
                 }
             }
+            // Pas d'échappatoire garantie → ne pas poser la bombe
         }
 
         int[] wall = findNearestBreakableWall(map, me);
@@ -131,10 +136,9 @@ public class SafeStrategy implements Strategy {
 
     private void replanEscape(int[] me, ArrayList<ArrayList<Cell>> map, Set<String> danger) {
         int[] safe = findClosestSafeCell(map, me, danger);
-        if (safe == null) {
-            return;
-        }
+        if (safe == null) return;
         ArrayList<int[]> path = BotGridUtils.bfsPath(map, me, safe, danger);
+        if (path == null) path = BotGridUtils.bfsPath(map, me, safe, null); // couloir piégé
         if (path != null) {
             currentPath = path;
             pathIndex = 1;

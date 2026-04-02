@@ -46,8 +46,10 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 public abstract class JeuController {
@@ -99,6 +101,11 @@ public abstract class JeuController {
 
     @FXML
     public void initialize() {
+        // Initialiser la taille des cellules pour que l'IA (BotGridUtils, getCoordonatesByPixel)
+        // utilise la même taille de tuile que l'affichage visuel
+        Cell.length = TAILLE_TUILE;
+        Cell.width  = TAILLE_TUILE;
+
         SoloGameConfig soloConfig = SoloGameConfig.getInstance();
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
         tempsRestant = soloConfig.getDurationMinutes() * 60;
@@ -558,7 +565,7 @@ public abstract class JeuController {
         }
         
         checkPlayerCollision(fireCells);
-        checkBotCollision(fireCells);
+        // Note : checkPlayerCollision gère déjà les bots (santé + mort), ne pas rappeler checkBotCollision
         
         Timeline clearExplosionTimeline = new Timeline(new KeyFrame(Duration.seconds(0.5), e -> {
             for (ImageView explosionView : explosionViews) {
@@ -568,29 +575,6 @@ public abstract class JeuController {
         clearExplosionTimeline.play();
     }
     
-    /**
-     * Vérifie si des bots sont touchés par l'explosion
-     */
-    private void checkBotCollision(List<GridPosition> fireCells) {
-        if (bots == null) return;
-        
-        for (int i = 0; i < bots.size(); i++) {
-            Player bot = bots.get(i);
-            if (bot.getState() == PlayerState.DEAD) continue;
-            
-            int botCellX = bot.getPosX() / TAILLE_TUILE;
-            int botCellY = bot.getPosY() / TAILLE_TUILE;
-            
-            for (GridPosition fire : fireCells) {
-                if (fire.getX() == botCellX && fire.getY() == botCellY) {
-                    bot.setState(PlayerState.DEAD);
-                    deadBotIndices.add(i);
-                    System.out.println("Bot " + i + " touché par explosion !");
-                    break;
-                }
-            }
-        }
-    }
 
     private void exploserBombe(int bombX, int bombY, ImageView bombeView) {
         plateauGrid.getChildren().remove(bombeView);
@@ -879,141 +863,146 @@ public abstract class JeuController {
     }
 
     /**
-     * Met à jour les positions et actions des bots
+     * Système de mouvement tile-based pour les bots.
+     *
+     * Principe : le bot se déplace case par case. Il ne décide de sa prochaine
+     * direction QUE lorsqu'il est exactement aligné sur une case (posX % TAILLE_TUILE == 0
+     * ET posY % TAILLE_TUILE == 0). Entre deux cases, il continue dans sa direction
+     * courante sans aucune vérification supplémentaire, ce qui est garanti correct
+     * puisque la destination a été validée à l'étape précédente.
+     *
+     * Cette approche élimine totalement le passage à travers les murs.
      */
     private void updateBots() {
-        if (bots == null || bots.isEmpty() || gameEngine == null || botAnimations == null) {
-            return;
-        }
+        if (bots == null || bots.isEmpty() || gameEngine == null || botAnimations == null) return;
 
-        // Exécuter la stratégie de chaque bot - THROTTLED (~5 fois/s = 1 exécution tous les 12 frames à 60 FPS)
         for (int i = 0; i < bots.size(); i++) {
             Player bot = bots.get(i);
-            if (bot.getStrategy() != null && bot.getState() != PlayerState.DEAD) {
+            if (bot.getState() == PlayerState.DEAD) continue;
+
+            int posX = bot.getPosX();
+            int posY = bot.getPosY();
+            int speed = getBotSpeed(bot);
+
+            // ── Aligné sur une case → décider la prochaine direction ──────────
+            boolean onGrid = (posX % TAILLE_TUILE == 0) && (posY % TAILLE_TUILE == 0);
+            if (onGrid) {
+
+                // 1) Exécuter la stratégie (met à jour bot.getDirection())
                 try {
-                    // Exécuter la stratégie du bot ~5 fois par seconde (tous les 12 frames à 60 FPS)
-                    if (i < botStrategyCounters.size()) {
-                        int counter = botStrategyCounters.get(i);
-                        if (counter % 12 == 0) {
-                            // Exécuter la stratégie du bot (décide mouvement et bombes)
-                            bot.getStrategy().execute(bot, gameEngine);
-                        }
-                        // Placer la bombe si le bot en veut une (check à chaque frame)
-                        if (bot.isWantsToPutBomb()) {
-                            Bomb bomb = bot.putBomb();
-                            if (bomb != null) {
-                                // Ajouter la bombe au moteur de jeu
-                                gameEngine.getBombs().add(bomb);
-                                activeBombOwners.put(bomb, bot);
-                                // Afficher visuellement la bombe
-                                afficherBombeBot(bomb);
-                            }
-                            // Réinitialiser le flag
-                            bot.setWantsToPutBomb(false);
-                        }
-                        // Incrémenter le compteur
-                        botStrategyCounters.set(i, counter + 1);
+                    if (bot.getStrategy() != null) {
+                        bot.getStrategy().execute(bot, gameEngine);
                     }
-                    
-                    // Appliquer un mouvement progressif (comme le joueur) en fonction de la direction
-                    String direction = bot.getDirection();
-                    double botVelX = 0;
-                    double botVelY = 0;
-                    
-                    if ("N".equals(direction)) {
-                        botVelY = -2;
-                    } else if ("S".equals(direction)) {
-                        botVelY = 2;
-                    } else if ("W".equals(direction)) {
-                        botVelX = -2;
-                    } else if ("E".equals(direction)) {
-                        botVelX = 2;
+                } catch (Exception ignored) {}
+
+                // 2) Poser une bombe si demandé
+                if (bot.isWantsToPutBomb()) {
+                    Bomb bomb = bot.putBomb();
+                    if (bomb != null) {
+                        gameEngine.getBombs().add(bomb);
+                        activeBombOwners.put(bomb, bot);
+                        afficherBombeBot(bomb);
                     }
-                    
-                    // Calculer la nouvelle position
-                    double newBotX = bot.getPosX() + botVelX;
-                    double newBotY = bot.getPosY() + botVelY;
-                    
-                    // Vérifier les limites de la map
-                    ArrayList<ArrayList<Cell>> mapData = gameMap.getMap();
-                    int mapHeight = mapData.size();
-                    int mapWidth = mapData.isEmpty() ? 0 : mapData.get(0).size();
-                    
-                    if (newBotX >= 0 && newBotX < mapWidth * TAILLE_TUILE &&
-                        newBotY >= 0 && newBotY < mapHeight * TAILLE_TUILE) {
-                        
-                        // Vérifier les collisions avec les murs (marges similaires au joueur)
-                        double marginX = 10;
-                        double marginYTop = 15;
-                        double marginYBot = 5;
-                        
-                        int leftCell = (int) ((newBotX + marginX) / TAILLE_TUILE);
-                        int rightCell = (int) ((newBotX + TAILLE_TUILE - marginX - 1) / TAILLE_TUILE);
-                        int topCell = (int) ((newBotY + marginYTop) / TAILLE_TUILE);
-                        int bottomCell = (int) ((newBotY + TAILLE_TUILE - marginYBot - 1) / TAILLE_TUILE);
-                        
-                        // Vérifier que les cellules ne sont pas des murs
-                        boolean canMove = true;
-                        if (leftCell >= 0 && leftCell < mapWidth && topCell >= 0 && topCell < mapHeight &&
-                            mapData.get(topCell).get(leftCell).getContent() != Content.EMPTY) {
-                            canMove = false;
-                        }
-                        if (canMove && rightCell >= 0 && rightCell < mapWidth && topCell >= 0 && topCell < mapHeight &&
-                            mapData.get(topCell).get(rightCell).getContent() != Content.EMPTY) {
-                            canMove = false;
-                        }
-                        if (canMove && leftCell >= 0 && leftCell < mapWidth && bottomCell >= 0 && bottomCell < mapHeight &&
-                            mapData.get(bottomCell).get(leftCell).getContent() != Content.EMPTY) {
-                            canMove = false;
-                        }
-                        if (canMove && rightCell >= 0 && rightCell < mapWidth && bottomCell >= 0 && bottomCell < mapHeight &&
-                            mapData.get(bottomCell).get(rightCell).getContent() != Content.EMPTY) {
-                            canMove = false;
-                        }
-                        
-                        if (canMove) {
-                            bot.setPosX((int)newBotX);
-                            bot.setPosY((int)newBotY);
+                    bot.setWantsToPutBomb(false);
+                }
+
+                // 3) Valider la direction : la case cible doit être libre (pas mur ni bombe)
+                int cellX = posX / TAILLE_TUILE;
+                int cellY = posY / TAILLE_TUILE;
+                String chosenDir = bot.getDirection();
+
+                if (!isDirectionWalkable(chosenDir, cellX, cellY)) {
+                    // La stratégie a donné une direction bloquée → chercher une alternative aléatoire
+                    List<String> candidates = new ArrayList<>(List.of("N", "S", "E", "W"));
+                    Collections.shuffle(candidates, new Random());
+                    String alt = null;
+                    for (String d : candidates) {
+                        if (isDirectionWalkable(d, cellX, cellY)) {
+                            alt = d;
+                            break;
                         }
                     }
-                } catch (Exception e) {
-                    // Ignorer silencieusement les erreurs de mouvement
-                    // (p.ex: coordonnées hors limites, collision avec mur)
+                    if (alt == null) continue; // complètement cerné → reste sur place
+                    bot.setDirection(alt);
                 }
             }
+
+            // ── Appliquer le déplacement dans la direction courante ────────────
+            int dx = 0, dy = 0;
+            switch (bot.getDirection()) {
+                case "N" -> dy = -speed;
+                case "S" -> dy =  speed;
+                case "W" -> dx = -speed;
+                case "E" -> dx =  speed;
+                default  -> { continue; }   // aucune direction valide
+            }
+
+            bot.setPosX(posX + dx);
+            bot.setPosY(posY + dy);
         }
 
-        // Mettre à jour les vues des bots
+        // ── Mettre à jour les vues ─────────────────────────────────────────────
         for (int i = 0; i < bots.size() && i < botViews.size() && i < botAnimations.size(); i++) {
-            Player bot = bots.get(i);
+            Player bot        = bots.get(i);
             ImageView botView = botViews.get(i);
             AnimationJoueur botAnim = botAnimations.get(i);
-            
-            // Vérifier si le bot est mort
+
             if (bot.getState() == PlayerState.DEAD) {
-                // Bot mort, ne rien faire (sera supprimé du plateau après l'animation)
-                if (!deadBotIndices.contains(i)) {
-                    lancerAnimationMortBot(i);
-                }
+                if (!deadBotIndices.contains(i)) lancerAnimationMortBot(i);
             } else {
-                // Mettre à jour la position visuelle du bot
                 botView.setTranslateX(bot.getPosX());
                 botView.setTranslateY(bot.getPosY());
-                botView.setOpacity(1.0); // Assurer que c'est opaque
-                
-                // Mettre à jour l'animation selon l'état du bot
-                String direction = bot.getDirection();
-                if ("S".equals(direction)) {
-                    botAnim.changerEtat("S");
-                } else if ("N".equals(direction)) {
-                    botAnim.changerEtat("N");
-                } else if ("E".equals(direction)) {
-                    botAnim.changerEtat("E");
-                } else if ("W".equals(direction)) {
-                    botAnim.changerEtat("W");
+                switch (bot.getDirection()) {
+                    case "N" -> botAnim.changerEtat("N");
+                    case "S" -> botAnim.changerEtat("S");
+                    case "E" -> botAnim.changerEtat("E");
+                    case "W" -> botAnim.changerEtat("W");
                 }
             }
         }
+    }
+
+    /**
+     * Vérifie si un bot peut se déplacer dans la direction donnée depuis sa case actuelle.
+     * Bloque sur les murs (solides) et les cases occupées par une bombe.
+     */
+    private boolean isDirectionWalkable(String dir, int cellX, int cellY) {
+        int nx = cellX, ny = cellY;
+        switch (dir) {
+            case "N" -> ny--;
+            case "S" -> ny++;
+            case "W" -> nx--;
+            case "E" -> nx++;
+            default  -> { return false; }
+        }
+        return !isSolid(nx, ny) && !isBombCell(nx, ny);
+    }
+
+    /** Retourne vrai si la case (cellX, cellY) contient une bombe. */
+    private boolean isBombCell(int cellX, int cellY) {
+        if (gameMap == null) return false;
+        var rows = gameMap.getMap();
+        if (cellY < 0 || cellY >= rows.size()) return false;
+        var row = rows.get(cellY);
+        if (cellX < 0 || cellX >= row.size()) return false;
+        return row.get(cellX).getContent() == Content.BOMB;
+    }
+
+    /**
+     * Vitesse de déplacement du bot en pixels par frame, selon la difficulté.
+     * Toutes les valeurs divisent exactement TAILLE_TUILE (48) → le bot
+     * atterrit toujours exactement sur une case.
+     *   EASY   → 1 px/frame  (48 frames / case ≈ 0,8 s)
+     *   MEDIUM → 2 px/frame  (24 frames / case ≈ 0,4 s)
+     *   HARD   → 3 px/frame  (16 frames / case ≈ 0,27 s)
+     */
+    private int getBotSpeed(Player bot) {
+        if (bot.getBotDifficulty() == null) return 2;
+        return switch (bot.getBotDifficulty()) {
+            case EASY   -> 1;
+            case MEDIUM -> 2;
+            case HARD   -> 3;
+        };
     }
 
     /**

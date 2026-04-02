@@ -326,7 +326,7 @@ public class Game {
         Player lastAlive = null;
 
         for (Player player : players) {
-            if (player.getState() != PlayerState.DEAD || player.getState() != PlayerState.DYING) {
+            if (player.getState() != PlayerState.DEAD && player.getState() != PlayerState.DYING) {
                 aliveCount++;
                 lastAlive = player;
             }
