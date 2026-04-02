@@ -2,6 +2,9 @@ package iut.Entites.AI;
 
 import iut.*;
 import iut.Entites.*;
+import iut.Game;
+import iut.Player;
+import iut.Entites.Strategy;
 
 /**
  * Stratégie basée sur le réseau de neurones évolutif

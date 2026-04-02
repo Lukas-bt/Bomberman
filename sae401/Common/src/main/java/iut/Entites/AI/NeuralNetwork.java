@@ -3,6 +3,10 @@ package iut.Entites.AI;
 import iut.*;
 import iut.Entites.*;
 import java.util.Random;
+import iut.BotDifficulty;
+import iut.Game;
+import iut.Player;
+import iut.PlayerState;
 
 /**
  * Réseau de neurones pour un bot IA intelligent avec apprentissage génétique
@@ -496,7 +500,7 @@ public class NeuralNetwork {
         clone.connectionCombatToBomb = this.connectionCombatToBomb;
         clone.connectionDestructToBomb = this.connectionDestructToBomb;
 
-        // Copie tous les poids des neurones (capteurs → neurones)
+        // Copie tous les poids des neurones (capteurs → neurones cachés)
         clone.weightSurvivalBomb = this.weightSurvivalBomb;
         clone.weightSurvivalPlayer = this.weightSurvivalPlayer;
 

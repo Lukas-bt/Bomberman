@@ -1,5 +1,6 @@
 package iut.Entites;
 
+import iut.Cell;
 import iut.Map;
 import iut.Content;
 import iut.BotDifficulty;
@@ -108,22 +109,40 @@ public class Player {
             System.err.println("Bot " + name + " cannot put bomb: stockBombe = " + stockBombe);
             return null;
         }
+
         try {
-            Content content = map.getCellByPixel(posX, posY).getContent();
-            if (content == Content.EMPTY) {
-                Bomb bomb = new Bomb(map.getCellByPixel(posX, posY), this.bombRadius, 3, destroyWalls, posX, posY);
-                map.getCellByPixel(posX, posY).setContent(Content.BOMB);
+            // Toujours placer la bombe au centre de la case actuelle du joueur
+            double centerX = posX + Cell.length / 2.0;
+            double centerY = posY + Cell.width / 2.0;
+            Cell bombCell = map.getCellByPixel(centerX, centerY);
+
+            if (bombCell.getContent() == Content.EMPTY) {
+                int[] bombCoords = map.getCoordonatesByPixel(centerX, centerY);
+                int bombPixelX = bombCoords[0] * Cell.length;
+                int bombPixelY = bombCoords[1] * Cell.width;
+
+                Bomb bomb = new Bomb(
+                        bombCell,
+                        this.bombRadius,
+                        3,
+                        destroyWalls,
+                        bombPixelX,
+                        bombPixelY
+                );
+
+                bombCell.setContent(Content.BOMB);
                 stockBombe--;
-                System.out.println("Bot " + name + " PLACED bomb at " + posX + "," + posY);
+                System.out.println("Bot " + name + " PLACED bomb at (" + bombPixelX + ", " + bombPixelY + ")");
                 return bomb;
             } else {
-                System.err.println("Bot " + name + " cannot put bomb: cell content = " + content);
+                System.err.println("Bot " + name + " cannot put bomb: cell content is " + bombCell.getContent());
+                return null;
             }
         } catch (Exception e) {
             System.err.println("Bot " + name + " exception in putBomb: " + e.getMessage());
             e.printStackTrace();
+            return null;
         }
-        return null;
     }
 
     public void getPowerUp(PowerUp powerup) {
