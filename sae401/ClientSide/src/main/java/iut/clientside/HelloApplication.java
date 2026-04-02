@@ -23,7 +23,7 @@ public class HelloApplication extends Application {
         stage.setFullScreen(PlayerConfig.getInstance().isFullscreen());
         stage.setFullScreenExitHint("");
         stage.show();
-        NetworkManager.getInstance().connect("10.42.17.95", 3003);
+        NetworkManager.getInstance().connect("localhost", 3003);
     }
 
     public static Stage getPrimaryStage() {

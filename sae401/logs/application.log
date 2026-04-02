@@ -1282,3 +1282,43 @@
 [2026-04-01 17:45:53] [INFO] [#2 (Player3)] A rejoint le salon : zde
 [2026-04-01 17:45:55] [INFO] [Serveur] Client #1 s'appelle : Player
 [2026-04-01 17:45:55] [INFO] [#1 (Player)] A rejoint le salon : zde
+[2026-04-01 18:38:03] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 18:39:03] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:39:03] [INFO] [Serveur] Client #1 créé
+[2026-04-01 18:39:17] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:39:17] [INFO] [Serveur] Client #2 créé
+[2026-04-01 18:40:31] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-04-01 18:40:31] [INFO] [Serveur] Client #2 déconnecté
+[2026-04-01 18:40:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:40:41] [INFO] [Serveur] Client #3 créé
+[2026-04-01 18:43:31] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-04-01 18:43:31] [INFO] [Serveur] Client #1 déconnecté
+[2026-04-02 08:40:10] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 08:41:07] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 08:41:07] [INFO] [Serveur] Client #1 créé
+[2026-04-02 08:44:56] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 08:45:07] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 08:45:08] [INFO] [Serveur] Client #1 créé
+[2026-04-02 08:45:31] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 08:45:31] [INFO] [Serveur] Client #2 créé
+[2026-04-02 08:45:48] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-04-02 08:45:48] [INFO] [Serveur] Client #2 déconnecté
+[2026-04-02 08:46:13] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 08:46:13] [INFO] [Serveur] Client #3 créé
+[2026-04-02 08:46:48] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 08:47:02] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 08:47:02] [INFO] [Serveur] Client #1 créé
+[2026-04-02 08:48:36] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 08:48:36] [INFO] [Serveur] Client #2 créé
+[2026-04-02 08:50:38] [INFO] [#2] A créé le salon : azd
+[2026-04-02 08:50:41] [INFO] [Serveur] Client #1 s'appelle : Cortex40
+[2026-04-02 08:50:41] [INFO] [#1 (Cortex40)] A rejoint le salon : azd
+[2026-04-02 08:51:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 08:51:08] [INFO] [Serveur] Client #3 créé
+[2026-04-02 08:52:22] [INFO] [#1 (Cortex40)] A quitté le salon : azd
+[2026-04-02 08:52:25] [INFO] [#1 (Cortex40)] Client déconnecté ou erreur de flux.
+[2026-04-02 08:52:25] [INFO] [Serveur] Client #1 (Cortex40) déconnecté
+[2026-04-02 08:52:30] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-04-02 08:52:30] [INFO] [Serveur] Client #2 déconnecté
+[2026-04-02 08:52:33] [INFO] [#3] Client déconnecté ou erreur de flux.
+[2026-04-02 08:52:33] [INFO] [Serveur] Client #3 déconnecté
