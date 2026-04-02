@@ -433,8 +433,8 @@ public abstract class JeuController {
             // Créer le joueur bot avec la stratégie correspondante
             Player bot = new Player(botId, "Bot_" + botId, botPixelX, botPixelY, gameMap);
             bot.setBotDifficulty(config.getDifficulty());
-            bot.setStockBombeMax(2);
-            bot.setStockBombe(2);
+            bot.setStockBombeMax(1);
+            bot.setStockBombe(1);
             bot.setState(PlayerState.STOPPED);
 
             // Assigner la stratégie selon le type
