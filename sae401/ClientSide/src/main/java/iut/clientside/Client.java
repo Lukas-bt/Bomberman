@@ -10,26 +10,56 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.net.SocketException;
 
+/**
+ * Gère une connexion réseau TCP orientée objet (Object Streams) via un Thread dédié.
+ * Ce client s'active de manière asynchrone, lit en boucle tous les messages entrants du serveur
+ * et les redirige vers un gestionnaire sous forme de callback (MessageHandler).
+ *
+ * <p><strong>Note :</strong> Cette classe représente une ancienne architecture ou une implémentation alternative.
+ * Le système moderne du jeu repose principalement sur {@link iut.clientside.network.NetworkManager}.
+ * Certains anciens écrans ou tests peuvent s'attendre à cette classe.</p>
+ */
 public class Client extends Thread {
+    /** L'adresse IP de l'hôte (le serveur). */
     private static final String SERVER_HOST = "localhost";
+    
+    /** Le port utilisé par le serveur TCP. */
     private static final int SERVER_PORT = 3003;
 
     private Socket socket;
     private ObjectInputStream in;
     private ObjectOutputStream out;
+    
+    /** État interne d'activité de la boucle réseau. */
     private boolean running = true;
 
-    // Callback for handling messages, to be set by controllers
+    /** Callback appelé lors de la réception d'un événement réseau provenant du flux. */
     private MessageHandler messageHandler;
 
+    /**
+     * Interface fonctionnelle de traitement des messages, destinée à être implémentée
+     * par des contrôleurs.
+     */
     public interface MessageHandler {
+        /**
+         * Action exécutée à l'arrivée d'un message réseau.
+         * @param message Le message distribué.
+         */
         void handleMessage(Message message);
     }
 
+    /**
+     * Initialise un objet Client avec un callback chargé du traitement.
+     * @param handler La fonction de rappel exécutant les événements réseaux.
+     */
     public Client(MessageHandler handler) {
         this.messageHandler = handler;
     }
 
+    /**
+     * Cycle de vie principal du Thread Client.
+     * Ouvre une connexion Socket, s'inscrit au flux IO, et lit tous les {@link Message} reçus.
+     */
     @Override
     public void run() {
         try {
@@ -63,6 +93,10 @@ public class Client extends Thread {
         }
     }
 
+    /**
+     * Tente de router un nouveau message réseau au serveur, si le flux est prêt.
+     * @param message L'objet Message à expédier.
+     */
     public void sendMessage(Message message) {
         try {
             if (out != null) {
@@ -75,6 +109,10 @@ public class Client extends Thread {
         }
     }
 
+    /**
+     * Termine la boucle du système (ferme la gestion en arrière-plan et arrête les lectures).
+     * S'occupe élégamment de libérer tous les ports occupés.
+     */
     public void disconnect() {
         // Sécurité pour éviter que le bloc 'finally' ne s'exécute une 2ème fois
         if (!running) return;
@@ -91,6 +129,10 @@ public class Client extends Thread {
         Logger.getInstance().info("Client", "Déconnecté du serveur");
     }
 
+    /**
+     * Modifie le gestionnaire gérant les requêtes de messages.
+     * @param handler Un nouveau récepteur/callback actif de message.
+     */
     public void setMessageHandler(MessageHandler handler) {
         this.messageHandler = handler;
     }

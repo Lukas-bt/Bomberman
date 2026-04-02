@@ -47,15 +47,21 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-
+/**
+ * Contrôleur abstrait gérant la logique principale d'une partie (Jeu) côté client.
+ * Implémente le moteur de jeu, les déplacements, les collisions, la gestion des bombes,
+ * des bonus (Power-Ups) et l'interface utilisateur associée (HUD).
+ */
 public abstract class JeuController {
 
+    /** Causes possibles de fin de partie. */
     private enum EndGameCause {
         TIME_UP,
         PLAYER_DEAD,
         PLAYER_WIN
     }
 
+    /** Entité interne représentant une bombe active sur le terrain. */
     private static final class ActiveBomb {
         private final int x;
         private final int y;
@@ -81,18 +87,25 @@ public abstract class JeuController {
     private Label joueurNameLabel;
     @FXML private Label labelVies;
 
+    // Dimensions standards de la grille du jeu
     private final int NB_COLONNES = 15;
     private final int NB_LIGNES = 13;
     private final int TAILLE_TUILE = 48;
+    
+    // Marges de collision (hitbox du joueur)
     private static final double COLLISION_MARGIN_X = 10;
     private static final double COLLISION_MARGIN_Y_TOP = 15;
     private static final double COLLISION_MARGIN_Y_BOT = 5;
 
+    // Ressources graphiques (sprites) du terrain
     private Image imgSolHerbe;
     private Image imgMurIndestructible;
     private Image imgMurCassable;
+    
+    /** Carte mathématique (matrice) actuelle chargée. */
     private Map gameMap;
 
+    // Gestion du joueur local
     private ImageView joueurView;
     private AnimationJoueur animationPerso;
     private int tempsRestant = 180;
@@ -103,15 +116,21 @@ public abstract class JeuController {
     private String currentDirection = "";
     private int sendCounter = 0;
     private int playerLives = 3;
+    
+    // Suivi d'état et d'interface
     private boolean deathSequenceRunning = false;
     private boolean deathAnimationCompleted = false;
     private boolean endScreenDisplayed = false;
     private Pane deathOverlayPane;
     private EndGameCause endGameCause = EndGameCause.TIME_UP;
+    
+    // Collections et inventaires internes
     private final java.util.Map<String, ActiveBomb> activeBombs = new HashMap<>();
     private final java.util.Map<String, Node> activePowerUpViews = new HashMap<>();
     private final java.util.Map<String, PowerUpType> localPowerUps = new HashMap<>();
     private String passThroughBombKey;
+    
+    // Statistiques des power-ups
     private int playerSpeedStat = 10;
     private int playerBombRadius = 1;
     private int playerBombCountMax = 1;
@@ -119,12 +138,18 @@ public abstract class JeuController {
     private int activeLocalBombCount = 0;
     private static final double LOCAL_POWER_UP_DROP_CHANCE = 0.35;
 
+    // Moteurs temps et rendu
     private AnimationTimer movementTimer;
     private Timeline chrono;
 
+    // Position de réapparition
     private int spawnCellX = 1;
     private int spawnCellY = 1;
 
+    /**
+     * Initialise l'interface, les données du joueur, le HUD, génère la carte
+     * et démarre les horloges (chronomètre, mouvements).
+     */
     @FXML
     public void initialize() {
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
@@ -141,26 +166,37 @@ public abstract class JeuController {
         demarrerChrono();
     }
 
+    /** Permet aux sous-classes de forcer la durée spécifique par mode de jeu. */
     protected int getConfiguredDurationMinutes() {
         return 3;
     }
 
+    /** Permet aux sous-classes de définir le capital de vies initial. */
     protected int getConfiguredPlayerLives() {
         return 3;
     }
 
+    /** Détermine si la carte doit contenir des murs destructibles. */
     protected boolean useBreakableWalls() {
         return true;
     }
 
+    /** Obtient la seed (graine) imposée pour générer la carte. Null en mode solo. */
     protected Long getForcedMapSeed() {
         return null;
     }
 
+    /** 
+     * Définit la cellule de réapparition [x,y] à utiliser. 
+     * Null si dynamique. 
+     */
     protected int[] getConfiguredSpawnCell() {
         return null;
     }
 
+    /**
+     * Charge les images des éléments de la carte (sol, murs, murs cassables).
+     */
     private void chargerSprites() {
         try {
             URL solUrl = getClass().getResource("/iut/clientside/output/ground/ground_01.png");
@@ -175,6 +211,10 @@ public abstract class JeuController {
         }
     }
 
+    /**
+     * Génère de manière procédurale les murs de la carte selon les algorithmes fournis,
+     * puis instancie les `ImageView` dans la `plateauGrid`.
+     */
     private void genererPlateauProcedural() {
         plateauGrid.getChildren().clear();
 
@@ -225,6 +265,10 @@ public abstract class JeuController {
     }
 
 
+    /**
+     * Recherche une position valide pour que le personnage apparaisse (sans mur).
+     * Si aucune position valide, prend le milieu du plateau.
+     */
     private void findValidSpawnPosition() {
         int[] configuredSpawn = getConfiguredSpawnCell();
         if (configuredSpawn != null && configuredSpawn.length == 2) {
@@ -272,6 +316,11 @@ public abstract class JeuController {
         playerY = spawnCellY * TAILLE_TUILE;
     }
 
+    /**
+     * Crée l'étiquette (Label) flottante affichant le pseudo du joueur.
+     * @param pseudo Le pseudo à afficher.
+     * @return Le Label configuré.
+     */
     protected Label createPlayerNameLabel(String pseudo) {
         Label label = new Label(pseudo);
         label.setMouseTransparent(true);
@@ -287,11 +336,23 @@ public abstract class JeuController {
         return label;
     }
 
+    /**
+     * Place graphiquement le sprite d'une entité à des coordonnées précises.
+     * @param view L'imageView du sprite.
+     * @param x Coordonnée X en pixels.
+     * @param y Coordonnée Y en pixels.
+     */
     protected void placerSprite(ImageView view, double x, double y) {
         view.relocate(x, y);
         view.toFront();
     }
 
+    /**
+     * Centre le label pseudo juste au-dessus des coordonnées du sprite.
+     * @param label Le label contenant le pseudo.
+     * @param x Coordonnée X de base de l'entité.
+     * @param y Coordonnée Y de base de l'entité.
+     */
     protected void placerPseudo(Label label, double x, double y) {
         label.applyCss();
         label.autosize();
@@ -301,6 +362,10 @@ public abstract class JeuController {
         label.toFront();
     }
 
+    /**
+     * Initialise l'affichage et l'animation du joueur local. 
+     * Récupère le skin sélectionné, le place sur la carte et ajoute son nom au-dessus.
+     */
     private void creerJoueur() {
         joueurView = new ImageView();
         joueurView.setManaged(false);
@@ -327,6 +392,10 @@ public abstract class JeuController {
         placerPseudo(joueurNameLabel, playerX, playerY);
     }
 
+    /**
+     * Lance le compte à rebours de fin de partie.
+     * À l'expiration du temps, déclenche la méthode de fin du jeu correspondante.
+     */
     private void demarrerChrono() {
         chrono = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             if (tempsRestant > 0) {
@@ -342,6 +411,11 @@ public abstract class JeuController {
         chrono.play();
     }
 
+    /**
+     * Construit le message adapté selon la cause de fin du jeu.
+     * @param cause La condition ayant menée à l'arrêt de la partie.
+     * @return Le message correspondant.
+     */
     private String buildEndMessage(EndGameCause cause) {
         return switch (cause) {
             case PLAYER_DEAD -> "Vous êtes mort !";
@@ -350,6 +424,11 @@ public abstract class JeuController {
         };
     }
 
+    /**
+     * Stoppe alors la logique de jeu (chrono, mouvement) et bascule vers la scène de fin de jeu
+     * avec le message approprié (victoire/défaite).
+     * @param cause La cause finale de l'arrêt du jeu.
+     */
     void finDePartie(EndGameCause cause) {
         if (endScreenDisplayed) {
             return;
@@ -379,19 +458,33 @@ public abstract class JeuController {
         }
     }
 
+    /**
+     * Raccourci de fin de partie utilisant la dernière cause enregistrée
+     * (par défaut TIME_UP).
+     */
     void finDePartie() {
         finDePartie(endGameCause);
     }
 
+    /**
+     * Génère une clé unique pour chaque cellule (x,y), afin de retrouver des éléments (bombes).
+     * @param x Coordonnée de la tuile en X
+     * @param y Coordonnée de la tuile en Y
+     */
     private String toBombKey(int x, int y) {
         return x + ":" + y;
     }
 
+    /** Vérifie si une bombe active est présente à ces coordonnées. */
     private boolean hasActiveBombAt(int x, int y) {
         ActiveBomb bomb = activeBombs.get(toBombKey(x, y));
         return bomb != null && !bomb.exploded;
     }
 
+    /**
+     * Déclenche et résout l'explosion visuelle (flammes) et logique (destruction)
+     * d'une bombe spécifique sur le plateau.
+     */
     private void triggerBombExplosion(int x, int y) {
         String key = toBombKey(x, y);
         ActiveBomb bomb = activeBombs.get(key);
@@ -407,10 +500,17 @@ public abstract class JeuController {
         if (!isServerAuthoritativeBombs()) {
             activeLocalBombCount = Math.max(0, activeLocalBombCount - 1);
         }
-        bomb.fuseTimeline.stop();
+        if(bomb.fuseTimeline != null){
+            bomb.fuseTimeline.stop();
+        }
         exploserBombe(bomb);
     }
 
+    /**
+     * Gère la pose d'une bombe sur le terrain.
+     * En solo, s'occupe intégralement de son animation, de son compte à rebours et du tracking.
+     * En multijoueur, délègue sa gestion au serveur via un message.
+     */
     private void poserBombeGraphique() {
         if (tempsRestant <= 0) return;
 
@@ -453,6 +553,11 @@ public abstract class JeuController {
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
 
+    /**
+     * Traite tous les effets consécutifs à l'explosion d'une bombe (destruction de murs,
+     * flammes, dégâts aux joueurs et bots, probabilité de loot).
+     * @param bomb La bombe venant d'exploser.
+     */
     private void exploserBombe(ActiveBomb bomb) {
         plateauGrid.getChildren().remove(bomb.view);
         SoundEffectManager.playBombExplosion();
