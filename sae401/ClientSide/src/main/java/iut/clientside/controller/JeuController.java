@@ -6,6 +6,15 @@ import iut.Direction;
 import iut.Map;
 import iut.PerfectMapFactory;
 import iut.PerfectMapWithBreakeableWallFactory;
+import iut.Game;
+import iut.Entites.Player;
+import iut.Entites.PlayerState;
+import iut.Entites.Bomb;
+import iut.Entites.AI.AggressiveStrategy;
+import iut.Entites.AI.SafeStrategy;
+import iut.Entites.AI.StealerStrategy;
+import iut.Entites.AI.QLearningStrategy;
+import iut.clientside.model.SoloGameConfig;
 import iut.PowerUpType;
 import iut.clientside.model.PlayerConfig;
 import iut.messages.*;
@@ -44,7 +53,10 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 
@@ -119,14 +131,32 @@ public abstract class JeuController {
     private int activeLocalBombCount = 0;
     private static final double LOCAL_POWER_UP_DROP_CHANCE = 0.35;
 
-    private AnimationTimer movementTimer;
-    private Timeline chrono;
+    protected AnimationTimer movementTimer;
+    protected Timeline chrono;
 
     private int spawnCellX = 1;
     private int spawnCellY = 1;
 
+    // === Gestion des bots ===
+    private Game gameEngine;
+    private Player joueur; // Le joueur humain comme Player dans le game engine
+    private List<Player> bots;
+    private List<ImageView> botViews;
+    private List<AnimationJoueur> botAnimations;
+    private List<Integer> botStrategyCounters; // Compteur pour exécuter stratégie moins souvent
+    private Set<Integer> deadBotIndices = new HashSet<>(); // Indices des bots morts
+    private java.util.Map<iut.Entites.Bomb, ImageView> activeBombViews = new java.util.HashMap<>(); // Suivi des bombes visuelles
+    private java.util.Map<iut.Entites.Bomb, Player> activeBombOwners = new java.util.HashMap<>(); // Propriétaires des bombes
+    private java.util.Map<String, Runnable> pendingExplosions = new java.util.HashMap<>(); // Suivi pour explosions en chaîne
+
     @FXML
     public void initialize() {
+        // Initialiser la taille des cellules pour que l'IA (BotGridUtils, getCoordonatesByPixel)
+        // utilise la même taille de tuile que l'affichage visuel
+        Cell.length = TAILLE_TUILE;
+        Cell.width  = TAILLE_TUILE;
+
+        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
         labelPseudo.setText(PlayerConfig.getInstance().getPseudo());
         tempsRestant = getConfiguredDurationMinutes() * 60;
         playerLives = getConfiguredPlayerLives();
@@ -137,6 +167,7 @@ public abstract class JeuController {
         chargerSprites();
         genererPlateauProcedural();
         creerJoueur();
+        creerBots();
         startMovementTimer();
         demarrerChrono();
     }
@@ -210,6 +241,7 @@ public abstract class JeuController {
                 Cell cell = row.get(x);
                 ImageView viewTuile = new ImageView();
 
+                // Choisir l'image selon le contenu
                 switch (cell.getContent()) {
                     case WALL -> viewTuile.setImage(imgMurIndestructible);
                     case EMPTY -> viewTuile.setImage(imgSolHerbe);
@@ -240,7 +272,6 @@ public abstract class JeuController {
         if (gameMap != null) {
             var mapData = gameMap.getMap();
             boolean found = false;
-
             for (int y = 1; y < mapData.size() - 1 && y < NB_LIGNES; y++) {
                 var row = mapData.get(y);
                 for (int x = 1; x < row.size() - 1 && x < NB_COLONNES; x++) {
@@ -320,11 +351,165 @@ public abstract class JeuController {
 
         joueurNameLabel = createPlayerNameLabel(PlayerConfig.getInstance().getPseudo());
 
-        plateauGrid.getChildren().add(joueurView);
-        plateauGrid.getChildren().add(joueurNameLabel);
-
         placerSprite(joueurView, playerX, playerY);
         placerPseudo(joueurNameLabel, playerX, playerY);
+
+        plateauGrid.getChildren().addAll(joueurView, joueurNameLabel);
+    }
+
+    /**
+     * Crée les bots configurés dans SoloGameConfig
+     */
+    private void creerBots() {
+        SoloGameConfig soloConfig = SoloGameConfig.getInstance();
+        bots = new ArrayList<>();
+        botViews = new ArrayList<>();
+        botAnimations = new ArrayList<>();
+        botStrategyCounters = new ArrayList<>();
+        gameEngine = new Game(gameMap);
+
+        // Créer le joueur humain comme Player dans le game engine (ID 0)
+        joueur = new Player(0, PlayerConfig.getInstance().getPseudo(), (int)playerX, (int)playerY, gameMap);
+        joueur.setState(PlayerState.STOPPED);
+        gameEngine.addPlayer(joueur);
+
+        // Récupérer le nombre de bots à créer
+        int botCountToCreate = soloConfig.getBotCount();
+        if (botCountToCreate <= 0) {
+            return; // Pas de bots à créer
+        }
+
+        // Récupérer les configurations des bots
+        List<SoloGameConfig.BotConfig> botConfigs = soloConfig.getBotConfigs();
+
+        // Sprites disponibles (0-34 sauf 6 et 9)
+        int[] availableSprites = {0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34};
+
+        int botId = 1; // Le joueur humain est l'ID 0
+
+        // Obtenir les vraies dimensions de la map
+        ArrayList<ArrayList<Cell>> mapData = gameMap.getMap();
+        int mapHeight = mapData.size();
+        int mapWidth = mapData.isEmpty() ? 0 : mapData.get(0).size();
+
+        // Positions cibles pour les 3 bots dans les 3 autres coins
+        // Format: {centerX, centerY}
+        int[][] cornerTargets = {
+            {mapWidth - 2, 1},           // Coin haut-droit
+            {1, mapHeight - 2},             // Coin bas-gauche
+            {mapWidth - 2, mapHeight - 2} // Coin bas-droit
+        };
+
+        // Créer seulement le nombre de bots demandé
+        for (int botIndex = 0; botIndex < botCountToCreate && botIndex < botConfigs.size(); botIndex++) {
+            SoloGameConfig.BotConfig config = botConfigs.get(botIndex);
+
+            // Trouver une position de spawn valide près du coin cible
+            int[] target = cornerTargets[botIndex];
+            int targetX = target[0];
+            int targetY = target[1];
+
+            int botSpawnCellX = 1;
+            int botSpawnCellY = 1;
+            boolean foundValidSpawn = false;
+
+            // Chercher une cellule valide (pas de mur) en spirale autour du coin cible
+            for (int radius = 0; radius <= 4 && !foundValidSpawn; radius++) {
+                for (int dx = -radius; dx <= radius && !foundValidSpawn; dx++) {
+                    for (int dy = -radius; dy <= radius && !foundValidSpawn; dy++) {
+                        // Chercher seulement les cellules à la bordure du carré (spirale)
+                        if (Math.abs(dx) != radius && Math.abs(dy) != radius) {
+                            continue;
+                        }
+
+                        int x = targetX + dx;
+                        int y = targetY + dy;
+
+                        if (x >= 1 && x < mapWidth - 1 && y >= 1 && y < mapHeight - 1) {
+                            try {
+                                // Accéder directement à la map par les coordonnées de case
+                                Cell cell = mapData.get(y).get(x);
+                                if (cell != null && cell.getContent() == Content.EMPTY) {
+                                    botSpawnCellX = x;
+                                    botSpawnCellY = y;
+                                    foundValidSpawn = true;
+                                }
+                            } catch (Exception e) {
+                                // Ignorer les exceptions et continuer la recherche
+                            }
+                        }
+                    }
+                }
+            }
+
+            int botPixelX = botSpawnCellX * TAILLE_TUILE;
+            int botPixelY = botSpawnCellY * TAILLE_TUILE;
+
+            // Créer le joueur bot avec la stratégie correspondante
+            Player bot = new Player(botId, "Bot_" + botId, botPixelX, botPixelY, gameMap);
+            bot.setBotDifficulty(config.getDifficulty());
+            bot.setStockBombeMax(2);
+            bot.setStockBombe(2);
+            bot.setState(PlayerState.STOPPED);
+
+            // Assigner la stratégie selon le type
+            assignBotStrategy(bot, config.getType());
+
+            bots.add(bot);
+            botStrategyCounters.add(0); // Initialiser le compteur à 0 pour ce bot
+            gameEngine.addPlayer(bot);
+
+            // Créer la vue du bot avec animation - sprite aléatoire
+            ImageView botView = new ImageView();
+            botView.setFitWidth(TAILLE_TUILE);
+            botView.setFitHeight(TAILLE_TUILE);
+
+            // Choisir un sprite aléatoire pour le bot
+            int randomSpriteId = availableSprites[(int)(Math.random() * availableSprites.length)];
+            AnimationJoueur botAnimation = new AnimationJoueur(botView, randomSpriteId);
+            botAnimations.add(botAnimation);
+
+            // Ajouter à la GridPane
+            plateauGrid.add(botView, 0, 0);
+            botView.setTranslateX(botPixelX);
+            botView.setTranslateY(botPixelY);
+            botView.toFront();
+
+            botViews.add(botView);
+
+            // Incrémenter l'ID pour le prochain bot
+            botId++;
+        }
+    }
+
+    /**
+     * Assigne la stratégie d'IA au bot selon son type
+     */
+    private void assignBotStrategy(Player bot, SoloGameConfig.BotTypeOption type) {
+        switch (type) {
+            case AGGRESSIVE:
+                bot.setStrategy(new AggressiveStrategy());
+                break;
+            case SAFE:
+                bot.setStrategy(new SafeStrategy());
+                break;
+            case STEALER:
+                bot.setStrategy(new StealerStrategy());
+                break;
+            case Q_LEARNING:
+                bot.setStrategy(new QLearningStrategy(bot.getName()));
+                break;
+            case RANDOM:
+                // Choisir une stratégie aléatoire
+                int random = (int)(Math.random() * 4);
+                switch (random) {
+                    case 0 -> bot.setStrategy(new AggressiveStrategy());
+                    case 1 -> bot.setStrategy(new SafeStrategy());
+                    case 2 -> bot.setStrategy(new StealerStrategy());
+                    case 3 -> bot.setStrategy(new QLearningStrategy(bot.getName()));
+                }
+                break;
+        }
     }
 
     private void demarrerChrono() {
@@ -414,8 +599,14 @@ public abstract class JeuController {
     private void poserBombeGraphique() {
         if (tempsRestant <= 0) return;
 
-        int bombX = (int) ((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
-        int bombY = (int) ((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+        int bombX = (int)((playerX + TAILLE_TUILE / 2) / TAILLE_TUILE);
+        int bombY = (int)((playerY + TAILLE_TUILE / 2) / TAILLE_TUILE);
+
+        // Eviter de poser plusieurs bombes sur la même case
+        if (gameMap.getMap().get(bombY).get(bombX).getContent() == Content.BOMB) {
+            return;
+        }
+        gameMap.getMap().get(bombY).get(bombX).setContent(Content.BOMB);
 
         String playerId = PlayerConfig.getInstance().getPseudo();
         onBombPlaced(playerId, bombX, bombY);
@@ -453,9 +644,152 @@ public abstract class JeuController {
         System.out.println("BOMBE POSÉE VISUELLEMENT : " + folder + "B2_0.png");
     }
 
+    /**
+     * Affiche visuellement une bombe posée par un bot
+     */
+    private void afficherBombeBot(Bomb bomb) {
+        if (activeBombViews.containsKey(bomb)) {
+            return; // Déjà affichée
+        }
+
+        int bombX = bomb.getPosX() / TAILLE_TUILE;
+        int bombY = bomb.getPosY() / TAILLE_TUILE;
+
+        gameMap.getMap().get(bombY).get(bombX).setContent(Content.BOMB);
+
+        SoundEffectManager.playBombPlaced();
+
+        ImageView bombeView = new ImageView();
+        bombeView.setFitWidth(TAILLE_TUILE);
+        bombeView.setFitHeight(TAILLE_TUILE);
+
+        plateauGrid.add(bombeView, bombX, bombY);
+        bombeView.toFront();
+
+        String folder = "/iut/clientside/output/bomb/";
+        AnimationClient anim = new AnimationClient(bombeView, folder, "B2_", 11);
+        anim.play();
+
+        activeBombViews.put(bomb, bombeView);
+
+        String key = bombX + ":" + bombY;
+        Runnable explodeAction = () -> {
+            pendingExplosions.remove(key);
+            exploserBombeBot(bomb, bombX, bombY, bombeView);
+        };
+        pendingExplosions.put(key, explodeAction);
+
+        // Programmer l'explosion (2 secondes)
+        Timeline explosionTimeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+            if (pendingExplosions.containsKey(key)) {
+                explodeAction.run();
+            }
+        }));
+        explosionTimeline.play();
+    }
+
+    /**
+     * Gère l'explosion d'une bombe de bot
+     */
+    private void exploserBombeBot(Bomb bomb, int bombX, int bombY, ImageView bombeView) {
+        plateauGrid.getChildren().remove(bombeView);
+        activeBombViews.remove(bomb);
+
+        SoundEffectManager.playBombExplosion();
+
+        List<ImageView> explosionViews = new ArrayList<>();
+        List<GridPosition> fireCells = new ArrayList<>();
+
+        int radius = bomb.getRadius();
+
+        // Explosion en croix selon le rayon de la bombe
+        for (int i = -radius; i <= radius; i++) {
+            // Horizontal
+            int x = bombX + i;
+            int y = bombY;
+            if (x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
+                Content cellContent = gameMap.getMap().get(y).get(x).getContent();
+                if (cellContent != Content.WALL) {
+                    fireCells.add(new GridPosition(x, y));
+                    if (cellContent == Content.BREAKABLE_WALL) {
+                        gameMap.getMap().get(y).get(x).setContent(Content.EMPTY);
+                        Node node = getNodeAt(x, y);
+                        if (node instanceof ImageView) {
+                            ((ImageView) node).setImage(imgSolHerbe);
+                        }
+                    } else if (cellContent == Content.BOMB) {
+                        String key = x + ":" + y;
+                        if (pendingExplosions.containsKey(key)) {
+                            Runnable action = pendingExplosions.remove(key);
+                            Platform.runLater(action);
+                        }
+                    }
+
+                    ImageView explosionView = new ImageView();
+                    explosionView.setFitWidth(TAILLE_TUILE);
+                    explosionView.setFitHeight(TAILLE_TUILE);
+                    plateauGrid.add(explosionView, x, y);
+                    explosionViews.add(explosionView);
+
+                    AnimationClient animExp = new AnimationClient(explosionView, "/iut/clientside/output/explosions/", "explosion_0_", 14);
+                    animExp.play();
+                }
+            }
+
+            // Vertical
+            x = bombX;
+            y = bombY + i;
+            if (i != 0 && x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES) {
+                Content cellContent = gameMap.getMap().get(y).get(x).getContent();
+                if (cellContent != Content.WALL) {
+                    fireCells.add(new GridPosition(x, y));
+                    if (cellContent == Content.BREAKABLE_WALL) {
+                        gameMap.getMap().get(y).get(x).setContent(Content.EMPTY);
+                        Node node = getNodeAt(x, y);
+                        if (node instanceof ImageView) {
+                            ((ImageView) node).setImage(imgSolHerbe);
+                        }
+                    } else if (cellContent == Content.BOMB) {
+                        String key = x + ":" + y;
+                        if (pendingExplosions.containsKey(key)) {
+                            Runnable action = pendingExplosions.remove(key);
+                            Platform.runLater(action);
+                        }
+                    }
+
+                    ImageView explosionView = new ImageView();
+                    explosionView.setFitWidth(TAILLE_TUILE);
+                    explosionView.setFitHeight(TAILLE_TUILE);
+                    plateauGrid.add(explosionView, x, y);
+                    explosionViews.add(explosionView);
+
+                    AnimationClient animExp = new AnimationClient(explosionView, "/iut/clientside/output/explosions/", "explosion_0_", 14);
+                    animExp.play();
+                }
+            }
+        }
+
+        checkPlayerCollision(fireCells);
+        // Note : checkPlayerCollision gère déjà les bots (santé + mort), ne pas rappeler checkBotCollision
+
+        Timeline clearExplosionTimeline = new Timeline(new KeyFrame(Duration.seconds(0.5), e -> {
+            for (ImageView explosionView : explosionViews) {
+                plateauGrid.getChildren().remove(explosionView);
+            }
+        }));
+        clearExplosionTimeline.play();
+    }
+
+
     private void exploserBombe(ActiveBomb bomb) {
         plateauGrid.getChildren().remove(bomb.view);
         SoundEffectManager.playBombExplosion();
+
+        // Nettoie la case centrale de la bombe locale.
+        if (bomb.y >= 0 && bomb.y < NB_LIGNES && bomb.x >= 0 && bomb.x < NB_COLONNES) {
+            gameMap.getMap().get(bomb.y).get(bomb.x).setContent(Content.EMPTY);
+        }
+
         List<ImageView> explosionViews = new ArrayList<>();
         List<GridPosition> fireCells = new ArrayList<>();
         List<GridPosition> destroyedWalls = new ArrayList<>();
@@ -674,7 +1008,35 @@ public abstract class JeuController {
                 break;
             }
         }
+
+        // Vérifier aussi les bots
+        if (bots != null && gameEngine != null) {
+            for (int i = 0; i < bots.size(); i++) {
+                Player bot = bots.get(i);
+                if (bot.getState() != PlayerState.DEAD) {
+                    int botCellX = (int) ((bot.getPosX() + TAILLE_TUILE / 2) / TAILLE_TUILE);
+                    int botCellY = (int) ((bot.getPosY() + TAILLE_TUILE / 2) / TAILLE_TUILE);
+
+                    for (GridPosition fireCell : fireCells) {
+                        if (fireCell.getX() == botCellX && fireCell.getY() == botCellY) {
+                            // Le bot est touché par le feu !
+                            // Réduire sa santé via le game engine
+                            bot.setHealth(bot.getHealth() - 1);
+
+                            // Mettre à jour l'état du bot si mort
+                            if (bot.getHealth() <= 0) {
+                                bot.setState(PlayerState.DEAD);
+                                lancerAnimationMortBot(i);
+                                verifierVictoire();
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
     }
+
 
     private void lancerSequenceMort() {
         if (deathSequenceRunning || endScreenDisplayed) {
@@ -836,12 +1198,23 @@ public abstract class JeuController {
                     checkLocalPowerUpPickup();
                 }
                 updateMovement();
+                updateBots();
             }
         };
         movementTimer.start();
     }
 
     protected void applyBombExplosionState(BombExplodedMessage bombMsg) {
+        // La case d'origine de la bombe doit redevenir traversable.
+        if (gameMap != null
+                && bombMsg.getY() >= 0
+                && bombMsg.getY() < gameMap.getMap().size()
+                && bombMsg.getX() >= 0
+                && bombMsg.getX() < gameMap.getMap().get(bombMsg.getY()).size()) {
+
+            gameMap.getMap().get(bombMsg.getY()).get(bombMsg.getX()).setContent(Content.EMPTY);
+        }
+
         for (GridPosition destroyedWall : bombMsg.getDestroyedWalls()) {
             if (gameMap != null
                     && destroyedWall.getY() >= 0
@@ -951,6 +1324,358 @@ public abstract class JeuController {
         return null;
     }
 
+    /**
+     * Système de mouvement tile-based pour les bots.
+     *
+     * Principe : le bot se déplace case par case. Il ne décide de sa prochaine
+     * direction QUE lorsqu'il est exactement aligné sur une case (posX % TAILLE_TUILE == 0
+     * ET posY % TAILLE_TUILE == 0). Entre deux cases, il continue dans sa direction
+     * courante sans aucune vérification supplémentaire, ce qui est garanti correct
+     * puisque la destination a été validée à l'étape précédente.
+     *
+     * Cette approche élimine totalement le passage à travers les murs.
+     */
+    private void updateBots() {
+        if (bots == null || bots.isEmpty() || gameEngine == null || botAnimations == null) return;
+
+        for (int i = 0; i < bots.size(); i++) {
+            Player bot = bots.get(i);
+            if (bot.getState() == PlayerState.DEAD) continue;
+
+            int posX = bot.getPosX();
+            int posY = bot.getPosY();
+            int speed = getBotSpeed(bot);
+
+            // ── Aligné sur une case → décider la prochaine direction ──────────
+            boolean onGrid = (posX % TAILLE_TUILE == 0) && (posY % TAILLE_TUILE == 0);
+            if (onGrid) {
+
+                // 1) Exécuter la stratégie (met à jour bot.getDirection())
+                try {
+                    if (bot.getStrategy() != null) {
+                        bot.getStrategy().execute(bot, gameEngine);
+                    }
+                } catch (Exception e) {
+                    System.err.println("Exception dans la stratégie du bot " + bot.getName() + " : " + e.getMessage());
+                    e.printStackTrace();
+                }
+
+                // TRÈS IMPORTANT : Annuler tout déplacement physique que la méthode `deplacer` du Player
+                // a pu faire depuis la stratégie pour forcer le bot à utiliser le tile-movement du Controller.
+                bot.setPosX(posX);
+                bot.setPosY(posY);
+
+                // 2) Poser une bombe si demandé
+                if (bot.isWantsToPutBomb()) {
+                    Bomb bomb = bot.putBomb();
+                    if (bomb != null) {
+                        gameEngine.getBombs().add(bomb);
+                        activeBombOwners.put(bomb, bot);
+                        afficherBombeBot(bomb);
+                    }
+                    bot.setWantsToPutBomb(false);
+                }
+
+                // 3) Valider la direction : la case cible doit être libre (pas mur ni bombe)
+                int cellX = posX / TAILLE_TUILE;
+                int cellY = posY / TAILLE_TUILE;
+                String chosenDir = bot.getDirection();
+
+                if (!isDirectionWalkable(chosenDir, cellX, cellY)) {
+                    // La stratégie a donné une direction bloquée → chercher une alternative aléatoire
+                    List<String> candidates = new ArrayList<>(List.of("N", "S", "E", "W"));
+                    Collections.shuffle(candidates, new Random());
+                    String alt = null;
+                    for (String d : candidates) {
+                        if (isDirectionWalkable(d, cellX, cellY)) {
+                            alt = d;
+                            break;
+                        }
+                    }
+                    if (alt == null) continue; // complètement cerné → reste sur place
+                    bot.setDirection(alt);
+                }
+            }
+
+            // ── Appliquer le déplacement dans la direction courante ────────────
+            int dx = 0, dy = 0;
+            switch (bot.getDirection()) {
+                case "N" -> dy = -speed;
+                case "S" -> dy =  speed;
+                case "W" -> dx = -speed;
+                case "E" -> dx =  speed;
+                default  -> { continue; }   // aucune direction valide
+            }
+
+            double newBotX = posX + dx;
+            double newBotY = posY + dy;
+
+            if (checkEntityCollision(newBotX, newBotY, posX, posY)) {
+                // S'il y a un joueur ou autre bot, le bot attend
+                continue;
+            }
+
+            bot.setPosX((int)newBotX);
+            bot.setPosY((int)newBotY);
+        }
+
+        // ── Mettre à jour les vues ─────────────────────────────────────────────
+        for (int i = 0; i < bots.size() && i < botViews.size() && i < botAnimations.size(); i++) {
+            Player bot        = bots.get(i);
+            ImageView botView = botViews.get(i);
+            AnimationJoueur botAnim = botAnimations.get(i);
+
+            if (bot.getState() == PlayerState.DEAD) {
+                if (!deadBotIndices.contains(i)) lancerAnimationMortBot(i);
+            } else {
+                botView.setTranslateX(bot.getPosX());
+                botView.setTranslateY(bot.getPosY());
+                switch (bot.getDirection()) {
+                    case "N" -> botAnim.changerEtat("N");
+                    case "S" -> botAnim.changerEtat("S");
+                    case "E" -> botAnim.changerEtat("E");
+                    case "W" -> botAnim.changerEtat("W");
+                }
+            }
+        }
+    }
+
+    /**
+     * Vérifie si un bot peut se déplacer dans la direction donnée depuis sa case actuelle.
+     * Bloque sur les murs (solides) et les cases occupées par une bombe.
+     */
+    private boolean isDirectionWalkable(String dir, int cellX, int cellY) {
+        int nx = cellX, ny = cellY;
+        switch (dir) {
+            case "N" -> ny--;
+            case "S" -> ny++;
+            case "W" -> nx--;
+            case "E" -> nx++;
+            default  -> { return false; }
+        }
+        return !isSolid(nx, ny) && !isBombCell(nx, ny);
+    }
+
+    /** Retourne vrai si la case (cellX, cellY) contient une bombe. */
+    private boolean isBombCell(int cellX, int cellY) {
+        if (gameMap == null) return false;
+        var rows = gameMap.getMap();
+        if (cellY < 0 || cellY >= rows.size()) return false;
+        var row = rows.get(cellY);
+        if (cellX < 0 || cellX >= row.size()) return false;
+        return row.get(cellX).getContent() == Content.BOMB;
+    }
+
+    /**
+     * Vitesse de déplacement du bot en pixels par frame, selon la difficulté.
+     * Toutes les valeurs divisent exactement TAILLE_TUILE (48) → le bot
+     * atterrit toujours exactement sur une case.
+     *   EASY   → 1 px/frame  (48 frames / case ≈ 0,8 s)
+     *   MEDIUM → 2 px/frame  (24 frames / case ≈ 0,4 s)
+     *   HARD   → 3 px/frame  (16 frames / case ≈ 0,27 s)
+     */
+    private int getBotSpeed(Player bot) {
+        if (bot.getBotDifficulty() == null) return 2;
+        return switch (bot.getBotDifficulty()) {
+            case EASY   -> 1;
+            case MEDIUM -> 2;
+            case HARD   -> 3;
+        };
+    }
+
+    /**
+     * Lance l'animation de mort d'un bot et le supprime du plateau
+     */
+    private void lancerAnimationMortBot(int botIndex) {
+        if (botIndex < 0 || botIndex >= bots.size() || botIndex >= botAnimations.size() || botIndex >= botViews.size()) {
+            return;
+        }
+
+        deadBotIndices.add(botIndex);
+        AnimationJoueur botAnim = botAnimations.get(botIndex);
+        ImageView botView = botViews.get(botIndex);
+
+        // Jouer l'animation de mort
+        botAnim.changerEtat("DEAD");
+
+        // Après 1 seconde, enlever le bot du plateau
+        Timeline removeBotTimeline = new Timeline(new KeyFrame(Duration.seconds(1.0), e -> {
+            plateauGrid.getChildren().remove(botView);
+        }));
+        removeBotTimeline.play();
+    }
+
+    /**
+     * Vérifie si le joueur est le dernier en vie = Victoire !
+     */
+    private void verifierVictoire() {
+        if (bots == null || bots.isEmpty()) {
+            return;
+        }
+
+        // Compter les bots vivants
+        long botsVivants = bots.stream()
+            .filter(bot -> bot.getState() != PlayerState.DEAD)
+            .count();
+
+        // Si aucun bot vivant et joueur vivant = Victoire !
+        if (botsVivants == 0 && playerLives > 0) {
+            lancerSequenceVictoire();
+        }
+    }
+
+    /**
+     * Lance la séquence de victoire quand tous les bots sont morts
+     */
+    protected void lancerSequenceVictoire() {
+        if (endScreenDisplayed) {
+            return;
+        }
+
+        if (movementTimer != null) {
+            movementTimer.stop();
+        }
+        if (chrono != null) {
+            chrono.stop();
+        }
+
+        endScreenDisplayed = true;
+
+        // Afficher un message de victoire après 2 secondes
+        Timeline victoryTimeline = new Timeline(new KeyFrame(Duration.seconds(2.0), e -> {
+            afficherEcranVictoire();
+        }));
+        victoryTimeline.play();
+    }
+
+    /**
+     * Affiche l'écran de victoire
+     */
+    private void afficherEcranVictoire() {
+        Scene scene = plateauGrid.getScene();
+        if (scene == null) {
+            return;
+        }
+
+        Parent root = scene.getRoot();
+        if (!(root instanceof Pane paneRoot)) {
+            return;
+        }
+
+        // Créer une pane globale pour l'écran de victoire (assombri)
+        Pane victoryPane = new Pane();
+        // setManaged(false) pour qu'il se superpose au-dessus sans casser le layout du parent
+        victoryPane.setManaged(false);
+        victoryPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.85);");
+
+        // S'assurer que le pane prend toute la place de la fenêtre
+        victoryPane.layoutXProperty().bind(paneRoot.layoutXProperty().negate());
+        victoryPane.layoutYProperty().bind(paneRoot.layoutYProperty().negate());
+        victoryPane.prefWidthProperty().bind(scene.widthProperty());
+        victoryPane.prefHeightProperty().bind(scene.heightProperty());
+
+        // Boite intérieure pour le cadre stylisé
+        javafx.scene.layout.VBox innerBox = new javafx.scene.layout.VBox(25);
+        innerBox.setAlignment(javafx.geometry.Pos.CENTER);
+        innerBox.setStyle("-fx-background-color: linear-gradient(to bottom right, #FFD700, #FFA500); " +
+                "-fx-padding: 40 60; " +
+                "-fx-background-radius: 20; " +
+                "-fx-border-color: white; " +
+                "-fx-border-width: 4; " +
+                "-fx-border-radius: 20; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 15, 0, 0, 10);");
+        innerBox.setMaxWidth(450);
+
+        // Label de victoire principal
+        Label victoryLabel = new Label("🏆VICTOIRE");
+        victoryLabel.setStyle("-fx-font-size: 44px; -fx-text-fill: #2C3E50; -fx-font-weight: bold; -fx-font-family: 'Arial Black';");
+
+        // Sous-titre
+        Label subtitleLabel = new Label("Tous les adversaires sont vaincus !");
+        subtitleLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: #2C3E50; -fx-font-weight: bold;");
+
+        // Bouton retour au menu
+        javafx.scene.control.Button returnButton = new javafx.scene.control.Button("Retour au Menu");
+        String btnBaseStyle = "-fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 12px 30px; -fx-background-color: #2C3E50; -fx-text-fill: white; -fx-background-radius: 12; -fx-cursor: hand;";
+        String btnHoverStyle = "-fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 12px 30px; -fx-background-color: #1A252F; -fx-text-fill: gold; -fx-background-radius: 12; -fx-cursor: hand;";
+
+        returnButton.setStyle(btnBaseStyle);
+        returnButton.setOnMouseEntered(e -> returnButton.setStyle(btnHoverStyle));
+        returnButton.setOnMouseExited(e -> returnButton.setStyle(btnBaseStyle));
+        returnButton.setOnAction(e -> retournerAuMenu());
+
+        innerBox.getChildren().addAll(victoryLabel, subtitleLabel, returnButton);
+        victoryPane.getChildren().add(innerBox);
+
+        // Centrage manuel de la boite via des bindings
+        innerBox.layoutXProperty().bind(scene.widthProperty().subtract(innerBox.widthProperty()).divide(2));
+        innerBox.layoutYProperty().bind(scene.heightProperty().subtract(innerBox.heightProperty()).divide(2));
+
+        // Animation d'apparition (Scale + Fade)
+        innerBox.setScaleX(0.5);
+        innerBox.setScaleY(0.5);
+        innerBox.setOpacity(0);
+
+        javafx.animation.FadeTransition ft = new javafx.animation.FadeTransition(javafx.util.Duration.seconds(0.6), innerBox);
+        ft.setToValue(1);
+
+        javafx.animation.ScaleTransition st = new javafx.animation.ScaleTransition(javafx.util.Duration.seconds(0.6), innerBox);
+        st.setToX(1.0);
+        st.setToY(1.0);
+        st.setInterpolator(javafx.animation.Interpolator.EASE_OUT);
+
+        paneRoot.getChildren().add(victoryPane);
+        ft.play();
+        st.play();
+
+        // Ajout d'animation de pulse sur le label
+        javafx.animation.ScaleTransition pulse = new javafx.animation.ScaleTransition(javafx.util.Duration.seconds(1.2), victoryLabel);
+        pulse.setByX(0.1);
+        pulse.setByY(0.1);
+        pulse.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        pulse.setAutoReverse(true);
+        pulse.play();
+    }
+
+    /**
+     * Retourne au menu principal
+     */
+    private void retournerAuMenu() {
+        try {
+            // Arrêter les timers
+            if (movementTimer != null) {
+                movementTimer.stop();
+            }
+            if (chrono != null) {
+                chrono.stop();
+            }
+
+            // Charger la scène du menu avec gestion d'erreur
+            FXMLLoader loader = new FXMLLoader();
+            URL resource = getClass().getResource("/iut/clientside/helloView.fxml");
+
+            if (resource == null) {
+                System.err.println("FXML non trouvé: /iut/clientside/helloView.fxml");
+                // Charger simplement une scène vide comme fallback
+                Scene emptyScene = new Scene(new Pane(), 800, 600);
+                Stage stage = (Stage) plateauGrid.getScene().getWindow();
+                stage.setScene(emptyScene);
+                return;
+            }
+
+            loader.setLocation(resource);
+            Parent menuRoot = loader.load();
+            Scene menuScene = new Scene(menuRoot);
+
+            // Changer de scène
+            Stage stage = (Stage) plateauGrid.getScene().getWindow();
+            stage.setScene(menuScene);
+        } catch (IOException e) {
+            System.err.println("Erreur lors du retour au menu: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     private void updateMovement() {
         if (velocityX == 0 && velocityY == 0) return;
 
@@ -968,14 +1693,24 @@ public abstract class JeuController {
         int topCell = (int) ((newY + COLLISION_MARGIN_Y_TOP) / TAILLE_TUILE);
         int bottomCell = (int) ((newY + TAILLE_TUILE - COLLISION_MARGIN_Y_BOT - 1) / TAILLE_TUILE);
 
-        if (isSolid(leftCell, topCell) || isSolid(rightCell, topCell) ||
-                isSolid(leftCell, bottomCell) || isSolid(rightCell, bottomCell)) {
+        if (isSolidForEntity(leftCell, topCell, playerX, playerY) || isSolidForEntity(rightCell, topCell, playerX, playerY) ||
+                isSolidForEntity(leftCell, bottomCell, playerX, playerY) || isSolidForEntity(rightCell, bottomCell, playerX, playerY)) {
+            return;
+        }
+
+        if (checkEntityCollision(newX, newY, playerX, playerY)) {
             return;
         }
 
         playerX = newX;
         playerY = newY;
 
+
+        // Synchroniser avec le Game engine
+        if (joueur != null) {
+            joueur.setPosX((int)playerX);
+            joueur.setPosY((int)playerY);
+        }
         placerSprite(joueurView, playerX, playerY);
 
         if (joueurNameLabel != null) {
@@ -1109,19 +1844,66 @@ public abstract class JeuController {
         return TAILLE_TUILE;
     }
 
+    private boolean isSolidForEntity(int x, int y, double entityX, double entityY) {
+        if (gameMap != null && y >= 0 && y < gameMap.getMap().size() && x >= 0 && x < gameMap.getMap().get(y).size()) {
+            Content content = gameMap.getMap().get(y).get(x).getContent();
+            if (content == Content.WALL || content == Content.BREAKABLE_WALL) return true;
+            if (content == Content.BOMB) {
+                double marginX = 10;
+                double marginYTop = 15;
+                double marginYBot = 5;
+                int oldLeftCell = (int) ((entityX + marginX) / TAILLE_TUILE);
+                int oldRightCell = (int) ((entityX + TAILLE_TUILE - marginX - 1) / TAILLE_TUILE);
+                int oldTopCell = (int) ((entityY + marginYTop) / TAILLE_TUILE);
+                int oldBottomCell = (int) ((entityY + TAILLE_TUILE - marginYBot - 1) / TAILLE_TUILE);
+
+                boolean alreadyInside = (x >= oldLeftCell && x <= oldRightCell) && (y >= oldTopCell && y <= oldBottomCell);
+                return !alreadyInside;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkEntityCollision(double newX, double newY, double myX, double myY) {
+        double marginX = 10;
+        double marginYTop = 15;
+        double marginYBot = 5;
+        double hLeft = newX + marginX;
+        double hRight = newX + TAILLE_TUILE - marginX;
+        double hTop = newY + marginYTop;
+        double hBot = newY + TAILLE_TUILE - marginYBot;
+
+        if (bots != null) {
+            for (Player bot : bots) {
+                if (bot.getState() == PlayerState.DEAD) continue;
+                if (bot.getPosX() == myX && bot.getPosY() == myY) continue;
+                double bLeft = bot.getPosX() + marginX;
+                double bRight = bot.getPosX() + TAILLE_TUILE - marginX;
+                double bTop = bot.getPosY() + marginYTop;
+                double bBot = bot.getPosY() + TAILLE_TUILE - marginYBot;
+                if (hLeft < bRight && hRight > bLeft && hTop < bBot && hBot > bTop) return true;
+            }
+        }
+
+        if (joueur != null && (myX != playerX || myY != playerY)) {
+            if (joueur.getState() != PlayerState.DEAD) {
+                double pLeft = playerX + marginX;
+                double pRight = playerX + TAILLE_TUILE - marginX;
+                double pTop = playerY + marginYTop;
+                double pBot = playerY + TAILLE_TUILE - marginYBot;
+                if (hLeft < pRight && hRight > pLeft && hTop < pBot && hBot > pTop) return true;
+            }
+        }
+        return false;
+    }
+
     private boolean isSolidWall(int x, int y) {
         if (gameMap != null && y >= 0 && y < gameMap.getMap().size() && x >= 0 && x < gameMap.getMap().get(y).size()) {
             return gameMap.getMap().get(y).get(x).getContent() == Content.WALL;
         }
         return true;
     }
-    protected void lancerSequenceVictoire() {
-        if (endScreenDisplayed) {
-            return;
-        }
-
-        velocityX = 0;
-        velocityY = 0;
 
         if (movementTimer != null) {
             movementTimer.stop();
@@ -1133,7 +1915,7 @@ public abstract class JeuController {
         animationPerso.changerEtat("V");
 
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
-        pause.setOnFinished(e -> afficherEcranVictoire());
+        pause.setOnFinished(e -> finDePartie());
         pause.play();
     }
 }

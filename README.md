@@ -47,6 +47,7 @@ Le client se connecte au serveur sur **`localhost:3003`**.
     - gestion des power-ups,
     - détection de fin de partie.
 
+
 ### Côté client
 
 - Point d’entrée JavaFX : **`iut.clientside.HelloApplication`**.

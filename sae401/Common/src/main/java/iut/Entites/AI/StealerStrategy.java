@@ -1,10 +1,13 @@
-package iut.Entites;
+package iut.Entites.AI;
 
 import iut.Cell;
 import iut.Content;
 import iut.Game;
 import iut.Map;
-
+import iut.Entites.Player;
+import iut.Entites.Strategy;
+import iut.Entites.PlayerState;
+import iut.BotDifficulty;
 import java.util.Random;
 
 /**
@@ -95,8 +98,15 @@ public class StealerStrategy implements Strategy {
     }
 
     /**
-     * Phase finale : Aussi voleur mais plus défensif.
-     * En 1v1, le vol continue mais avec plus de prudence.
+     * Phase finale : Le bot devient plus agressif en 1v1.
+     * Objectif : Voler powerups ET attaquer l'adversaire avec des bombes offensives.
+     * Hiérarchie des actions :
+     * 1. Fuir si bombe très dangereuse (auto-préservation)
+     * 2. Attaquer l'adversaire offensivement (nouvelles priorités en 1v1)
+     * 3. Voler les powerups des joueurs
+     * 4. Approcher les murs pour casser offensivement
+     * 5. Chercher les powerups au sol
+     * 6. Exploration agressive
      */
     private void executeFinalPhase(Player player, Game game, BotDifficulty difficulty) {
         // 1. PRIORITÉ 1 : Fuir si bombe très dangereuse
@@ -105,23 +115,30 @@ public class StealerStrategy implements Strategy {
             return;
         }
 
-        // 2. PRIORITÉ 2 : Voler les powerups
+        // 2. PRIORITÉ 2 : NOUVEAU - Attaquer l'adversaire offensivement
+        // Le bot devient agressif en phase finale, pose des bombes pour coincer l'ennemi
+        if (isPlayerNearby(player, game, difficulty)) {
+            attackAdversaryOffensively(player, game, difficulty);
+            return;
+        }
+
+        // 3. PRIORITÉ 3 : Voler les powerups de l'adversaire
         if (stealPowerUpFromPlayer(player, game, difficulty)) {
             return;
         }
 
-        // 3. PRIORITÉ 3 : Chercher les powerups au sol
+        // 4. PRIORITÉ 4 : NOUVEAU - Approcher les murs pour les casser offensivement
+        if (approachWallsForBreaking(player, game, difficulty)) {
+            return;
+        }
+
+        // 5. PRIORITÉ 5 : Chercher les powerups au sol
         if (seekPowerUpOnGround(player, game, difficulty)) {
             return;
         }
 
-        // 4. PRIORITÉ 4 : Casser les murs
-        if (breakWallsForPowerups(player, game, difficulty)) {
-            return;
-        }
-
-        // 5. Exploration
-        exploreForPowerups(player, game, difficulty);
+        // 6. Exploration agressive (cherche l'adversaire)
+        exploreAggressivelyForAdversary(player, game, difficulty);
     }
 
     // ============================================================
@@ -133,23 +150,26 @@ public class StealerStrategy implements Strategy {
      * Se positionne à proximité des joueurs pour prendre leurs powerups.
      */
     private boolean stealPowerUpFromPlayer(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         int visionRadius = difficulty.visionRadius + 1;
 
-        // Chercher les joueurs avec des powerups
-        for (int i = -visionRadius; i <= visionRadius; i++) {
-            for (int j = -visionRadius; j <= visionRadius; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
+        // Chercher les joueurs à proximité
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même et les joueurs morts
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
 
-                if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    if (cell.getContent() == Content.PLAYER) {
-                        // Joueur trouvé ! Se déplacer vers lui pour voler son powerup
-                        moveTowardCoordinate(player, game, x, y, i, j);
-                        return true;
-                    }
-                }
+            // Calculer la distance jusqu'à cet autre joueur
+            int dx = Math.abs(otherPlayer.getPosX() - player.getPosX());
+            int dy = Math.abs(otherPlayer.getPosY() - player.getPosY());
+            int distance = dx + dy; // Manhattan distance
+
+            if (distance <= visionRadius && distance > 0) {
+                // Joueur trouvé ! Se déplacer vers lui pour voler son powerup
+                int deltaX = otherPlayer.getPosX() - player.getPosX();
+                int deltaY = otherPlayer.getPosY() - player.getPosY();
+                moveTowardCoordinate(player, game, otherPlayer.getPosX(), otherPlayer.getPosY(), deltaX, deltaY);
+                return true;
             }
         }
         return false;
@@ -173,7 +193,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.TREASURE) {
                         moveTowardCoordinate(player, game, x, y, i, j);
                         return true;
@@ -204,7 +224,7 @@ public class StealerStrategy implements Strategy {
         };
 
         if (player.getStockBombe() > 0 && random.nextDouble() < wallBreakChance) {
-            player.putBomb();
+            player.setWantsToPutBomb(true);
             return true;
         }
         return false;
@@ -223,7 +243,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BREAKABLE_WALL) {
                         return true;
                     }
@@ -250,7 +270,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         return true;
                     }
@@ -273,7 +293,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         return true;
                     }
@@ -287,8 +307,6 @@ public class StealerStrategy implements Strategy {
      * Fuit une bombe en trouvant la meilleure direction.
      */
     private void fleeBomb(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-
         String[] directions = {"N", "S", "E", "W"};
         int maxDistance = -1;
         String bestDirection = null;
@@ -325,7 +343,7 @@ public class StealerStrategy implements Strategy {
                 int y = playerCoord[1] + j;
 
                 if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
+                    Cell cell = game.getMap().getMap().get(y).get(x);
                     if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) {
                         int distance = Math.abs(i) + Math.abs(j);
                         if (distance < minDistance) {
@@ -340,6 +358,102 @@ public class StealerStrategy implements Strategy {
     }
 
     // ============================================================
+    // PHASE FINALE : OFFENSIVE
+    // ============================================================
+
+    /**
+     * Attaque l'adversaire offensivement en phase finale (1v1).
+     * Le bot pose des bombes pour coincer et suit l'ennemi.
+     * Adaptation par difficulté : EASY pose partout, HARD stratégiquement.
+     */
+    private void attackAdversaryOffensively(Player player, Game game, BotDifficulty difficulty) {
+        // Poser une bombe offensive (chance augmentée en phase finale)
+        double bombChanceOffensive = switch (difficulty) {
+            case EASY -> 0.75;   // 75% - Pose des bombes agressivement
+            case MEDIUM -> 0.6;  // 60% - Pose régulièrement
+            case HARD -> 0.4;    // 40% - Pose stratégiquement
+        };
+
+        if (player.getStockBombe() > 0 && random.nextDouble() < bombChanceOffensive) {
+            player.setWantsToPutBomb(true);
+        }
+
+        // Se déplacer vers l'adversaire
+        String[] directions = {"N", "S", "E", "W"};
+        int minDistance = Integer.MAX_VALUE;
+        String bestDirection = null;
+
+        for (String dir : directions) {
+            int distance = calculateDistanceToPlayer(player, game, dir);
+            if (distance < minDistance && distance > 0) {
+                minDistance = distance;
+                bestDirection = dir;
+            }
+        }
+
+        if (bestDirection != null) {
+            player.deplacer(bestDirection);
+        }
+    }
+
+    /**
+     * Approche les murs pour les casser offensivement en phase finale.
+     * Le bot casse les murs pour créer des voies vers l'adversaire.
+     */
+    private boolean approachWallsForBreaking(Player player, Game game, BotDifficulty difficulty) {
+        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
+        int searchRadius = difficulty.visionRadius;
+
+        // Chercher un mur dans le rayon de vision
+        for (int i = -searchRadius; i <= searchRadius; i++) {
+            for (int j = -searchRadius; j <= searchRadius; j++) {
+                int x = playerCoord[0] + i;
+                int y = playerCoord[1] + j;
+
+                if (isValidCoordinate(game.getMap(), x, y)) {
+                    Cell cell = game.getMap().getMap().get(y).get(x);
+                    if (cell.getContent() == Content.BREAKABLE_WALL) {
+                        // Trouver le mur et s'en approcher, puis le casser
+                        moveTowardCoordinate(player, game, x, y, i, j);
+
+                        // Chance de poser une bombe pour casser le mur
+                        double wallBreakChance = switch (difficulty) {
+                            case EASY -> 0.8;    // 80% - Casse agressivement
+                            case MEDIUM -> 0.65; // 65% - Casse régulièrement
+                            case HARD -> 0.5;    // 50% - Casse stratégiquement
+                        };
+
+                        if (player.getStockBombe() > 0 && random.nextDouble() < wallBreakChance) {
+                            player.setWantsToPutBomb(true);
+                            return true;
+                        }
+                        return true; // Au moins on s'approche du mur
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Explore la carte agressivement pour trouver et traquer l'adversaire.
+     * Utilise une probabilité adaptée à la difficulté.
+     */
+    private void exploreAggressivelyForAdversary(Player player, Game game, BotDifficulty difficulty) {
+        double explorationChance = switch (difficulty) {
+            case EASY -> 0.9;    // 90% - Cherche partout
+            case MEDIUM -> 0.85; // 85% - Exploration active
+            case HARD -> 0.75;   // 75% - Exploration calculée
+        };
+
+        if (random.nextDouble() < explorationChance) {
+            String[] directions = {"N", "S", "E", "W"};
+            String randomDirection = directions[random.nextInt(directions.length)];
+            player.deplacer(randomDirection);
+        }
+    }
+
+    // ============================================================
     // ÉVITE LES JOUEURS
     // ============================================================
 
@@ -347,20 +461,22 @@ public class StealerStrategy implements Strategy {
      * Vérifie s'il y a un joueur à proximité.
      */
     private boolean isPlayerNearby(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         int radius = difficulty.dangerRadius;
 
-        for (int i = -radius; i <= radius; i++) {
-            for (int j = -radius; j <= radius; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
+        // Chercher les autres joueurs dans la liste de la Game
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même et les joueurs morts
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
 
-                if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    if (cell.getContent() == Content.PLAYER) {
-                        return true;
-                    }
-                }
+            // Calculer la distance jusqu'à cet autre joueur
+            int dx = Math.abs(otherPlayer.getPosX() - player.getPosX());
+            int dy = Math.abs(otherPlayer.getPosY() - player.getPosY());
+            int distance = dx + dy; // Manhattan distance
+
+            if (distance <= radius && distance > 0) {
+                return true;
             }
         }
         return false;
@@ -370,8 +486,6 @@ public class StealerStrategy implements Strategy {
      * Évite un joueur en se dirigeant dans l'autre direction.
      */
     private void avoidPlayer(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-
         String[] directions = {"N", "S", "E", "W"};
         int maxDistance = -1;
         String bestDirection = null;
@@ -394,23 +508,31 @@ public class StealerStrategy implements Strategy {
      * Calcule la distance jusqu'au joueur le plus proche.
      */
     private int calculateDistanceToPlayer(Player player, Game game, String direction) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
         int minDistance = Integer.MAX_VALUE;
-        int searchRadius = 10;
 
-        for (int i = -searchRadius; i <= searchRadius; i++) {
-            for (int j = -searchRadius; j <= searchRadius; j++) {
-                int x = playerCoord[0] + i;
-                int y = playerCoord[1] + j;
+        // Chercher le plus proche joueur dans la direction donnée
+        for (Player otherPlayer : game.getPlayers()) {
+            // Ignorer le bot lui-même et les joueurs morts
+            if (otherPlayer == player || otherPlayer.getState() == PlayerState.DYING) {
+                continue;
+            }
 
-                if (isValidCoordinate(game.getMap(), x, y)) {
-                    Cell cell = game.getMap().getCellByPixel(x, y);
-                    if (cell.getContent() == Content.PLAYER) {
-                        int distance = Math.abs(i) + Math.abs(j);
-                        if (distance < minDistance) {
-                            minDistance = distance;
-                        }
-                    }
+            int dx = otherPlayer.getPosX() - player.getPosX();
+            int dy = otherPlayer.getPosY() - player.getPosY();
+
+            // Vérifier si le joueur est dans la direction demandée
+            boolean inDirection = false;
+            switch (direction) {
+                case "N" -> inDirection = (dy > 0);      // Nord = augmenter Y
+                case "S" -> inDirection = (dy < 0);      // Sud = diminuer Y
+                case "E" -> inDirection = (dx > 0);      // Est = augmenter X
+                case "W" -> inDirection = (dx < 0);      // Ouest = diminuer X
+            }
+
+            if (inDirection) {
+                int distance = Math.abs(dx) + Math.abs(dy);
+                if (distance < minDistance) {
+                    minDistance = distance;
                 }
             }
         }
