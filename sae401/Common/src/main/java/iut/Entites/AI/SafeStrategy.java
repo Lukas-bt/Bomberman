@@ -22,8 +22,17 @@ import java.util.Random;
  * - HARD : Vision large, réaction rapide, stratégie avancée
  */
 public class SafeStrategy implements Strategy {
+    private int ticksSinceCreation = 0;
 
-    private Random random = new Random();
+    @Override
+    public int getTicksSinceCreation() {
+        return ticksSinceCreation;
+    }
+
+    @Override
+    public void incrementTicks() {
+        ticksSinceCreation++;
+    }
 
     /**
      * Exécute la stratégie du bot Safe adaptée à la difficulté.

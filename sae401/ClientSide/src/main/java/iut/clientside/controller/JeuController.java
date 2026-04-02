@@ -1168,6 +1168,7 @@ public abstract class JeuController {
                 try {
                     if (bot.getStrategy() != null) {
                         bot.getStrategy().execute(bot, gameEngine);
+                        bot.getStrategy().incrementTicks(); // Incrémenter le compteur de ticks
                     }
                 } catch (Exception e) {
                     System.err.println("Exception dans la stratégie du bot " + bot.getName() + " : " + e.getMessage());
@@ -1178,6 +1179,11 @@ public abstract class JeuController {
                 // a pu faire depuis la stratégie pour forcer le bot à utiliser le tile-movement du Controller.
                 bot.setPosX(posX);
                 bot.setPosY(posY);
+
+                // Condition pour empêcher de poser une bombe au début
+                if (bot.getStrategy() != null && bot.getStrategy().getTicksSinceCreation() < 50) { // ~1 seconde de délai
+                    bot.setWantsToPutBomb(false);
+                }
 
                 // 2) Poser une bombe si demandé
                 if (bot.isWantsToPutBomb()) {
@@ -1667,6 +1673,7 @@ public abstract class JeuController {
         double hBot = newY + TAILLE_TUILE - marginYBot;
 
         if (bots != null) {
+            /* Boucle de collision entre bots désactivée
             for (Player bot : bots) {
                 if (bot.getState() == PlayerState.DEAD) continue;
                 if (bot.getPosX() == myX && bot.getPosY() == myY) continue;
@@ -1676,6 +1683,7 @@ public abstract class JeuController {
                 double bBot = bot.getPosY() + TAILLE_TUILE - marginYBot;
                 if (hLeft < bRight && hRight > bLeft && hTop < bBot && hBot > bTop) return true;
             }
+            */
         }
 
         if (joueur != null && (myX != playerX || myY != playerY)) {
@@ -1701,50 +1709,76 @@ public abstract class JeuController {
         java.util.Queue<GridPosition> queue = new java.util.LinkedList<>();
         java.util.Map<GridPosition, GridPosition> parentMap = new HashMap<>();
         Set<GridPosition> visited = new HashSet<>();
+        List<GridPosition> safeDestinations = new ArrayList<>();
+        int minDistance = -1;
 
         GridPosition startPos = new GridPosition(startX, startY);
         queue.add(startPos);
         visited.add(startPos);
 
-        String[] directions = {"N", "S", "E", "W"};
-        int[] dx = {0, 0, 1, -1};
-        int[] dy = {-1, 1, 0, 0};
-
         while (!queue.isEmpty()) {
             GridPosition current = queue.poll();
+            int distance = Math.abs(current.getX() - startX) + Math.abs(current.getY() - startY);
 
-            // Si on est à 2 cases ou plus, c'est une destination sûre.
-            if (Math.abs(current.getX() - startX) + Math.abs(current.getY() - startY) >= 2) {
-                // On a trouvé une destination, maintenant on retrace le chemin pour trouver le premier pas.
-                GridPosition step = current;
-                while (parentMap.containsKey(step) && !parentMap.get(step).equals(startPos)) {
-                    step = parentMap.get(step);
-                }
-
-                // Quelle direction a-t-on prise pour aller de startPos à step ?
-                int moveX = step.getX() - startX;
-                int moveY = step.getY() - startY;
-                if (moveY == -1) return "N";
-                if (moveY == 1) return "S";
-                if (moveX == 1) return "E";
-                if (moveX == -1) return "W";
+            // Si on a déjà trouvé des destinations et que la distance actuelle est plus grande, on arrête.
+            if (minDistance != -1 && distance > minDistance) {
+                break;
             }
 
-            // Explorer les voisins
-            for (int i = 0; i < 4; i++) {
-                int nextX = current.getX() + dx[i];
-                int nextY = current.getY() + dy[i];
-                GridPosition nextPos = new GridPosition(nextX, nextY);
+            // Si on est à 2 cases ou plus, c'est une destination sûre potentielle.
+            if (distance >= 2) {
+                if (minDistance == -1) {
+                    minDistance = distance; // Première destination trouvée, on fixe la distance minimale.
+                }
+                safeDestinations.add(current);
+            }
 
-                if (isWalkableForFlee(nextX, nextY) && !visited.contains(nextPos)) {
-                    visited.add(nextPos);
-                    queue.add(nextPos);
-                    parentMap.put(nextPos, current);
+            // Explorer les voisins (uniquement si on n'a pas encore trouvé de chemin ou si on est encore dans la distance min)
+            if (minDistance == -1 || distance < minDistance) {
+                String[] directions = {"N", "S", "E", "W"};
+                int[] dx = {0, 0, 1, -1};
+                int[] dy = {-1, 1, 0, 0};
+                for (int i = 0; i < 4; i++) {
+                    int nextX = current.getX() + dx[i];
+                    int nextY = current.getY() + dy[i];
+                    GridPosition nextPos = new GridPosition(nextX, nextY);
+
+                    if (isWalkableForFlee(nextX, nextY) && !visited.contains(nextPos)) {
+                        visited.add(nextPos);
+                        queue.add(nextPos);
+                        parentMap.put(nextPos, current);
+                    }
                 }
             }
         }
 
-        return null; // Aucune échappatoire trouvée
+        if (safeDestinations.isEmpty()) {
+            return null; // Aucune échappatoire trouvée
+        }
+
+        // On a une ou plusieurs destinations sûres à la même distance minimale.
+        // On retrace le premier pas pour chacune et on stocke les directions uniques.
+        Set<String> possibleDirections = new HashSet<>();
+        for (GridPosition destination : safeDestinations) {
+            GridPosition step = destination;
+            while (parentMap.containsKey(step) && !parentMap.get(step).equals(startPos)) {
+                step = parentMap.get(step);
+            }
+            int moveX = step.getX() - startX;
+            int moveY = step.getY() - startY;
+            if (moveY == -1) possibleDirections.add("N");
+            if (moveY == 1) possibleDirections.add("S");
+            if (moveX == 1) possibleDirections.add("E");
+            if (moveX == -1) possibleDirections.add("W");
+        }
+
+        if (possibleDirections.isEmpty()) {
+            return null;
+        }
+
+        // Choisir une direction au hasard
+        List<String> directionsList = new ArrayList<>(possibleDirections);
+        return directionsList.get(new Random().nextInt(directionsList.size()));
     }
 
     /**

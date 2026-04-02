@@ -22,8 +22,17 @@ import java.util.Random;
  * - HARD : Attaque implacablement, esquive presque tout, stratégique
  */
 public class AggressiveStrategy implements Strategy {
+    private int ticksSinceCreation = 0;
 
-    private Random random = new Random();
+    @Override
+    public int getTicksSinceCreation() {
+        return ticksSinceCreation;
+    }
+
+    @Override
+    public void incrementTicks() {
+        ticksSinceCreation++;
+    }
 
     /**
      * Exécute la stratégie agressive du bot.

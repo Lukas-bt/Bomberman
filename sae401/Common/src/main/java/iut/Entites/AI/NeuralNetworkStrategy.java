@@ -9,9 +9,8 @@ import iut.Entites.Strategy;
  * Utilise un NeuralNetwork pour prendre les décisions
  */
 public class NeuralNetworkStrategy implements Strategy {
-
-    private NeuralNetwork brain;
-    private String name;
+    private NeuralNetwork network;
+    private int ticksSinceCreation = 0;
 
     /**
      * Constructeur
@@ -31,7 +30,17 @@ public class NeuralNetworkStrategy implements Strategy {
     }
 
     @Override
-    public void execute(Player player, Game game) {
+    public int getTicksSinceCreation() {
+        return ticksSinceCreation;
+    }
+
+    @Override
+    public void incrementTicks() {
+        ticksSinceCreation++;
+    }
+
+    @Override
+    public void execute(Player player, GameEngine gameEngine) {
         // ============================================================
         // COUCHE 1 : CAPTEURS
         // ============================================================
