@@ -9,7 +9,8 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-public class HelloApplication extends Application {
+public class
+HelloApplication extends Application {
 
     private static Stage primaryStage;
 
