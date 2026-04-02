@@ -95,6 +95,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
                 case BOMB_EXPLODED -> {
                     if (message instanceof BombExplodedMessage bombMsg) {
+                        SoundEffectManager.playBombExplosion();
                         removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
                         handleRemoteDeaths(bombMsg.getDeadPlayerIds());
@@ -189,6 +190,8 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         if (activeBombViews.containsKey(key)) {
             return;
         }
+        
+        SoundEffectManager.playBombPlaced();
 
         ImageView bombView = new ImageView();
         bombView.setFitWidth(getTileSize());
@@ -246,3 +249,4 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         }
     }
 }
+

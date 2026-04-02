@@ -635,6 +635,8 @@ public abstract class JeuController {
         int bombY = bomb.getPosY() / TAILLE_TUILE;
 
         gameMap.getMap().get(bombY).get(bombX).setContent(Content.BOMB);
+        
+        SoundEffectManager.playBombPlaced();
 
         ImageView bombeView = new ImageView();
         bombeView.setFitWidth(TAILLE_TUILE);
@@ -669,20 +671,10 @@ public abstract class JeuController {
      * Gère l'explosion d'une bombe de bot
      */
     private void exploserBombeBot(Bomb bomb, int bombX, int bombY, ImageView bombeView) {
-        Player owner = activeBombOwners.get(bomb);
-
         plateauGrid.getChildren().remove(bombeView);
         activeBombViews.remove(bomb);
-        activeBombOwners.remove(bomb);
-        gameEngine.getBombs().remove(bomb);
-        if (owner != null && owner.getStockBombe() < owner.getStockBombeMax()) {
-            owner.setStockBombe(owner.getStockBombe() + 1);
-        }
-
-        // Remettre la case de la bombe à EMPTY
-        if (bombX >= 0 && bombX < NB_COLONNES && bombY >= 0 && bombY < NB_LIGNES) {
-            gameMap.getMap().get(bombY).get(bombX).setContent(Content.EMPTY);
-        }
+        
+        SoundEffectManager.playBombExplosion();
 
         List<ImageView> explosionViews = new ArrayList<>();
         List<GridPosition> fireCells = new ArrayList<>();
