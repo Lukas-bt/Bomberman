@@ -1186,6 +1186,19 @@ public abstract class JeuController {
                         gameEngine.getBombs().add(bomb);
                         activeBombOwners.put(bomb, bot);
                         afficherBombeBot(bomb);
+
+                        // NOUVELLE LOGIQUE DE FUITE IMMÉDIATE
+                        int bombCellX = bomb.getPosX() / TAILLE_TUILE;
+                        int bombCellY = bomb.getPosY() / TAILLE_TUILE;
+                        String fleeDirection = findFleeDirection(bombCellX, bombCellY);
+                        if (fleeDirection != null) {
+                            bot.setDirection(fleeDirection);
+                            // On saute le reste de la logique de décision pour ce tick
+                            // pour forcer le mouvement de fuite.
+                            bot.setWantsToPutBomb(false); // S'assurer que la demande est consommée
+                            updateBotMovement(bot, speed); // Appliquer le mouvement immédiatement
+                            continue;
+                        }
                     }
                     bot.setWantsToPutBomb(false);
                 }
@@ -1660,6 +1673,74 @@ public abstract class JeuController {
             }
         }
         return false;
+    }
+
+    /**
+     * Trouve la direction du premier pas pour fuir vers la case sûre la plus proche.
+     * Utilise une recherche en largeur (BFS) pour trouver un chemin.
+     * @param startX La coordonnée X de départ (case de la bombe).
+     * @param startY La coordonnée Y de départ (case de la bombe).
+     * @return La direction ("N", "S", "E", "W") ou null si aucune fuite n'est possible.
+     */
+    private String findFleeDirection(int startX, int startY) {
+        java.util.Queue<GridPosition> queue = new java.util.LinkedList<>();
+        java.util.Map<GridPosition, GridPosition> parentMap = new HashMap<>();
+        Set<GridPosition> visited = new HashSet<>();
+
+        GridPosition startPos = new GridPosition(startX, startY);
+        queue.add(startPos);
+        visited.add(startPos);
+
+        String[] directions = {"N", "S", "E", "W"};
+        int[] dx = {0, 0, 1, -1};
+        int[] dy = {-1, 1, 0, 0};
+
+        while (!queue.isEmpty()) {
+            GridPosition current = queue.poll();
+
+            // Si on est à 2 cases ou plus, c'est une destination sûre.
+            if (Math.abs(current.getX() - startX) + Math.abs(current.getY() - startY) >= 2) {
+                // On a trouvé une destination, maintenant on retrace le chemin pour trouver le premier pas.
+                GridPosition step = current;
+                while (parentMap.containsKey(step) && !parentMap.get(step).equals(startPos)) {
+                    step = parentMap.get(step);
+                }
+
+                // Quelle direction a-t-on prise pour aller de startPos à step ?
+                int moveX = step.getX() - startX;
+                int moveY = step.getY() - startY;
+                if (moveY == -1) return "N";
+                if (moveY == 1) return "S";
+                if (moveX == 1) return "E";
+                if (moveX == -1) return "W";
+            }
+
+            // Explorer les voisins
+            for (int i = 0; i < 4; i++) {
+                int nextX = current.getX() + dx[i];
+                int nextY = current.getY() + dy[i];
+                GridPosition nextPos = new GridPosition(nextX, nextY);
+
+                if (isWalkableForFlee(nextX, nextY) && !visited.contains(nextPos)) {
+                    visited.add(nextPos);
+                    queue.add(nextPos);
+                    parentMap.put(nextPos, current);
+                }
+            }
+        }
+
+        return null; // Aucune échappatoire trouvée
+    }
+
+    /**
+     * Vérifie si une case est traversable pour la fuite (pas un mur, pas une autre bombe).
+     */
+    private boolean isWalkableForFlee(int x, int y) {
+        if (x < 0 || x >= NB_COLONNES || y < 0 || y >= NB_LIGNES) {
+            return false;
+        }
+        Content content = gameMap.getMap().get(y).get(x).getContent();
+        return content != Content.WALL && content != Content.BREAKABLE_WALL && content != Content.BOMB;
     }
 
     private boolean isSolidWall(int x, int y) {
