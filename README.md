@@ -14,8 +14,6 @@ Le client se connecte au serveur sur **`localhost:3003`**.
 
 ## 👥 Équipe (9 étudiants)
 
-> À compléter avec les noms/prénoms de votre groupe.
-
 1. Brillant Lukas
 2. Duhamel Matheo
 3. Heuze Raphael
