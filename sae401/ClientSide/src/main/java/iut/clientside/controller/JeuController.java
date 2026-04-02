@@ -608,24 +608,27 @@ public abstract class JeuController {
         String key = toBombKey(x, y);
         removePowerUp(x, y);
 
-        Circle circle = new Circle(TAILLE_TUILE * 0.22);
-        circle.setFill(Color.rgb(35, 35, 35, 0.92));
-        circle.setStroke(Color.GOLD);
-        circle.setStrokeWidth(2);
+        String imagePath = switch (type) {
+            case BOMB_COUNT -> "/iut/clientside/media/PowerUp_BombePlus1.png";
+            case BOMB_RADIUS -> "/iut/clientside/media/PowerUp_ZoneBombe.png";
+            case SPEED -> "/iut/clientside/media/PowerUp_Vitesse.png";
+            case BOMB_TIMER -> "/iut/clientside/media/PowerUp_TimeBombe.png";
+        };
 
-        Label label = new Label(type.getIcon());
-        label.setMouseTransparent(true);
-        label.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        URL url = getClass().getResource(imagePath);
+        ImageView powerUpView = new ImageView();
+        powerUpView.setFitWidth(TAILLE_TUILE);
+        powerUpView.setFitHeight(TAILLE_TUILE);
+        powerUpView.setPreserveRatio(true);
+        powerUpView.setMouseTransparent(true);
 
-        StackPane badge = new StackPane(circle, label);
-        badge.setMouseTransparent(true);
-        badge.setPrefSize(TAILLE_TUILE, TAILLE_TUILE);
-        badge.setMinSize(TAILLE_TUILE, TAILLE_TUILE);
-        badge.setMaxSize(TAILLE_TUILE, TAILLE_TUILE);
+        if (url != null) {
+            powerUpView.setImage(new Image(url.toExternalForm()));
+        }
 
-        plateauGrid.add(badge, x, y);
-        badge.toFront();
-        activePowerUpViews.put(key, badge);
+        plateauGrid.add(powerUpView, x, y);
+        powerUpView.toFront();
+        activePowerUpViews.put(key, powerUpView);
     }
 
     private void removePowerUp(int x, int y) {

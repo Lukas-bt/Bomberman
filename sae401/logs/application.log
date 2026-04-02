@@ -1296,3 +1296,14 @@
 [2026-04-01 23:20:36] [INFO] [Serveur] Client #2 (Player) déconnecté
 [2026-04-01 23:20:40] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
 [2026-04-01 23:20:40] [INFO] [Serveur] Client #3 créé
+[2026-04-02 09:14:12] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 09:14:20] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:14:20] [INFO] [Serveur] Client #1 créé
+[2026-04-02 09:34:41] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-04-02 09:34:41] [INFO] [Serveur] Client #1 déconnecté
+[2026-04-02 09:34:47] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:34:47] [INFO] [Serveur] Client #2 créé
+[2026-04-02 09:57:23] [INFO] [#2] Client déconnecté ou erreur de flux.
+[2026-04-02 09:57:23] [INFO] [Serveur] Client #2 déconnecté
+[2026-04-02 09:57:34] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:57:34] [INFO] [Serveur] Client #3 créé

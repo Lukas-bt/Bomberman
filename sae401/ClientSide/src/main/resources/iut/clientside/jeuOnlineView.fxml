@@ -2,37 +2,54 @@
 
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.shape.*?>
 
 <BorderPane fx:controller="iut.clientside.controller.JeuOnlineController"
-            style="-fx-background-color: #1a1a2e;"
+            style="-fx-background-color: #0d0d1a;"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1">
 
     <top>
-        <HBox alignment="CENTER" style="-fx-padding: 8 16 8 16; -fx-background-color: rgba(0,0,0,0.5);">
-
-            <!-- Gauche : coeurs -->
-            <HBox fx:id="heartsBox" alignment="CENTER_LEFT" spacing="4"
-                  style="-fx-min-width: 160;">
-                <Label fx:id="labelVies" text="❤ ❤ ❤"
-                       style="-fx-text-fill: #e74c3c; -fx-font-size: 22px;"/>
-            </HBox>
-
-            <!-- Centre : temps -->
-            <HBox alignment="CENTER" HBox.hgrow="ALWAYS">
-                <Label fx:id="labelTemps" text="3:00"
-                       style="-fx-text-fill: white; -fx-font-size: 28px; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
-            </HBox>
-
-            <!-- Droite : stats + pseudo -->
-            <HBox alignment="CENTER_RIGHT" spacing="12" style="-fx-min-width: 300;">
-                <Label fx:id="labelScore" text="💣 1   🔥 1   ⚡ 10   ⏱ 2.00s"
-                       style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+        <HBox alignment="CENTER" style="
+            -fx-padding: 10 20 10 20;
+            -fx-background-color: linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0.4));
+            -fx-border-color: rgba(255,255,255,0.08);
+            -fx-border-width: 0 0 1 0;
+        ">
+            <!-- GAUCHE : vies + pseudo -->
+            <VBox alignment="CENTER_LEFT" spacing="2" HBox.hgrow="ALWAYS">
                 <Label fx:id="labelPseudo" text="Joueur"
-                       style="-fx-text-fill: #f39c12; -fx-font-size: 16px; -fx-font-weight: bold;"/>
-            </HBox>
+                       style="-fx-text-fill: #f39c12; -fx-font-size: 13px; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
+                <Label fx:id="labelVies" text="❤ ❤ ❤"
+                       style="-fx-text-fill: #e74c3c; -fx-font-size: 24px;"/>
+            </VBox>
 
+            <!-- CENTRE : temps -->
+            <VBox alignment="CENTER" spacing="0">
+                <Label text="TEMPS" style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 10px; -fx-font-family: 'Monospaced'; -fx-font-weight: bold;"/>
+                <Label fx:id="labelTemps" text="3:00"
+                       style="
+                           -fx-text-fill: white;
+                           -fx-font-size: 36px;
+                           -fx-font-weight: bold;
+                           -fx-font-family: 'Monospaced';
+                           -fx-effect: dropshadow(gaussian, rgba(255,200,0,0.4), 12, 0.3, 0, 0);
+                       "/>
+            </VBox>
+
+            <!-- DROITE : stats power-ups -->
+            <VBox alignment="CENTER_RIGHT" spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="POWER-UPS" style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 10px; -fx-font-family: 'Monospaced'; -fx-font-weight: bold;"/>
+                <Label fx:id="labelScore" text="💣 1   🔥 1   ⚡ 10   ⏱ 2.00s"
+                       style="
+                           -fx-text-fill: #ecf0f1;
+                           -fx-font-size: 15px;
+                           -fx-font-weight: bold;
+                           -fx-font-family: 'Monospaced';
+                           -fx-background-color: rgba(255,255,255,0.06);
+                           -fx-background-radius: 8;
+                           -fx-padding: 4 10 4 10;
+                       "/>
+            </VBox>
         </HBox>
     </top>
 
