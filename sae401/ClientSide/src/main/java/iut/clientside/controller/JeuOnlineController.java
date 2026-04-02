@@ -30,6 +30,8 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     private final Map<String, AnimationJoueur> otherPlayerAnimations = new HashMap<>();
     private final Map<String, Label> otherPlayerLabels = new HashMap<>();
     private final Map<String, ImageView> activeBombViews = new HashMap<>();
+    private boolean localPlayerDiedInLatestExplosion = false;
+    private boolean pendingLoseScreenAfterDeathAnimation = false;
 
     @Override
     public void initialize() {
@@ -97,6 +99,7 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
                 case BOMB_EXPLODED -> {
                     if (message instanceof BombExplodedMessage bombMsg) {
+                        localPlayerDiedInLatestExplosion = bombMsg.getDeadPlayerIds().contains(PlayerConfig.getInstance().getPseudo());
                         removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
                         handleRemoteDeaths(bombMsg.getDeadPlayerIds());
@@ -248,15 +251,34 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         }
     }
 
+    @Override
+    protected boolean shouldShowLoseScreenAfterDeathAnimation() {
+        return pendingLoseScreenAfterDeathAnimation;
+    }
+
     private void handleGameEnd(GameEndMessage msg) {
         String myId = PlayerConfig.getInstance().getPseudo();
 
         if (msg.getWinnerId() != null && msg.getWinnerId().equals(myId)) {
+            pendingLoseScreenAfterDeathAnimation = false;
             lancerSequenceVictoire();
-        } else {
-            // Le perdant a normalement déjà sa séquence de mort.
-            // Si jamais ce n'est pas le cas, on force la fin.
-            finDePartie();
+            return;
         }
+
+        pendingLoseScreenAfterDeathAnimation = true;
+
+        if (!isDeathSequenceRunning()) {
+            afficherEcranDefaite();
+            return;
+        }
+
+        if (localPlayerDiedInLatestExplosion) {
+            if (isDeathAnimationCompleted()) {
+                lancerTransitionMortVersEcranDeFin();
+            }
+            return;
+        }
+
+        afficherEcranDefaite();
     }
 }

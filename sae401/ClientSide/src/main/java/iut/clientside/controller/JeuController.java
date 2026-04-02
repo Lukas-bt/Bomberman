@@ -52,7 +52,8 @@ public abstract class JeuController {
 
     private enum EndGameCause {
         TIME_UP,
-        PLAYER_DEAD
+        PLAYER_DEAD,
+        PLAYER_WIN
     }
 
     private static final class ActiveBomb {
@@ -103,6 +104,7 @@ public abstract class JeuController {
     private int sendCounter = 0;
     private int playerLives = 3;
     private boolean deathSequenceRunning = false;
+    private boolean deathAnimationCompleted = false;
     private boolean endScreenDisplayed = false;
     private EndGameCause endGameCause = EndGameCause.TIME_UP;
     private final java.util.Map<String, ActiveBomb> activeBombs = new HashMap<>();
@@ -340,9 +342,11 @@ public abstract class JeuController {
     }
 
     private String buildEndMessage(EndGameCause cause) {
-        return cause == EndGameCause.PLAYER_DEAD
-                ? "Vous êtes mort !"
-                : "Le temps de jeu est écoulé !";
+        return switch (cause) {
+            case PLAYER_DEAD -> "Vous êtes mort !";
+            case PLAYER_WIN -> "Vous avez gagné !";
+            case TIME_UP -> "Le temps de jeu est écoulé !";
+        };
     }
 
     void finDePartie(EndGameCause cause) {
@@ -674,6 +678,7 @@ public abstract class JeuController {
         }
 
         deathSequenceRunning = true;
+        deathAnimationCompleted = false;
         velocityX = 0;
         velocityY = 0;
         SoundEffectManager.playPlayerDeath();
@@ -685,7 +690,18 @@ public abstract class JeuController {
             chrono.stop();
         }
 
-        animationPerso.jouerAnimationMort(this::jouerTransitionMortVersFin);
+        onLocalPlayerEliminated();
+        animationPerso.jouerAnimationMort(this::onDeathAnimationFinished);
+    }
+
+    private void onDeathAnimationFinished() {
+        deathAnimationCompleted = true;
+
+        if (shouldShowLoseScreenAfterDeathAnimation()) {
+            jouerTransitionMortVersFin();
+        } else {
+            onDeathAnimationCompletedWithoutEndScreen();
+        }
     }
 
     private void jouerTransitionMortVersFin() {
@@ -1025,6 +1041,36 @@ public abstract class JeuController {
         }
     }
 
+    protected void onLocalPlayerEliminated() {
+    }
+
+    protected boolean shouldShowLoseScreenAfterDeathAnimation() {
+        return true;
+    }
+
+    protected void onDeathAnimationCompletedWithoutEndScreen() {
+    }
+
+    protected boolean isDeathSequenceRunning() {
+        return deathSequenceRunning;
+    }
+
+    protected boolean isDeathAnimationCompleted() {
+        return deathAnimationCompleted;
+    }
+
+    protected void afficherEcranDefaite() {
+        finDePartie(EndGameCause.PLAYER_DEAD);
+    }
+
+    protected void afficherEcranVictoire() {
+        finDePartie(EndGameCause.PLAYER_WIN);
+    }
+
+    protected void lancerTransitionMortVersEcranDeFin() {
+        jouerTransitionMortVersFin();
+    }
+
     protected boolean isServerAuthoritativeBombs() {
         return false;
     }
@@ -1061,7 +1107,7 @@ public abstract class JeuController {
         animationPerso.changerEtat("V");
 
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
-        pause.setOnFinished(e -> finDePartie());
+        pause.setOnFinished(e -> afficherEcranVictoire());
         pause.play();
     }
 }
