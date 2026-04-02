@@ -106,6 +106,7 @@ public abstract class JeuController {
     private boolean deathSequenceRunning = false;
     private boolean deathAnimationCompleted = false;
     private boolean endScreenDisplayed = false;
+    private Pane deathOverlayPane;
     private EndGameCause endGameCause = EndGameCause.TIME_UP;
     private final java.util.Map<String, ActiveBomb> activeBombs = new HashMap<>();
     private final java.util.Map<String, Node> activePowerUpViews = new HashMap<>();
@@ -710,13 +711,13 @@ public abstract class JeuController {
     private void jouerTransitionMortVersFin() {
         Scene scene = plateauGrid.getScene();
         if (scene == null) {
-            finDePartie(EndGameCause.PLAYER_DEAD);
+            onLocalPlayerDeathSequenceFinished();
             return;
         }
 
         Parent root = scene.getRoot();
         if (!(root instanceof Pane paneRoot)) {
-            finDePartie(EndGameCause.PLAYER_DEAD);
+            onLocalPlayerDeathSequenceFinished();
             return;
         }
 
@@ -732,6 +733,7 @@ public abstract class JeuController {
 
         paneRoot.getChildren().add(overlayPane);
         overlayPane.toFront();
+        deathOverlayPane = overlayPane;
 
         double startRadius = Math.hypot(scene.getWidth(), scene.getHeight());
         double finalRadius = TAILLE_TUILE * 0.7;
@@ -754,11 +756,32 @@ public abstract class JeuController {
         );
 
         irisOutTimeline.setOnFinished(e -> {
-            PauseTransition holdOnDeath = new PauseTransition(Duration.seconds(1.6));
-            holdOnDeath.setOnFinished(event -> finDePartie(EndGameCause.PLAYER_DEAD));
+            PauseTransition holdOnDeath = new PauseTransition(Duration.seconds(getDeathTransitionHoldDurationSeconds()));
+            holdOnDeath.setOnFinished(event -> onLocalPlayerDeathSequenceFinished());
             holdOnDeath.play();
         });
         irisOutTimeline.play();
+    }
+
+    protected double getDeathTransitionHoldDurationSeconds() {
+        return 1.6;
+    }
+
+    protected void clearDeathOverlay() {
+        if (deathOverlayPane == null) {
+            return;
+        }
+
+        Parent parent = deathOverlayPane.getParent();
+        if (parent instanceof Pane paneParent) {
+            paneParent.getChildren().remove(deathOverlayPane);
+        }
+        deathOverlayPane = null;
+    }
+
+    protected void onLocalPlayerDeathSequenceFinished() {
+        clearDeathOverlay();
+        finDePartie(EndGameCause.PLAYER_DEAD);
     }
 
     public void initKeyboard(Scene scene) {

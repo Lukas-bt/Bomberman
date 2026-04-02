@@ -1283,6 +1283,7 @@
 [2026-04-01 17:45:53] [INFO] [#2 (Player3)] A rejoint le salon : zde
 [2026-04-01 17:45:55] [INFO] [Serveur] Client #1 s'appelle : Player
 [2026-04-01 17:45:55] [INFO] [#1 (Player)] A rejoint le salon : zde
+<<<<<<< HEAD
 [2026-04-01 23:14:39] [INFO] [Serveur] Démarrage du serveur...
 [2026-04-01 23:14:56] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
 [2026-04-01 23:14:56] [INFO] [Serveur] Client #1 créé
@@ -1395,3 +1396,141 @@
 [2026-04-02 09:51:13] [ERROR] [#3 (Boomer61)] Erreur lors de l'envoi au client
 [2026-04-02 09:51:13] [INFO] [Serveur] Client #3 (Boomer61) déconnecté
 >>>>>>> origin/LobbyV4
+=======
+[2026-04-01 17:47:48] [INFO] [#2 (Player3)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:47:48] [ERROR] [#2 (Player3)] Erreur lors de l'envoi au client
+[2026-04-01 17:47:48] [INFO] [Serveur] Client #2 (Player3) déconnecté
+[2026-04-01 17:47:50] [INFO] [#1 (Player)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:47:50] [ERROR] [#1 (Player)] Erreur lors de l'envoi au client
+[2026-04-01 17:47:50] [INFO] [Serveur] Client #1 (Player) déconnecté
+[2026-04-01 17:48:16] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 17:48:55] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:48:55] [INFO] [Serveur] Client #1 créé
+[2026-04-01 17:49:04] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 17:49:04] [INFO] [Serveur] Client #2 créé
+[2026-04-01 17:49:35] [INFO] [#2] A créé le salon : gdfgdfg
+[2026-04-01 17:49:38] [INFO] [Serveur] Client #2 s'appelle : Player2erter
+[2026-04-01 17:49:38] [INFO] [#2 (Player2erter)] A rejoint le salon : gdfgdfg
+[2026-04-01 17:49:39] [INFO] [Serveur] Client #1 s'appelle : Player3rrtert
+[2026-04-01 17:49:39] [INFO] [#1 (Player3rrtert)] A rejoint le salon : gdfgdfg
+[2026-04-01 17:51:51] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 17:51:51] [INFO] [Serveur] Client #3 créé
+[2026-04-01 17:52:07] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 17:52:07] [INFO] [Serveur] Client #4 créé
+[2026-04-01 17:52:13] [INFO] [Serveur] Client #3 s'appelle : Player111
+[2026-04-01 17:52:13] [INFO] [#3 (Player111)] A rejoint le salon : gdfgdfg
+[2026-04-01 17:52:21] [INFO] [Serveur] Client #4 s'appelle : Playerzadazd
+[2026-04-01 17:52:21] [INFO] [#4 (Playerzadazd)] A rejoint le salon : gdfgdfg
+[2026-04-01 17:54:43] [INFO] [#2 (Player2erter)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:54:43] [ERROR] [#2 (Player2erter)] Erreur lors de l'envoi au client
+[2026-04-01 17:54:43] [INFO] [Serveur] Client #2 (Player2erter) déconnecté
+[2026-04-01 17:54:45] [INFO] [#1 (Player3rrtert)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:54:45] [ERROR] [#1 (Player3rrtert)] Erreur lors de l'envoi au client
+[2026-04-01 17:54:45] [INFO] [Serveur] Client #1 (Player3rrtert) déconnecté
+[2026-04-01 17:55:16] [INFO] [#4 (Playerzadazd)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:55:16] [ERROR] [#4 (Playerzadazd)] Erreur lors de l'envoi au client
+[2026-04-01 17:55:16] [INFO] [Serveur] Client #4 (Playerzadazd) déconnecté
+[2026-04-01 17:55:16] [INFO] [#3 (Player111)] Client déconnecté ou erreur de flux.
+[2026-04-01 17:55:16] [ERROR] [#3 (Player111)] Erreur lors de l'envoi au client
+[2026-04-01 17:55:16] [INFO] [Serveur] Client #3 (Player111) déconnecté
+[2026-04-01 18:09:36] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 18:09:52] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:09:52] [INFO] [Serveur] Client #1 créé
+[2026-04-01 18:11:51] [INFO] [#1] Client déconnecté ou erreur de flux.
+[2026-04-01 18:11:51] [INFO] [Serveur] Client #1 déconnecté
+[2026-04-01 18:13:56] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:13:57] [INFO] [Serveur] Client #2 créé
+[2026-04-01 18:14:12] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:14:12] [INFO] [Serveur] Client #3 créé
+[2026-04-01 18:14:34] [INFO] [Serveur] Nouvelle connexion : /10.42.17.92
+[2026-04-01 18:14:34] [INFO] [Serveur] Client #4 créé
+[2026-04-01 18:14:46] [INFO] [#3] A créé le salon : zez
+[2026-04-01 18:14:47] [INFO] [Serveur] Client #3 s'appelle : Player2
+[2026-04-01 18:14:47] [INFO] [#3 (Player2)] A rejoint le salon : zez
+[2026-04-01 18:14:51] [INFO] [Serveur] Client #2 s'appelle : Playereerrere
+[2026-04-01 18:14:51] [INFO] [#2 (Playereerrere)] A rejoint le salon : zez
+[2026-04-01 18:14:57] [INFO] [Serveur] Client #4 s'appelle : Playerdaz
+[2026-04-01 18:14:57] [INFO] [#4 (Playerdaz)] A rejoint le salon : zez
+[2026-04-01 18:26:01] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-01 18:26:10] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:26:10] [INFO] [Serveur] Client #1 créé
+[2026-04-01 18:26:18] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:26:18] [INFO] [Serveur] Client #2 créé
+[2026-04-01 18:26:30] [INFO] [#2] A créé le salon : dde
+[2026-04-01 18:26:32] [INFO] [Serveur] Client #2 s'appelle : Playerdededeededed
+[2026-04-01 18:26:33] [INFO] [#2 (Playerdededeededed)] A rejoint le salon : dde
+[2026-04-01 18:26:37] [INFO] [#2 (Playerdededeededed)] A quitté le salon : dde
+[2026-04-01 18:28:16] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:28:16] [INFO] [Serveur] Client #3 créé
+[2026-04-01 18:28:30] [INFO] [#2 (Playerdededeededed)] A créé le salon : ded
+[2026-04-01 18:28:31] [INFO] [Serveur] Client #2 s'appelle : Playerdededeededed
+[2026-04-01 18:28:31] [INFO] [#2 (Playerdededeededed)] A rejoint le salon : ded
+[2026-04-01 18:28:33] [INFO] [Serveur] Client #1 s'appelle : Playereee
+[2026-04-01 18:28:33] [INFO] [#1 (Playereee)] A rejoint le salon : ded
+[2026-04-01 18:28:34] [INFO] [Serveur] Client #3 s'appelle : Player
+[2026-04-01 18:28:34] [INFO] [#3 (Player)] A rejoint le salon : ded
+[2026-04-01 18:29:00] [INFO] [#2 (Playerdededeededed)] A quitté le salon : ded
+[2026-04-01 18:30:48] [INFO] [#1 (Playereee)] Client déconnecté ou erreur de flux.
+[2026-04-01 18:30:48] [ERROR] [#1 (Playereee)] Erreur lors de l'envoi au client
+[2026-04-01 18:30:48] [INFO] [Serveur] Client #1 (Playereee) déconnecté
+[2026-04-01 18:31:07] [INFO] [#3 (Player)] A créé le salon : xcv
+[2026-04-01 18:31:10] [INFO] [Serveur] Client #2 s'appelle : Playerdededeededed
+[2026-04-01 18:31:10] [INFO] [#2 (Playerdededeededed)] A rejoint le salon : xcv
+[2026-04-01 18:31:31] [INFO] [#2 (Playerdededeededed)] Client déconnecté ou erreur de flux.
+[2026-04-01 18:31:32] [ERROR] [#2 (Playerdededeededed)] Erreur lors de l'envoi au client
+[2026-04-01 18:31:32] [INFO] [Serveur] Client #2 (Playerdededeededed) déconnecté
+[2026-04-01 18:31:37] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:31:37] [INFO] [Serveur] Client #4 créé
+[2026-04-01 18:31:49] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:31:49] [INFO] [Serveur] Client #5 créé
+[2026-04-01 18:31:58] [INFO] [Serveur] Client #5 s'appelle : Playerdfef
+[2026-04-01 18:31:59] [INFO] [#5 (Playerdfef)] A rejoint le salon : xcv
+[2026-04-01 18:32:01] [INFO] [Serveur] Client #3 s'appelle : Playerfdf
+[2026-04-01 18:32:01] [INFO] [#3 (Playerfdf)] A rejoint le salon : xcv
+[2026-04-01 18:32:10] [INFO] [Serveur] Client #4 s'appelle : Player
+[2026-04-01 18:32:10] [INFO] [#4 (Player)] A rejoint le salon : xcv
+[2026-04-01 18:32:25] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-01 18:32:25] [INFO] [Serveur] Client #6 créé
+[2026-04-01 18:33:34] [INFO] [#5 (Playerdfef)] A quitté le salon : xcv
+>>>>>>> mortMulti
+[2026-04-02 11:08:50] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 11:08:56] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:08:56] [INFO] [Serveur] Client #1 créé
+[2026-04-02 11:09:00] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:09:00] [INFO] [Serveur] Client #2 créé
+[2026-04-02 11:09:07] [INFO] [Serveur] Client #1 s'appelle : Blast58
+[2026-04-02 11:09:07] [INFO] [#1 (Blast58)] A rejoint le salon : Arena-0
+[2026-04-02 11:09:08] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:09:08] [INFO] [Serveur] Client #3 créé
+[2026-04-02 11:09:08] [INFO] [Serveur] Client #2 s'appelle : Cortex55
+[2026-04-02 11:09:08] [INFO] [#2 (Cortex55)] A rejoint le salon : Arena-0
+[2026-04-02 11:09:13] [INFO] [Serveur] Client #3 s'appelle : Pyro32
+[2026-04-02 11:09:13] [INFO] [#3 (Pyro32)] A rejoint le salon : Arena-0
+[2026-04-02 11:12:18] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 11:12:59] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:12:59] [INFO] [Serveur] Client #1 créé
+[2026-04-02 11:13:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:13:41] [INFO] [Serveur] Client #2 créé
+[2026-04-02 11:13:51] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:13:51] [INFO] [Serveur] Client #3 créé
+[2026-04-02 11:14:03] [INFO] [Serveur] Client #2 s'appelle : Sparky6
+[2026-04-02 11:14:03] [INFO] [#2 (Sparky6)] A rejoint le salon : Arena-0
+[2026-04-02 11:14:10] [INFO] [Serveur] Client #1 s'appelle : Nitro47
+[2026-04-02 11:14:10] [INFO] [#1 (Nitro47)] A rejoint le salon : Arena-0
+[2026-04-02 11:14:13] [INFO] [Serveur] Client #3 s'appelle : Nova72
+[2026-04-02 11:14:13] [INFO] [#3 (Nova72)] A rejoint le salon : Arena-0
+[2026-04-02 11:22:14] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 11:22:33] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:22:33] [INFO] [Serveur] Client #1 créé
+[2026-04-02 11:22:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:22:41] [INFO] [Serveur] Client #2 créé
+[2026-04-02 11:22:49] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 11:22:49] [INFO] [Serveur] Client #3 créé
+[2026-04-02 11:23:08] [INFO] [#1] A créé le salon : fdgfdfgd
+[2026-04-02 11:23:11] [INFO] [Serveur] Client #1 s'appelle : Banzai92
+[2026-04-02 11:23:11] [INFO] [#1 (Banzai92)] A rejoint le salon : fdgfdfgd
+[2026-04-02 11:23:13] [INFO] [Serveur] Client #3 s'appelle : Creeper99
+[2026-04-02 11:23:13] [INFO] [#3 (Creeper99)] A rejoint le salon : fdgfdfgd
+[2026-04-02 11:23:15] [INFO] [Serveur] Client #2 s'appelle : Bomber16
+[2026-04-02 11:23:15] [INFO] [#2 (Bomber16)] A rejoint le salon : fdgfdfgd
+[2026-04-02 11:23:47] [INFO] [#2 (Bomber16)] A quitté le salon : fdgfdfgd

@@ -13,14 +13,20 @@ import iut.messages.BombPlacedMessage;
 import iut.messages.Message;
 import iut.messages.MoveMessage;
 import javafx.scene.control.Label;
+import javafx.scene.control.Button;
 import iut.messages.PlayerLeaveMessage;
 import javafx.application.Platform;
 import javafx.scene.image.ImageView;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.util.Duration;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 import java.util.HashMap;
 import java.util.Map;
+import java.io.IOException;
 
 import java.util.List;
 
@@ -30,13 +36,19 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     private final Map<String, AnimationJoueur> otherPlayerAnimations = new HashMap<>();
     private final Map<String, Label> otherPlayerLabels = new HashMap<>();
     private final Map<String, ImageView> activeBombViews = new HashMap<>();
-    private boolean localPlayerDiedInLatestExplosion = false;
-    private boolean pendingLoseScreenAfterDeathAnimation = false;
+    @FXML private Button btnRetourMenus;
+    private boolean spectating = false;
+    private boolean returningToMenu = false;
 
     @Override
     public void initialize() {
         super.initialize();
         NetworkManager.getInstance().addObserver(this);
+
+        if (btnRetourMenus != null) {
+            btnRetourMenus.setVisible(false);
+            btnRetourMenus.setManaged(false);
+        }
 
         Timeline syncSpawnTimeline = new Timeline(
                 new KeyFrame(Duration.millis(0), e -> envoyerPositionCourante()),
@@ -45,6 +57,61 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         );
         syncSpawnTimeline.setCycleCount(1);
         syncSpawnTimeline.play();
+    }
+
+    @Override
+    protected void onLocalPlayerDeathSequenceFinished() {
+        clearDeathOverlay();
+        enableSpectatorMode();
+    }
+
+    @Override
+    protected double getDeathTransitionHoldDurationSeconds() {
+        return 0.9;
+    }
+
+    @Override
+    protected boolean shouldShowLoseScreenAfterDeathAnimation() {
+        return true;
+    }
+
+    private void enableSpectatorMode() {
+        if (spectating) {
+            return;
+        }
+        spectating = true;
+
+        if (btnRetourMenus != null) {
+            btnRetourMenus.setVisible(true);
+            btnRetourMenus.setManaged(true);
+            btnRetourMenus.toFront();
+        }
+    }
+
+    @FXML
+    private void retourAuxMenus() {
+        if (returningToMenu) {
+            return;
+        }
+        returningToMenu = true;
+
+        String pseudo = PlayerConfig.getInstance().getPseudo();
+        NetworkManager.getInstance().send(new PlayerLeaveMessage(pseudo));
+        changerDeScene("/iut/clientside/lobbyView.fxml");
+    }
+
+    private void changerDeScene(String fxmlPath) {
+        try {
+            NetworkManager.getInstance().removeObserver(this);
+            Stage stage = (Stage) getPlateauGrid().getScene().getWindow();
+            double targetWidth = Math.max(stage.getWidth(), 1280);
+            double targetHeight = Math.max(stage.getHeight(), 720);
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Scene scene = new Scene(loader.load(), targetWidth, targetHeight);
+            stage.setScene(scene);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -74,6 +141,10 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
     @Override
     protected void onPlayerMove(String playerId, int pixelX, int pixelY, Direction direction) {
+        if (spectating) {
+            return;
+        }
+
         int spriteId;
         try {
             spriteId = Integer.parseInt(PlayerConfig.getInstance().getSelectedSprite());
@@ -99,7 +170,6 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
 
                 case BOMB_EXPLODED -> {
                     if (message instanceof BombExplodedMessage bombMsg) {
-                        localPlayerDiedInLatestExplosion = bombMsg.getDeadPlayerIds().contains(PlayerConfig.getInstance().getPseudo());
                         removeBombView(bombMsg.getX(), bombMsg.getY());
                         applyBombExplosionState(bombMsg);
                         handleRemoteDeaths(bombMsg.getDeadPlayerIds());
@@ -201,6 +271,10 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
     }
 
     private void handleRemoteBombPlaced(BombPlacedMessage msg) {
+        if (spectating && msg.getPlayerId().equals(PlayerConfig.getInstance().getPseudo())) {
+            return;
+        }
+
         String key = bombKey(msg.getX(), msg.getY());
 
         if (activeBombViews.containsKey(key)) {
@@ -251,34 +325,13 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         }
     }
 
-    @Override
-    protected boolean shouldShowLoseScreenAfterDeathAnimation() {
-        return pendingLoseScreenAfterDeathAnimation;
-    }
-
     private void handleGameEnd(GameEndMessage msg) {
         String myId = PlayerConfig.getInstance().getPseudo();
 
         if (msg.getWinnerId() != null && msg.getWinnerId().equals(myId)) {
-            pendingLoseScreenAfterDeathAnimation = false;
-            lancerSequenceVictoire();
-            return;
-        }
-
-        pendingLoseScreenAfterDeathAnimation = true;
-
-        if (!isDeathSequenceRunning()) {
+            afficherEcranVictoire();
+        } else {
             afficherEcranDefaite();
-            return;
         }
-
-        if (localPlayerDiedInLatestExplosion) {
-            if (isDeathAnimationCompleted()) {
-                lancerTransitionMortVersEcranDeFin();
-            }
-            return;
-        }
-
-        afficherEcranDefaite();
     }
 }
