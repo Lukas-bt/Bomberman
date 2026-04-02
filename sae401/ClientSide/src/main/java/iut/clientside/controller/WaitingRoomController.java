@@ -22,19 +22,42 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-// 1. On implémente le MessageHandler pour pouvoir écouter le serveur
+/**
+ * Contrôleur JavaFX pour la salle d'attente (salon) avant le lancement d'une partie multijoueur.
+ * Implémente {@link NetworkObserver} pour recevoir et traiter les messages du serveur
+ * tels que le chat, les mises à jour des joueurs connectés et le lancement de la partie.
+ */
 public class WaitingRoomController implements NetworkObserver {
 
+    /** Conteneur principal de la vue de la salle d'attente. */
     @FXML private StackPane racinePane;
+    
+    /** Liste affichant les pseudonymes des joueurs présents dans le salon. */
     @FXML private ListView<String> listeJoueurs;
+    
+    /** Zone de texte affichant l'historique du chat. */
     @FXML private TextArea chatArea;
+    
+    /** Champ de saisie pour envoyer un message dans le chat. */
     @FXML private TextField messageField;
+    
+    /** Étiquette affichant le compte à rebours avant le lancement (si géré). */
     @FXML private Label countdownLabel;
-    @FXML private Button btnPret; // Notre fameux bouton
+    
+    /** Bouton permettant de basculer son état entre "Prêt" et "Annuler". */
+    @FXML private Button btnPret; 
 
+    /** Étiquette affichant le nombre de joueurs (ex: "Joueurs (2/4)"). */
     @FXML private Label titreJoueursLabel;
-    private boolean isReady = false; // L'état actuel du joueur
+    
+    /** État indiquant si le joueur local est prêt pour le lancement. */
+    private boolean isReady = false;
 
+    /**
+     * Initialise la vue de la salle d'attente.
+     * Ajoute un message de bienvenue dans le chat et enregistre le contrôleur comme
+     * observateur réseau pour recevoir les événements du serveur.
+     */
     @FXML
     public void initialize() {
         chatArea.appendText("Bienvenue dans le salon !\n");
@@ -42,6 +65,11 @@ public class WaitingRoomController implements NetworkObserver {
         NetworkManager.getInstance().addObserver(this);
     }
 
+    /**
+     * Alterne l'état "Prêt" / "Pas prêt" du joueur lorsque le bouton est cliqué.
+     * Met à jour visuellement le bouton (couleur, texte) et notifie le serveur par
+     * un message {@link iut.messages.PlayerReadyMessage} ou {@link iut.messages.PlayerUnreadyMessage}.
+     */
     @FXML
     private void togglePret() {
         isReady = !isReady; // On inverse l'état
@@ -64,6 +92,10 @@ public class WaitingRoomController implements NetworkObserver {
         }
     }
 
+    /**
+     * Lit le texte saisi par l'utilisateur et l'envoie via un {@link ChatMessage}
+     * vers le serveur, puis vide le champ de saisie locale.
+     */
     @FXML
     private void envoyerMessageChat() {
         String msg = messageField.getText().trim();
@@ -78,6 +110,10 @@ public class WaitingRoomController implements NetworkObserver {
         }
     }
 
+    /**
+     * Envoie la requête au serveur stipulant que le joueur en cours quitte
+     * la salle d'attente (soit volontairement, soit déconnexion). Puis charge le lobby.
+     */
     @FXML
     private void quitterSalon() {
         // 1. On récupère notre pseudo
@@ -91,6 +127,11 @@ public class WaitingRoomController implements NetworkObserver {
         changerDeScene("/iut/clientside/lobbyView.fxml");
     }
 
+    /**
+     * Utilisitaire interne pour changer manuellement de scène (fichier FXML).
+     * Supprime également ce contrôleur des observateurs du réseau.
+     * @param fxmlPath Le chemin d'accès au fichier FXML cible.
+     */
     private void changerDeScene(String fxmlPath) {
         try {
             NetworkManager.getInstance().removeObserver(this);
@@ -112,9 +153,15 @@ public class WaitingRoomController implements NetworkObserver {
         }
     }
 
-    @FXML private Label titreSalonLabel; // On va lier ça au FXML
+    /** Étiquette affichant le nom du salon actuellement rejoint. */
+    @FXML private Label titreSalonLabel;
 
-    // Méthode pour recevoir le nom du salon depuis l'écran précédent
+    /**
+     * Reçoit le nom du salon cliqué depuis l'écran précédent (LobbyView)
+     * afin de le définir visuellement dans la salle d'attente et demander
+     * les infos initiales au serveur.
+     * @param nomSalon Le nom textuel du salon réseau rejoint.
+     */
     public void setLobbyInfo(String nomSalon) {
         if (titreSalonLabel != null) {
             titreSalonLabel.setText("SALON : " + nomSalon.toUpperCase());
@@ -123,6 +170,12 @@ public class WaitingRoomController implements NetworkObserver {
         NetworkManager.getInstance().send(new LobbyUpdateMessage(nomSalon, new java.util.ArrayList<>(), 0));
     }
 
+    /**
+     * Méthode de rappel (callback) appelée lorsqu'un message réseau arrive depuis le serveur.
+     * Met à jour l'IU via le thread {@link Platform#runLater} : liste des joueurs,
+     * messages chat entrants et démarrage éventuel de la partie.
+     * @param message Message abstrait formatté depuis le serveur (ex: {Chat/Lobby_Update/Start}).
+     */
     @Override
     public void onMessageReceived(Message message) {
         Platform.runLater(() -> {

@@ -13,6 +13,11 @@ import iut.messages.LobbyListMessage;
 import iut.serverside.lobby.Lobby;
 import iut.serverside.lobby.LobbyManager;
 
+/**
+ * Classe principale du serveur Bomberman.
+ * Gère l'acceptation des connexions clientes et la gestion globale des lobbies.
+ * Écoute sur le port 3003 et crée un thread dédié pour chaque client connecté.
+ */
 public class Server {
     private static final int PORT = 3003;
 
@@ -23,6 +28,11 @@ public class Server {
     // Manager des lobbies pour créer et gérer plusieurs lobbies
     private static final LobbyManager lobbyManager = LobbyManager.getInstance();
 
+    /**
+     * Point d'entrée du serveur.
+     * Initialise le ServerSocket et accepte les connexions entrantes en continu.
+     * @param args Arguments non utilisés
+     */
     public static void main(String[] args) {
 
         Logger.getInstance().log(LogLevel.INFO,"Serveur","Démarrage du serveur...");
@@ -39,7 +49,7 @@ public class Server {
 
                 // Création et lancement du thread dédié au client
                 ClientHandler handler = new ClientHandler(socket);
-                clientsConnectes.add(handler); // Ajout à la liste globale
+                clientsConnectes.add(handler);
                 handler.start(); //
             }
 
@@ -51,6 +61,10 @@ public class Server {
         }
     }
 
+    /**
+     * Supprime un client de la liste des clients connectés.
+     * @param client Le client à déconnecter
+     */
     public static void removeClient(ClientHandler client) {
         clientsConnectes.remove(client);
         String logMsg = "Client #" + client.getClientId();
@@ -104,7 +118,7 @@ public class Server {
         List<String> lobbyNames = new ArrayList<>();
         List<Integer> maxPlayers = new ArrayList<>();
         List<Integer> currentPlayers = new ArrayList<>();
-        List<String> statuses = new ArrayList<>(); // <-- AJOUT DE LA LISTE
+        List<String> statuses = new ArrayList<>();
 
         // On récupère la liste à jour
         for (Lobby lobby : getAllLobbies()) {
@@ -112,10 +126,9 @@ public class Server {
             lobbyNames.add(lobby.getName());
             maxPlayers.add(lobby.getMaxPlayers());
             currentPlayers.add(lobby.getPlayerCount());
-            statuses.add(lobby.getStatus()); // <-- AJOUT DE L'ÉTAT
+            statuses.add(lobby.getStatus());
         }
 
-        // 🚨 NOUVEAU : On passe bien les 5 arguments !
         LobbyListMessage msg = new LobbyListMessage(lobbyIds, lobbyNames, maxPlayers, currentPlayers, statuses);
 
         // On envoie le message à absolument tout le monde

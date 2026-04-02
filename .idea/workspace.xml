@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ChangeListManager">
+    <list default="true" id="168947eb-1f57-4336-ad3e-6a218e2ed37d" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/UML.drawio" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/ClientSide/src/main/resources/iut/clientside/sounds/bomb_explosion.wav" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/ClientSide/src/main/resources/iut/clientside/sounds/bomb_place.wav" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/ClientSide/src/main/resources/iut/clientside/sounds/player_death.wav" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/BotDifficulty.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/AggressiveStrategy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/BotGridUtils.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/GeneticAlgorithm.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/NeuralNetwork.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/NeuralNetworkExamples.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/NeuralNetworkStrategy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/QLearningExample.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/QLearningNetwork.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/QLearningStrategy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Game.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ClientSide/src/main/java/iut/clientside/controller/HelloController.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/ClientSide/src/main/java/iut/clientside/controller/HelloController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ClientSide/src/main/java/iut/clientside/controller/JeuController.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/ClientSide/src/main/java/iut/clientside/controller/JeuController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ClientSide/src/main/java/iut/clientside/controller/JeuOnlineController.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/ClientSide/src/main/java/iut/clientside/controller/JeuOnlineController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ClientSide/src/main/java/iut/clientside/model/SoloGameConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/ClientSide/src/main/java/iut/clientside/model/SoloGameConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/messages/GridPosition.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/messages/GridPosition.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/Common/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/module-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/AggressiveStrategy.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/BOT_DIFFICULTY_GUIDE.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/Bomb.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/Bomb.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/Player.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/PlayerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/PlayerState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/PowerUp.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/PowerUp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/STRATEGY_GUIDE.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/SafeStrategy.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/SafeStrategy.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/StealerStrategy.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/AI/StealerStrategy.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sae401/ServerSide/src/main/java/iut/Entites/Strategy.java" beforeDir="false" afterPath="$PROJECT_DIR$/sae401/Common/src/main/java/iut/Entites/Strategy.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectId" id="3BnSgQrGucbiAGc9XQkSntR8xq0" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "last_opened_file_path": "Z:/GitLukas/sae4.01/sae401"
+  }
+}]]></component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="168947eb-1f57-4336-ad3e-6a218e2ed37d" name="Changes" comment="" />
+      <created>1775123452047</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1775123452047</updated>
+    </task>
+    <servers />
+  </component>
+</project>

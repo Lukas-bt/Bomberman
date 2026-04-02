@@ -13,14 +13,28 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * Contrôleur JavaFX gérant l'écran de fin de partie.
+ * Affiche le résultat (victoire, défaite...) et permet au joueur de retourner au menu ou au lobby.
+ */
 public class EndGameController {
 
+    /** Le conteneur principal de la vue de fin de partie. */
     @FXML private StackPane racinePane;
+
+    /** La vue vidéo pour l'arrière-plan de l'écran. */
     @FXML private MediaView mediaViewFond;
+
+    /** L'étiquette affichant le message de fin (ex: "Vous avez gagné !"). */
     @FXML private Label endMessageLabel;
 
+    /** Lecteur multimédia pour la vidéo de fond. */
     private MediaPlayer mediaPlayer;
 
+    /**
+     * Initialise le contrôleur.
+     * Applique un fond noir par défaut et configure la vidéo de fond.
+     */
     @FXML
     public void initialize() {
         racinePane.setStyle("-fx-background-color: black;");
@@ -32,12 +46,20 @@ public class EndGameController {
         );
     }
 
+    /**
+     * Définit le message affiché à la fin de la partie.
+     * @param message Le texte à afficher (ex. "Victoire" ou "Défaite").
+     */
     public void setEndGameMessage(String message) {
         if (endMessageLabel != null && message != null && !message.isBlank()) {
             endMessageLabel.setText(message);
         }
     }
 
+    /**
+     * Retourne à l'écran du lobby tout en informant le serveur que le joueur quitte la partie.
+     * Stoppe également la vidéo d'arrière-plan.
+     */
     @FXML
     private void retourMenu() {
         try {
@@ -64,7 +86,9 @@ public class EndGameController {
         }
     }
 
-
+    /**
+     * Stoppe définitivement le lecteur vidéo grâce à son instance Helper.
+     */
     private void stoperVideo() {
         ViewControllerHelper.stoperVideo(mediaPlayer);
         mediaPlayer = null;

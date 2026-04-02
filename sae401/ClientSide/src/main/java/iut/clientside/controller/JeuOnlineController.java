@@ -30,16 +30,37 @@ import java.io.IOException;
 
 import java.util.List;
 
+/**
+ * Contrôleur responsable d'une partie en ligne (multijoueur) côté client.
+ * Hérite de {@link JeuController} pour la logique de base du plateau et des entités.
+ * Intercepte et gère les événements du {@link NetworkManager} (mouvements des autres,
+ * bombes, fins de partie, spectateur, etc.) via l'interface {@link NetworkObserver}.
+ */
 public class JeuOnlineController extends JeuController implements NetworkObserver {
 
+    /** Vues (images) associées aux avatars des autres joueurs connectés. */
     private final Map<String, ImageView> otherPlayerViews = new HashMap<>();
+    
+    /** Animations des autres joueurs connectés. */
     private final Map<String, AnimationJoueur> otherPlayerAnimations = new HashMap<>();
+    
+    /** Étiquettes (pseudos) au-dessus des autres joueurs. */
     private final Map<String, Label> otherPlayerLabels = new HashMap<>();
+    
+    /** Vues des bombes gérées par le serveur. */
     private final Map<String, ImageView> activeBombViews = new HashMap<>();
+    
+    /** Bouton permettant de retourner au lobby quand le joueur est éliminé. */
     @FXML private Button btnRetourMenus;
+    
     private boolean spectating = false;
     private boolean returningToMenu = false;
 
+    /**
+     * Initialise le contrôleur en invoquant la méthode du parent, puis 
+     * attache l'observateur réseau. Lance également une timeline de synchronisation
+     * pour assurer l'envoi de la position de spawn au serveur et aux autres clients.
+     */
     @Override
     public void initialize() {
         // 1. On initialise le parent (qui gère le chat et les touches clavier)
@@ -63,22 +84,35 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         });
     }
 
+    /**
+     * Comportement appelé après l'animation de mort du joueur local.
+     * Enlève l'écran rouge et passe le joueur en mode fantôme / observateur.
+     */
     @Override
     protected void onLocalPlayerDeathSequenceFinished() {
         clearDeathOverlay();
         enableSpectatorMode();
     }
 
+    /**
+     * Permet le temps d'attente pour afficher un écran spécifique ou laisser terminer les ticks serveurs.
+     */
     @Override
     protected double getDeathTransitionHoldDurationSeconds() {
         return 0.9;
     }
 
+    /**
+     * Spécifie s'agissant du multijoueur s'il faut enchaîner l'écran "Perdu".
+     */
     @Override
     protected boolean shouldShowLoseScreenAfterDeathAnimation() {
         return true;
     }
 
+    /**
+     * Rend le joueur passif sur la grille et active le bouton de retour au lobby localement.
+     */
     private void enableSpectatorMode() {
         if (spectating) {
             return;
@@ -92,6 +126,10 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         }
     }
 
+    /**
+     * Envoie la requête au serveur stipulant que le joueur en cours quitte
+     * la partie volontairement ou parce qu'il n'a plus de vie. Puis charge le menu.
+     */
     @FXML
     private void retourAuxMenus() {
         if (returningToMenu) {
@@ -104,6 +142,10 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         changerDeScene("/iut/clientside/lobbyView.fxml");
     }
 
+    /**
+     * Utilisitaire pour décharger le NetworkManager et charger un nouveau FXML.
+     * @param fxmlPath Le chemin de la vue à afficher.
+     */
     private void changerDeScene(String fxmlPath) {
         try {
             NetworkManager.getInstance().removeObserver(this);
@@ -118,16 +160,25 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         }
     }
 
+    /**
+     * Lit la configuration depuis le singleton OnlineGameConfig.
+     */
     @Override
     protected boolean useBreakableWalls() {
         return OnlineGameConfig.getInstance().isWithBreakableWalls();
     }
 
+    /**
+     * Retourne la graine de la carte transmise par le serveur.
+     */
     @Override
     protected Long getForcedMapSeed() {
         return OnlineGameConfig.getInstance().getMapSeed();
     }
 
+    /**
+     * Détermine la case (X,Y) sur laquelle le serveur a demandé de spawn le joueur.
+     */
     @Override
     protected int[] getConfiguredSpawnCell() {
         int spawnX = OnlineGameConfig.getInstance().getSpawnCellX();
@@ -138,11 +189,19 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         return new int[] {spawnX, spawnY};
     }
 
+    /**
+     * Surcharge déclenchée dès que le joueur local presse la touche pour poser une bombe.
+     * Transmet au serveur à l'origine (x,y) de la bombe sans l'afficher immédiatement localement.
+     */
     @Override
     protected void onBombPlaced(String playerId, int bombX, int bombY) {
         NetworkManager.getInstance().send(new BombPlacedMessage(playerId, bombX, bombY));
     }
 
+    /**
+     * Envoie la dernière position en pixel du client vers le serveur (seulement s'il n'est pas spectateur).
+     * @param direction La direction empruntée (N, S, E, W ou NONE).
+     */
     @Override
     protected void onPlayerMove(String playerId, int pixelX, int pixelY, Direction direction) {
         if (spectating) {
@@ -159,7 +218,11 @@ public class JeuOnlineController extends JeuController implements NetworkObserve
         NetworkManager.getInstance().send(new MoveMessage(playerId, pixelX, pixelY, direction, spriteId));
     }
 
-
+    /**
+     * Reçoit globalement du backend central (en TCP) les actions.
+     * Route le flux vers la logique des entités (Spawn d'objets, Mouvements distants, etc.).
+     * @param message Objet formatté envoyé par le serveur.
+     */
     @Override
     public void onMessageReceived(Message message) {
         // 1. 🚨 CORRECTION : On envoie d'abord le message au parent pour le CHAT
