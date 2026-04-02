@@ -1167,7 +1167,7 @@ public abstract class JeuController {
                 // 1) Exécuter la stratégie (met à jour bot.getDirection())
                 try {
                     if (bot.getStrategy() != null) {
-                        bot.getStrategy().execute(bot, gameEngine);
+                        bot.getStrategy().execute(bot, gameEngine.getBombs(), gameEngine.getPlayers());
                         bot.getStrategy().incrementTicks(); // Incrémenter le compteur de ticks
                     }
                 } catch (Exception e) {
@@ -1351,12 +1351,12 @@ public abstract class JeuController {
      *   HARD   → 3 px/frame  (16 frames / case ≈ 0,27 s)
      */
     private int getBotSpeed(Player bot) {
-        if (bot.getBotDifficulty() == null) return 2;
-        return switch (bot.getBotDifficulty()) {
-            case EASY   -> 1;
-            case MEDIUM -> 2;
-            case HARD   -> 3;
-        };
+        // La vitesse ne dépend plus de la difficulté,
+        // elle ne change que via les power-ups.
+        // On retourne la vitesse de base du bot.
+        // Puisque le jeu s'attend à avancer par multiples pour tomber juste (TAILLE_TUILE = 48)
+        // 2 est une bonne vitesse par défaut.
+        return 2;
     }
 
     /**

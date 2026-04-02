@@ -1,9 +1,9 @@
 package iut.Entites;
 
-import iut.Game;
+import java.util.List;
 
 public interface Strategy {
-    void execute(Player player, Game game);
+    void execute(Player player, List<Bomb> bombs, List<Player> players);
     int getTicksSinceCreation();
     void incrementTicks();
 }

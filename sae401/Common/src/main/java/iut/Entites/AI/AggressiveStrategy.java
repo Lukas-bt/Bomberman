@@ -2,7 +2,8 @@ package iut.Entites.AI;
 
 import iut.Cell;
 import iut.Content;
-import iut.Game;
+import iut.Entites.Bomb;
+import java.util.List;
 import iut.Map;
 import iut.BotDifficulty;
 import iut.Entites.Player;
@@ -42,23 +43,28 @@ public class AggressiveStrategy implements Strategy {
      * - Plus de 2 joueurs : Attaque aléatoirement, prend des risques
      * - 2 joueurs : Attaque ciblée intense
      */
-    public void execute(Player player, Game game) {
+    public void execute(Player player, List<Bomb> bombs, List<Player> players) {
         BotDifficulty difficulty = player.getBotDifficulty();
-        int alivePlayerCount = game.numberPlayer();
+        int alivePlayerCount = 0;
+        for (Player p : players) {
+            if (p.getState() != PlayerState.DEAD) {
+                alivePlayerCount++;
+            }
+        }
 
         // ============================================================
         // PHASE 1 : CHAOS (plus de 2 joueurs vivants)
         // Attaque tous les joueurs, crée du chaos avec les bombes
         // ============================================================
         if (alivePlayerCount > 2) {
-            executeChaoticPhase(player, game, difficulty);
+            executeChaoticPhase(player, bombs, players, difficulty);
         }
         // ============================================================
         // PHASE 2 : DUEL À MORT (2 joueurs vivants seulement)
         // Attaque intensément l'adversaire final
         // ============================================================
-        else if (alivePlayerCount == 2) {
-            executeDuelPhase(player, game, difficulty);
+        else if (alivePlayerCount <= 2) {
+            executeDuelPhase(player, bombs, players, difficulty);
         }
     }
 
@@ -74,32 +80,32 @@ public class AggressiveStrategy implements Strategy {
      * 3. Chercher les powerups (devenir plus fort)
      * 4. Explorer et détruire les murs
      */
-    private void executeChaoticPhase(Player player, Game game, BotDifficulty difficulty) {
+    private void executeChaoticPhase(Player player, List<Bomb> bombs, List<Player> players, BotDifficulty difficulty) {
         // 0. SEULEMENT si danger : fuir (priorité absolue)
-        if (isBombNearbyVeryDangerous(player, game, difficulty)) {
-            fleeBomb(player, game, difficulty);
+        if (isBombNearbyVeryDangerous(player, bombs, difficulty)) {
+            fleeBomb(player, bombs, difficulty);
             return;
         }
 
         // 1. Poser une bombe OFFENSIF (créer du chaos)
-        if (shouldPlaceBombOffensive(player, game, difficulty)) {
+        if (shouldPlaceBombOffensive(player, players, difficulty)) {
             player.setWantsToPutBomb(true);
             return;
         }
 
         // 2. Attaquer les joueurs visibles
-        if (isPlayerNearby(player, game, difficulty)) {
-            attackNearestPlayer(player, game, difficulty);
+        if (isPlayerNearby(player, players, difficulty)) {
+            attackNearestPlayer(player, players, difficulty);
             return;
         }
 
         // 3. Chercher les powerups pour devenir plus puissant
-        if (seekPowerUp(player, game, difficulty)) {
+        if (seekPowerUp(player, difficulty)) {
             return;
         }
 
         // 4. Explorer et détruire les murs agressivement
-        exploreAndDestroyAggressively(player, game, difficulty);
+        exploreAndDestroyAggressively(player, difficulty);
     }
 
     /**
@@ -110,25 +116,21 @@ public class AggressiveStrategy implements Strategy {
      * 3. Poser les bombes stratégiquement
      * 4. Chercher les powerups
      */
-    private void executeDuelPhase(Player player, Game game, BotDifficulty difficulty) {
+    private void executeDuelPhase(Player player, List<Bomb> bombs, List<Player> players, BotDifficulty difficulty) {
         // 1. SEULEMENT si en grand danger : fuir
-        if (isBombNearbyVeryDangerous(player, game, difficulty)) {
-            fleeBomb(player, game, difficulty);
+        if (isBombNearbyVeryDangerous(player, bombs, difficulty)) {
+            fleeBomb(player, bombs, difficulty);
             return;
         }
 
-        // 2. L'adversaire est visible ? ATTAQUER !
-        if (isPlayerNearby(player, game, difficulty)) {
-            attackAdversaryIntensely(player, game, difficulty);
+        // 2. ATTAQUER agressivement
+        if (isPlayerNearby(player, players, difficulty)) {
+            attackNearestPlayer(player, players, difficulty);
             return;
         }
 
-        // 3. Chercher l'adversaire et le coincer
-        if (seekPowerUp(player, game, difficulty)) {
-            return;
-        }
-
-        exploreAndDestroyAggressively(player, game, difficulty);
+        // 3. Chercher l'adversaire (pathfinding vers sa position estimée)
+        huntOpponent(player, players, difficulty);
     }
 
     // ============================================================
@@ -336,77 +338,51 @@ public class AggressiveStrategy implements Strategy {
     /**
      * Vérifie si une bombe est TRÈS dangereuse (très proche).
      */
-    private boolean isBombNearbyVeryDangerous(Player player, Game game, BotDifficulty difficulty) {
-        int[] playerCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        return isCellDangerous(game, playerCoord[0], playerCoord[1]);
-    }
+    private boolean isBombNearbyVeryDangerous(Player player, List<Bomb> bombs, BotDifficulty difficulty) {
+        int threshold = 3; // Distance critique
+        if (difficulty == BotDifficulty.HARD) threshold = 4; // Plus prudent en difficile
+        if (difficulty == BotDifficulty.EASY) threshold = 1; // Kamikaze en facile
 
-    private boolean isCellDangerous(Game game, int targetX, int targetY) {
-        if (!isValidCoordinate(game.getMap(), targetX, targetY)) return true;
-        Cell cell = game.getMap().getMap().get(targetY).get(targetX);
-        if (cell.getContent() == Content.BOMB || cell.getContent() == Content.FIRE) return true;
-
-        int[][] dirs = {{0,1}, {0,-1}, {1,0}, {-1,0}};
-        for(int[] d : dirs) {
-            for(int i=1; i<=3; i++) { // rayon explosion par défaut 3
-                int nx = targetX + d[0]*i;
-                int ny = targetY + d[1]*i;
-                if (!isValidCoordinate(game.getMap(), nx, ny)) break;
-                Content c = game.getMap().getMap().get(ny).get(nx).getContent();
-                if (c == Content.WALL || c == Content.BREAKABLE_WALL) break;
-                if (c == Content.BOMB) return true;
+        for (Bomb bomb : bombs) {
+            if (getDistance(player, bomb.getPosX(), bomb.getPosY()) < threshold) {
+                return true;
             }
         }
         return false;
     }
 
-    /**
-     * Fuit une bombe (seulement en danger extrême).
-     */
-    private void fleeBomb(Player player, Game game, BotDifficulty difficulty) {
+    private void fleeBomb(Player player, List<Bomb> bombs, BotDifficulty difficulty) {
+        // Logique de fuite (simplifiée : on va dans une direction opposée à la première bombe trouvée)
+        if (bombs.isEmpty()) return;
+
         int[] myCoord = game.getMap().getCoordonatesByPixel(player.getPosX(), player.getPosY());
-        String[] directions = {"N", "S", "E", "W"};
-        String bestDirection = null;
+        Bomb nearestBomb = null;
+        int minDistance = Integer.MAX_VALUE;
 
-        // 1. Chercher d'abord une case sûre (hors de tout rayon)
-        for (String dir : directions) {
-            int targetX = myCoord[0];
-            int targetY = myCoord[1];
-            switch (dir) {
-                case "N" -> targetY--;
-                case "S" -> targetY++;
-                case "E" -> targetX++;
-                case "W" -> targetX--;
-            }
-            if (!isValidCoordinate(game.getMap(), targetX, targetY)) continue;
-            Content c = game.getMap().getMap().get(targetY).get(targetX).getContent();
-            if (c == Content.WALL || c == Content.BREAKABLE_WALL || c == Content.BOMB) continue;
-            
-            if (!isCellDangerous(game, targetX, targetY)) {
-                bestDirection = dir;
-                break;
+        // Trouver la bombe la plus proche
+        for (Bomb bomb : bombs) {
+            int distance = getDistance(player, bomb.getPosX(), bomb.getPosY());
+            if (distance < minDistance) {
+                minDistance = distance;
+                nearestBomb = bomb;
             }
         }
 
-        // 2. Si aucune case sûre directe n'a été trouvée, on continue à s'éloigner conventionnellement
-        if (bestDirection == null) {
-            int maxDistance = -1;
-            for (String dir : directions) {
-                int distance = calculateDistanceToBomb(player, game, dir);
-                if (distance > maxDistance) {
-                    maxDistance = distance;
-                    bestDirection = dir;
-                }
+        if (nearestBomb != null) {
+            int bombX = nearestBomb.getPosX();
+            int bombY = nearestBomb.getPosY();
+
+            // Déterminer une direction de fuite (opposée à la bombe)
+            String fleeDirection = null;
+            if (myCoord[0] < bombX) fleeDirection = "W";
+            else if (myCoord[0] > bombX) fleeDirection = "E";
+            else if (myCoord[1] < bombY) fleeDirection = "N";
+            else if (myCoord[1] > bombY) fleeDirection = "S";
+
+            // Vérifier si la direction de fuite est valide
+            if (fleeDirection != null && isValidCoordinate(game.getMap(), myCoord[0] + (fleeDirection.equals("E") ? 1 : fleeDirection.equals("W") ? -1 : 0), myCoord[1] + (fleeDirection.equals("S") ? 1 : fleeDirection.equals("N") ? -1 : 0))) {
+                player.deplacer(fleeDirection);
             }
-        }
-
-        // EASY : Réaction lente 50% du temps
-        if (difficulty == BotDifficulty.EASY && random.nextDouble() < 0.5) {
-            bestDirection = null;
-        }
-
-        if (bestDirection != null) {
-            player.deplacer(bestDirection);
         }
     }
 
