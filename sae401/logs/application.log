@@ -10,3 +10,31 @@
 [2026-04-02 09:33:59] [INFO] [Serveur] Démarrage du serveur...
 [2026-04-02 09:34:16] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
 [2026-04-02 09:34:16] [INFO] [Serveur] Client #1 créé
+[2026-04-02 09:35:38] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:35:38] [INFO] [Serveur] Client #2 créé
+[2026-04-02 09:35:39] [INFO] [#1] A créé le salon : test
+[2026-04-02 09:35:41] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:35:41] [INFO] [Serveur] Client #3 créé
+[2026-04-02 09:35:45] [INFO] [Serveur] Client #1 s'appelle : Boomer77
+[2026-04-02 09:35:45] [INFO] [#1 (Boomer77)] A rejoint le salon : test
+[2026-04-02 09:35:47] [INFO] [Serveur] Client #2 s'appelle : Pyro73
+[2026-04-02 09:35:47] [INFO] [#2 (Pyro73)] A rejoint le salon : test
+[2026-04-02 09:36:22] [INFO] [#2 (Pyro73)] A quitté le salon : test
+[2026-04-02 09:36:27] [INFO] [#1 (Boomer77)] A quitté le salon : test
+[2026-04-02 09:36:30] [INFO] [Serveur] Client #1 s'appelle : Boomer77
+[2026-04-02 09:36:30] [INFO] [#1 (Boomer77)] A rejoint le salon : test
+[2026-04-02 09:36:31] [INFO] [Serveur] Client #2 s'appelle : Pyro73
+[2026-04-02 09:36:31] [INFO] [#2 (Pyro73)] A rejoint le salon : test
+[2026-04-02 09:38:15] [INFO] [#1 (Boomer77)] A quitté le salon : test
+[2026-04-02 09:38:21] [INFO] [#3] A créé le salon : zdazda
+[2026-04-02 09:38:23] [INFO] [Serveur] Client #1 s'appelle : Boomer77
+[2026-04-02 09:38:24] [INFO] [#1 (Boomer77)] A rejoint le salon : zdazda
+[2026-04-02 09:38:26] [INFO] [#2 (Pyro73)] Client déconnecté ou erreur de flux.
+[2026-04-02 09:38:26] [ERROR] [#2 (Pyro73)] Erreur lors de l'envoi au client
+[2026-04-02 09:38:26] [ERROR] [#2 (Pyro73)] Erreur lors de l'envoi au client
+[2026-04-02 09:38:26] [INFO] [Serveur] Client #2 (Pyro73) déconnecté
+[2026-04-02 09:38:30] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:38:30] [INFO] [Serveur] Client #4 créé
+[2026-04-02 09:38:34] [INFO] [Serveur] Client #4 s'appelle : Kaboom55
+[2026-04-02 09:38:34] [INFO] [#4 (Kaboom55)] A rejoint le salon : zdazda
+[2026-04-02 09:38:54] [INFO] [#4 (Kaboom55)] A quitté le salon : zdazda

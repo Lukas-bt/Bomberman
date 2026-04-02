@@ -122,22 +122,21 @@ public class Lobby {
         currentState = State.COUNTDOWN;
         System.out.println("Tous les joueurs sont prêts ! Lancement du compte à rebours...");
 
+        // 🚨 NOUVEAU : On prévient immédiatement le menu que ça va partir !
+        iut.serverside.Server.broadcastLobbyList();
+
         countdownThread = new Thread(() -> {
             try {
                 for (int remaining = COUNTDOWN_SECONDS; remaining > 0; remaining--) {
                     synchronized (Lobby.this) {
-                        if (!isCountdownStillValid(localVersion)) {
-                            return;
-                        }
+                        if (!isCountdownStillValid(localVersion)) return;
                     }
                     broadcast(new ChatMessage("SERVEUR", "La partie démarre dans " + remaining + "..."));
                     Thread.sleep(1000);
                 }
 
                 synchronized (Lobby.this) {
-                    if (!isCountdownStillValid(localVersion)) {
-                        return;
-                    }
+                    if (!isCountdownStillValid(localVersion)) return;
                 }
 
                 startGame(localVersion);
@@ -248,6 +247,9 @@ public class Lobby {
         }
         System.out.println("Un joueur n'est plus prêt, compte à rebours annulé.");
         broadcast(new ChatMessage("SERVEUR", "Compte à rebours annulé."));
+
+        // 🚨 NOUVEAU : On prévient le menu que c'est annulé
+        iut.serverside.Server.broadcastLobbyList();
     }
 
     private boolean isCountdownStillValid(int localVersion) {
@@ -344,9 +346,12 @@ public class Lobby {
     }
 
     public String getStatus() {
-        // On vérifie l'état actuel (RUNNING = en partie)
         if (this.currentState == State.RUNNING) {
             return "EN PARTIE";
+        }
+        // 🚨 NOUVEAU STATUT : Si le chrono tourne
+        if (this.currentState == State.COUNTDOWN) {
+            return "LANCEMENT...";
         }
         if (this.getPlayerCount() >= this.getMaxPlayers()) {
             return "PLEIN";
