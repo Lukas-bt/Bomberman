@@ -1,28 +1,12 @@
 package iut.Entites;
 
+import iut.Cell;
 import iut.Map;
 import iut.Content;
 import iut.Cell;
 import iut.PowerUpType;
+import iut.BotDifficulty;
 
-/**
- * Énumération des niveaux de difficulté pour les bots.
- */
-enum BotDifficulty {
-    EASY(2, 2, 0.5),      // Vision réduite, réaction lente, peu de stratégie
-    MEDIUM(3, 3, 0.7),    // Vision normale, réaction normale, bonne stratégie
-    HARD(5, 4, 0.9);      // Vision large, réaction rapide, stratégie avancée
-
-    public final int visionRadius;
-    public final int dangerRadius;
-    public final double aggressiveness; // 0.0 à 1.0
-
-    BotDifficulty(int dangerRadius, int visionRadius, double aggressiveness) {
-        this.dangerRadius = dangerRadius;
-        this.visionRadius = visionRadius;
-        this.aggressiveness = aggressiveness;
-    }
-}
 
 public class Player {
 
@@ -127,35 +111,44 @@ public class Player {
 
     public Bomb putBomb() {
         if (stockBombe <= 0) {
+            System.err.println("Bot " + name + " cannot put bomb: stockBombe = " + stockBombe);
             return null;
         }
 
-        double centerX = posX + Cell.length / 2.0;
-        double centerY = posY + Cell.width / 2.0;
+        try {
+            // Toujours placer la bombe au centre de la case actuelle du joueur
+            double centerX = posX + Cell.length / 2.0;
+            double centerY = posY + Cell.width / 2.0;
+            Cell bombCell = map.getCellByPixel(centerX, centerY);
 
-        Cell bombCell = map.getCellByPixel(centerX, centerY);
+            if (bombCell.getContent() == Content.EMPTY) {
+                int[] bombCoords = map.getCoordonatesByPixel(centerX, centerY);
+                int bombPixelX = bombCoords[0] * Cell.length;
+                int bombPixelY = bombCoords[1] * Cell.width;
 
-        if (bombCell.getContent() == Content.EMPTY || bombCell.getContent() == Content.TREASURE) {
-            int[] bombCoords = map.getCoordonatesByPixel(centerX, centerY);
-            int bombPixelX = bombCoords[0] * Cell.length;
-            int bombPixelY = bombCoords[1] * Cell.width;
+                Bomb bomb = new Bomb(
+                        bombCell,
+                        this.bombRadius,
+                        this.bombTimer,
+                        this.destroyWalls,
+                        bombPixelX,
+                        bombPixelY,
+                        this
+                );
 
-            Bomb bomb = new Bomb(
-                    bombCell,
-                    this.bombRadius,
-                    this.bombTimer,
-                    this.destroyWalls,
-                    bombPixelX,
-                    bombPixelY,
-                    this
-            );
-
-            bombCell.setContent(Content.BOMB);
-            stockBombe--;
-            return bomb;
+                bombCell.setContent(Content.BOMB);
+                stockBombe--;
+                System.out.println("Bot " + name + " PLACED bomb at (" + bombPixelX + ", " + bombPixelY + ")");
+                return bomb;
+            } else {
+                System.err.println("Bot " + name + " cannot put bomb: cell content is " + bombCell.getContent());
+                return null;
+            }
+        } catch (Exception e) {
+            System.err.println("Bot " + name + " exception in putBomb: " + e.getMessage());
+            e.printStackTrace();
+            return null;
         }
-
-        return null;
     }
 
     public void applyPowerUp(PowerUpType powerUpType) {
@@ -269,7 +262,6 @@ public class Player {
     public double getDyingTimer() {
         return dyingTimer;
     }
-
     public void setDyingTimer(double dyingTimer) {
         this.dyingTimer = dyingTimer;
     }
