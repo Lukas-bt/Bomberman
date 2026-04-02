@@ -39,6 +39,7 @@ public class Game {
     /**
      * Constructeur de la partie.
      * Initialise la map et les différentes listes utilisées dans le jeu.
+        * @param map La carte utilisée pour cette partie
      */
     public Game(Map map) {
         this.map = map;
@@ -50,6 +51,7 @@ public class Game {
 
     /**
      * Retourne la map actuelle du jeu.
+     * @return La carte active de la partie
      */
     public Map getMap() {
         return map;
@@ -57,6 +59,7 @@ public class Game {
 
     /**
      * Retourne la liste des joueurs présents dans la partie.
+     * @return La liste des joueurs
      */
     public ArrayList<Player> getPlayers() {
         return players;
@@ -64,6 +67,7 @@ public class Game {
 
     /**
      * Compte le nombre de joueurs encore actifs (en mouvement ou arrêtés).
+        * @return Le nombre de joueurs encore en vie et actifs
      */
     public int numberPlayer() {
         int compteur = 0;
@@ -77,6 +81,7 @@ public class Game {
 
     /**
      * Retourne la liste des bombes actuellement actives.
+     * @return La liste des bombes actives
      */
     public ArrayList<Bomb> getBombs() {
         return bombs;
@@ -84,6 +89,7 @@ public class Game {
 
     /**
      * Ajoute un joueur à la partie.
+     * @param player Le joueur à ajouter
      */
     public void addPlayer(Player player) {
         players.add(player);
@@ -91,6 +97,7 @@ public class Game {
 
     /**
      * Ajoute une bombe à la liste des bombes actives.
+     * @param bomb La bombe à ajouter
      */
     public synchronized void addBomb(Bomb bomb) {
         if (bomb != null) {
@@ -211,18 +218,34 @@ public class Game {
         }
     }
 
+    /**
+     * Définit le callback appelé lorsqu'une bombe explose.
+     * @param callback Le callback recevant l'événement d'explosion
+     */
     public void setOnBombExploded(Consumer<BombExplodedMessage> callback) {
         this.onBombExploded = callback;
     }
 
+    /**
+     * Définit le callback appelé lorsqu'un power-up apparaît.
+     * @param callback Le callback recevant l'événement d'apparition
+     */
     public void setOnPowerUpSpawned(Consumer<PowerUpSpawnedMessage> callback) {
         this.onPowerUpSpawned = callback;
     }
 
+    /**
+     * Définit le callback appelé lorsqu'un power-up est ramassé.
+     * @param callback Le callback recevant l'événement de collecte
+     */
     public void setOnPowerUpCollected(Consumer<PowerUpCollectedMessage> callback) {
         this.onPowerUpCollected = callback;
     }
 
+    /**
+     * Définit le callback appelé à la fin de la partie.
+     * @param callback Le callback recevant le nom du gagnant
+     */
     public void setOnGameEnded(Consumer<String> callback) {
         this.onGameEnded = callback;
     }
@@ -230,6 +253,7 @@ public class Game {
     /**
      * Gère l'explosion d'une bombe :
      * propage le feu dans les quatre directions en respectant les obstacles.
+        * @param bomb La bombe qui explose
      */
     private void explodeBomb(Bomb bomb) {
         ArrayList<GridPosition> fireCells = new ArrayList<>();
@@ -321,6 +345,10 @@ public class Game {
         }
     }
 
+    /**
+     * Détermine si un power-up est caché derrière un mur destructible.
+     * @param cell La cellule contenant le mur détruit
+     */
     private void maybeHidePowerUpBehindWall(Cell cell) {
         if (Math.random() > POWER_UP_DROP_CHANCE) {
             cell.clearPowerUp();
@@ -330,6 +358,10 @@ public class Game {
         cell.setPowerUpType(PowerUpType.randomType());
     }
 
+    /**
+     * Applique un power-up au joueur s'il se trouve sur une case trésor.
+     * @param player Le joueur à traiter
+     */
     private void collectPowerUpIfPresent(Player player) {
         double playerCenterX = player.getPosX() + Cell.length / 2.0;
         double playerCenterY = player.getPosY() + Cell.width / 2.0;
@@ -360,6 +392,11 @@ public class Game {
         }
     }
 
+    /**
+     * Convertit une cellule en coordonnées de grille.
+     * @param cell La cellule à localiser
+     * @return La position dans la grille, ou (-1, -1) si introuvable
+     */
     private GridPosition toGridPosition(Cell cell) {
         for (int y = 0; y < map.getMap().size(); y++) {
             ArrayList<Cell> row = map.getMap().get(y);
@@ -372,6 +409,11 @@ public class Game {
         return new GridPosition(-1, -1);
     }
 
+    /**
+     * Ajoute une position à la liste si elle n'existe pas déjà.
+     * @param positions La liste cible
+     * @param position La position à ajouter
+     */
     private void addUniqueGridPosition(ArrayList<GridPosition> positions, GridPosition position) {
         for (GridPosition existing : positions) {
             if (existing.getX() == position.getX() && existing.getY() == position.getY()) {
@@ -381,6 +423,12 @@ public class Game {
         positions.add(position);
     }
 
+    /**
+     * Vérifie si la cellule d'un joueur est touchée par le feu.
+     * @param playerCell La cellule du joueur
+     * @param fireCells Les cellules en feu
+     * @return true si le joueur est sur une cellule en feu, sinon false
+     */
     private boolean containsCell(Cell playerCell, ArrayList<GridPosition> fireCells) {
         GridPosition playerPosition = toGridPosition(playerCell);
         for (GridPosition fireCell : fireCells) {
