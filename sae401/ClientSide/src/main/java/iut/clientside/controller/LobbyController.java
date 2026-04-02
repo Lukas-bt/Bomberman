@@ -80,20 +80,17 @@ public class LobbyController implements NetworkObserver {
                     String couleurFond;
 
                     if (selected) {
-                        // BLEU : Quand le joueur clique sur la ligne
-                        couleurFond = "-fx-background-color: #2196F3; ";
+                        couleurFond = "-fx-background-color: #2196F3; "; // Bleu si sélectionné
                     } else if (item.contains("[EN ATTENTE]")) {
-                        // VERT : Il y a de la place, on peut y aller !
-                        couleurFond = "-fx-background-color: rgba(76, 175, 80, 0.5); ";
+                        couleurFond = "-fx-background-color: rgba(76, 175, 80, 0.5); "; // Vert
+                    } else if (item.contains("[LANCEMENT...]")) {
+                        couleurFond = "-fx-background-color: rgba(255, 152, 0, 0.5); "; // 🚨 Orange !
                     } else if (item.contains("[PLEIN]")) {
-                        // ROUGE : Salon complet
-                        couleurFond = "-fx-background-color: rgba(244, 67, 54, 0.5); ";
+                        couleurFond = "-fx-background-color: rgba(244, 67, 54, 0.5); "; // Rouge
                     } else if (item.contains("[EN PARTIE]")) {
-                        // VIOLET : Partie déjà lancée
-                        couleurFond = "-fx-background-color: rgba(156, 39, 176, 0.5); ";
+                        couleurFond = "-fx-background-color: rgba(156, 39, 176, 0.5); "; // Violet
                     } else {
-                        // GRIS de secours
-                        couleurFond = "-fx-background-color: rgba(255,255,255,0.1); ";
+                        couleurFond = "-fx-background-color: rgba(255,255,255,0.05); "; // Gris
                     }
 
                     cellule.setStyle(styleBase + couleurFond);

@@ -38,3 +38,16 @@
 [2026-04-02 09:38:34] [INFO] [Serveur] Client #4 s'appelle : Kaboom55
 [2026-04-02 09:38:34] [INFO] [#4 (Kaboom55)] A rejoint le salon : zdazda
 [2026-04-02 09:38:54] [INFO] [#4 (Kaboom55)] A quitté le salon : zdazda
+[2026-04-02 09:44:44] [INFO] [Serveur] Démarrage du serveur...
+[2026-04-02 09:44:51] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:44:51] [INFO] [Serveur] Client #1 créé
+[2026-04-02 09:44:56] [INFO] [Serveur] Nouvelle connexion : /10.42.17.83
+[2026-04-02 09:44:56] [INFO] [Serveur] Client #2 créé
+[2026-04-02 09:44:58] [INFO] [Serveur] Nouvelle connexion : /127.0.0.1
+[2026-04-02 09:44:58] [INFO] [Serveur] Client #3 créé
+[2026-04-02 09:45:06] [INFO] [#1] A créé le salon : test
+[2026-04-02 09:45:11] [INFO] [Serveur] Client #2 s'appelle : Pyro55
+[2026-04-02 09:45:11] [INFO] [#2 (Pyro55)] A rejoint le salon : test
+[2026-04-02 09:45:13] [INFO] [Serveur] Client #1 s'appelle : Banzai67
+[2026-04-02 09:45:13] [INFO] [#1 (Banzai67)] A rejoint le salon : test
+[2026-04-02 09:45:39] [INFO] [#2 (Pyro55)] A quitté le salon : test
