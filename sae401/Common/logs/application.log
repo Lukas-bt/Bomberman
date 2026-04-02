@@ -1,0 +1,15 @@
+[2026-04-02 10:27:32] [ERROR] [TestError] Ceci est un test d'erreur.
+[2026-04-02 10:27:32] [WARN] [TestWarn] Ceci est un test d'avertissement.
+[2026-04-02 10:27:32] [INFO] [TestInfo] Ceci est un test d'information.
+[2026-04-02 10:29:44] [ERROR] [TestError] Ceci est un test d'erreur.
+[2026-04-02 10:29:44] [WARN] [TestWarn] Ceci est un test d'avertissement.
+[2026-04-02 10:29:44] [INFO] [TestInfo] Ceci est un test d'information.
+[2026-04-02 10:38:59] [ERROR] [TestError] Ceci est un test d'erreur.
+[2026-04-02 10:38:59] [WARN] [TestWarn] Ceci est un test d'avertissement.
+[2026-04-02 10:38:59] [INFO] [TestInfo] Ceci est un test d'information.
+[2026-04-02 10:40:01] [ERROR] [TestError] Ceci est un test d'erreur.
+[2026-04-02 10:40:01] [WARN] [TestWarn] Ceci est un test d'avertissement.
+[2026-04-02 10:40:01] [INFO] [TestInfo] Ceci est un test d'information.
+[2026-04-02 10:41:09] [ERROR] [TestError] Ceci est un test d'erreur.
+[2026-04-02 10:41:09] [WARN] [TestWarn] Ceci est un test d'avertissement.
+[2026-04-02 10:41:09] [INFO] [TestInfo] Ceci est un test d'information.

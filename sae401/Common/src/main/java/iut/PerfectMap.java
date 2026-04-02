@@ -17,7 +17,7 @@ public class PerfectMap extends Map {
      * @param length la hauteur du labyrinthe
      * @param width  la largeur du labyrinthe
      */
-    PerfectMap(int length, int width) {
+    public PerfectMap(int length, int width) {
         super();
         this.map = new java.util.ArrayList<>();
         initiateMap(length, width);
