@@ -1256,7 +1256,8 @@ public abstract class JeuController {
 
     /**
      * Vérifie si un bot peut se déplacer dans la direction donnée depuis sa case actuelle.
-     * Bloque sur les murs (solides) et les cases occupées par une bombe.
+     * Bloque sur les murs (solides), les cases occupées par une bombe, et les cases
+     * qui sont dans le rayon d'une explosion imminente.
      */
     private boolean isDirectionWalkable(String dir, int cellX, int cellY) {
         int nx = cellX, ny = cellY;
@@ -1267,7 +1268,34 @@ public abstract class JeuController {
             case "E" -> nx++;
             default  -> { return false; }
         }
-        return !isSolid(nx, ny) && !isBombCell(nx, ny);
+        // La case cible ne doit pas être un mur, ni une bombe, ni une zone dangereuse.
+        return !isSolid(nx, ny) && !isBombCell(nx, ny) && !isCellDangerous(nx, ny);
+    }
+
+    /**
+     * Vérifie si une case (cellX, cellY) est dans le rayon d'explosion d'une bombe active.
+     * C'est une vérification de sécurité pour empêcher les bots de marcher dans le feu.
+     */
+    private boolean isCellDangerous(int cellX, int cellY) {
+        if (gameEngine == null || gameEngine.getBombs() == null) return false;
+
+        for (Bomb bomb : gameEngine.getBombs()) {
+            int bombCellX = bomb.getPosX() / TAILLE_TUILE;
+            int bombCellY = bomb.getPosY() / TAILLE_TUILE;
+            int radius = bomb.getRadius();
+
+            // Vérifie si la case est sur la même ligne/colonne que la bombe
+            boolean onSameRow = (cellY == bombCellY) && (Math.abs(cellX - bombCellX) <= radius);
+            boolean onSameCol = (cellX == bombCellX) && (Math.abs(cellY - bombCellY) <= radius);
+
+            if (onSameRow || onSameCol) {
+                // Simplification : on ne vérifie pas les murs qui bloquent l'explosion ici,
+                // car c'est une vérification de sécurité rapide. On suppose que si c'est
+                // dans le rayon, c'est dangereux.
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Retourne vrai si la case (cellX, cellY) contient une bombe. */
