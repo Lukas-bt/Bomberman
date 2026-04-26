@@ -1,124 +1,118 @@
 # SAE 4.01 — BomberMan
 
-Projet réalisé dans le cadre de la **SAE de la ressource 4.01**.
+A fully functional **multiplayer BomberMan game** built in Java, developed as part of the **SAE 4.01** academic project.
 
-## 📌 Présentation
+## 🎯 About this project
 
-Ce dépôt contient une implémentation d’un jeu **BomberMan multijoueur** en Java, organisée en architecture Maven multi-modules :
+This project was built in **3.5 days** by a team of 9 students, with complete autonomy — no supervision, no pre-defined architecture. We had to design, coordinate, and deliver a working multiplayer game from scratch under tight time constraints.
 
-- **`ClientSide`** : interface graphique JavaFX, gestion des entrées joueur, affichage de la partie.
-- **`ServerSide`** : serveur TCP, gestion des clients, lobbies, boucle de jeu.
-- **`Common`** : modèles communs, génération de carte, messages réseau, utilitaires partagés.
+The result is a real-time multiplayer BomberMan with a lobby system, game loop running at 60 FPS, bombs, power-ups, destructible walls, and a full client/server architecture communicating over TCP.
 
-Le client se connecte au serveur sur **`localhost:3003`**.
+## 📌 Overview
 
-## 👥 Équipe (9 étudiants)
+This repository contains a **multiplayer BomberMan** implementation in Java, structured as a Maven multi-module project:
 
-1. Brillant Lukas
-2. Duhamel Matheo
-3. Heuze Raphael
-4. Lenormand Alexandre
-5. Mary Ilhan
-6. Delacoudre Willelm
-7. Quesnel Lenny
-8. Soulet Titouan
-9. Violette Alex
+- **`ClientSide`** — JavaFX GUI, player input handling, game rendering.
+- **`ServerSide`** — TCP server, client management, lobbies, game loop.
+- **`Common`** — shared models, map generation, network messages, shared utilities.
 
-## 🧱 Architecture technique
+The client connects to the server at **`localhost:3003`**.
 
-### Modules Maven
+## 🧱 Technical architecture
 
-- **`sae401/pom.xml`** : agrégateur (`packaging: pom`) avec les modules `ClientSide`, `ServerSide`, `Common`.
-- **Java version** : `17`.
+### Maven modules
 
-### Côté serveur
+- **`sae401/pom.xml`** — aggregator (`packaging: pom`) declaring `ClientSide`, `ServerSide`, `Common`.
+- **Java version**: `17`
 
-- Point d’entrée : **`iut.serverside.Server`**.
-- Gestion de connexions clientes avec `ClientHandler`.
-- Gestion des salons via `LobbyManager` et `Lobby`.
-- Démarrage automatique de partie quand les joueurs sont prêts (compte à rebours).
-- Moteur de jeu dans `iut.Game` :
-	- boucle de jeu (60 FPS),
-	- gestion des déplacements,
-	- pose et explosion de bombes,
-	- destruction de murs cassables,
-	- gestion des power-ups,
-	- détection de fin de partie.
+### Server
 
-### Côté client
+- Entry point: **`iut.serverside.Server`**
+- Client connections handled by `ClientHandler`
+- Lobby management via `LobbyManager` and `Lobby`
+- Auto-start countdown when all players are ready
+- Game engine in `iut.Game`:
+  - 60 FPS game loop
+  - Player movement
+  - Bomb placement and explosions
+  - Destructible wall logic
+  - Power-up management
+  - End-of-game detection
 
-- Point d’entrée JavaFX : **`iut.clientside.HelloApplication`**.
-- Vues FXML (menu, lobby, jeu, fin de partie).
-- Communication réseau avec `NetworkManager` (pattern observer).
-- Envoi/réception de messages sérialisés partagés via le module `Common`.
+### Client
 
-### Module commun
+- JavaFX entry point: **`iut.clientside.HelloApplication`**
+- FXML views (menu, lobby, game, end screen)
+- Network communication via `NetworkManager` (observer pattern)
+- Serialized messages shared through the `Common` module
 
-- Génération de cartes (`PerfectMapFactory`, `PerfectMapWithBreakeableWallFactory`).
-- Entités de base : `Map`, `Cell`, `Content`, etc.
-- Protocole réseau : messages dans **`iut.messages`** (`MoveMessage`, `BombPlacedMessage`, `GameStartMessage`, `GameEndMessage`, etc.).
-- Logger partagé.
+### Common module
 
-## ⚙️ Prérequis
+- Map generation (`PerfectMapFactory`, `PerfectMapWithBreakeableWallFactory`)
+- Core entities: `Map`, `Cell`, `Content`, etc.
+- Network protocol: messages in **`iut.messages`** (`MoveMessage`, `BombPlacedMessage`, `GameStartMessage`, `GameEndMessage`, etc.)
+- Shared logger
+
+## ⚙️ Requirements
 
 - **JDK 17**
-- **Maven 3.9+** (ou wrappers `mvnw` / `mvnw.cmd`)
-- **JavaFX** (géré par Maven côté `ClientSide`)
+- **Maven 3.9+** (or `mvnw` / `mvnw.cmd` wrappers)
+- **JavaFX** (managed by Maven on the `ClientSide`)
 
-## 🚀 Compilation
+## 🚀 Build
 
-Depuis la racine du module agrégateur `sae401` :
+From the `sae401` aggregator root:
 
 ```bash
 cd sae401
 mvn clean install
 ```
 
-## ▶️ Lancer le projet
+## ▶️ Run
 
-Ouvrir **deux terminaux** dans `sae401`.
+Open **two terminals** in `sae401`.
 
-### 1) Lancer le serveur
+### 1) Start the server
 
 ```bash
 mvn -pl ServerSide -am package
 java -cp "ServerSide/target/classes;Common/target/classes" iut.serverside.Server
 ```
 
-### 2) Lancer le client JavaFX
+### 2) Start the JavaFX client
 
 ```bash
 mvn -pl ClientSide -am javafx:run
 ```
 
-Vous pouvez lancer plusieurs clients pour simuler une partie multijoueur.
+You can launch multiple clients to simulate a multiplayer session.
 
 ## ✅ Tests
 
-Exécuter tous les tests :
+Run all tests:
 
 ```bash
 cd sae401
 mvn test
 ```
 
-Tests présents notamment dans :
+Tests are located in:
 
 - `Common/src/test/java/iut`
 - `ServerSide/src/test/java/iut/serverside/lobby`
 - `ClientSide/src/test/java/iut/clientside/controller`
 
-## ⚠️ Note JavaFX (JDK récents)
+## ⚠️ JavaFX note (recent JDKs)
 
-Si vous lancez `HelloApplication` depuis IntelliJ, vous pouvez ajouter dans les VM options :
+If you run `HelloApplication` directly from IntelliJ, add the following VM options:
 
 ```text
 --enable-native-access=javafx.graphics,javafx.media
 ```
 
-Le plugin Maven JavaFX de `ClientSide` inclut déjà cet argument pour `javafx:run`.
+The JavaFX Maven plugin in `ClientSide` already includes this argument for `javafx:run`.
 
-## 📁 Arborescence simplifiée
+## 📁 Project structure
 
 ```text
 sae401/
@@ -127,11 +121,11 @@ sae401/
 └── ServerSide/
 ```
 
-## 🏫 Contexte pédagogique
+## 🏫 Academic context
 
-Ce projet est développé dans le cadre de la **SAE 4.01**, avec une organisation en équipe de 9, orientée :
+This project was developed as part of **SAE 4.01**, a practical engineering exercise focused on:
 
-- architecture logicielle modulaire,
-- communication réseau client/serveur,
-- gestion de projet collaborative,
-- tests unitaires et qualité de code.
+- modular software architecture,
+- client/server network communication,
+- collaborative project management,
+- unit testing and code quality.
